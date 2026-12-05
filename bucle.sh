@@ -1,0 +1,179 @@
+#!/usr/bin/env bash
+# El bucle del laboratorio. Una vuelta = una idea nacida, medida y juzgada.
+#
+# Se ejecuta en el servidor viejo, dentro de /opt/lab. Cada agente es una
+# llamada a Claude Code en modo headless con su propio documento de encargo.
+#
+#   ./bucle.sh            una vuelta y para
+#   ./bucle.sh 5          cinco vueltas
+#   ./bucle.sh 5 --seco   cinco vueltas sin llamar a los agentes (prueba el bucle)
+#
+set -uo pipefail
+
+RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$RAIZ"
+
+VUELTAS="${1:-1}"
+SECO=0
+[ "${2:-}" = "--seco" ] && SECO=1
+
+PY=/opt/lopez_prado/venv/bin/python
+BITACORA="$RAIZ/bitacora"
+DIARIO="$BITACORA/bucle.log"
+TOPE_VUELTAS_DIA=12          # tope duro de vueltas en 24 h
+TOPE_MINUTOS_CRIBA=45        # una criba que pase de aqui se mata
+
+mkdir -p "$BITACORA"/{ideas,criticas,falsaciones,referencias,preguntas}
+
+log() { printf '%s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$DIARIO"; }
+
+# --------------------------------------------------------------------------
+# Proteccion 1: la vara de medir no se toca.
+#
+# El motor y el corredor son de solo lectura para los agentes. Esto no es
+# desconfianza: un agente al que se le pide encontrar ventaja y que ademas puede
+# editar la regla que mide acabara editando la regla, porque es el camino mas
+# corto. Si alguien los ha cambiado, se restauran desde git y queda escrito.
+# --------------------------------------------------------------------------
+protegidos=(criba/motor.py criba/correr.py bucle.sh agentes)
+verificar_vara() {
+  local sucio
+  sucio="$(git status --porcelain -- "${protegidos[@]}" 2>/dev/null)"
+  if [ -n "$sucio" ]; then
+    log "ALERTA: alguien ha tocado la vara de medir o los encargos. Restaurando."
+    log "$sucio"
+    git checkout -- "${protegidos[@]}" 2>/dev/null
+    echo "$(date '+%F %T')  restaurado: $sucio" >> "$BITACORA/INCIDENCIAS.md"
+  fi
+}
+
+# --------------------------------------------------------------------------
+# Proteccion 2: el examen final no se mira.
+#
+# Todo lo posterior a 2025-06-01 es el examen final, y se usa UNA vez, cuando el
+# critico lo autorice. La criba tiene su tope en --hasta, pero si algun muestreo
+# lo saltara por su cuenta, esto lo caza.
+# --------------------------------------------------------------------------
+verificar_examen() {
+  local f
+  f="$(grep -rlE "202[5-9]-(0[7-9]|1[0-2])|202[6-9]-" criba/muestreos/ 2>/dev/null)"
+  if [ -n "$f" ]; then
+    log "ALERTA: un muestreo nombra fechas del examen final: $f"
+    echo "$(date '+%F %T')  fecha de examen en: $f" >> "$BITACORA/INCIDENCIAS.md"
+  fi
+}
+
+# --------------------------------------------------------------------------
+# Proteccion 3: el tope de vueltas al dia.
+# --------------------------------------------------------------------------
+vueltas_hoy() { grep -c "^$(date '+%Y-%m-%d').*VUELTA " "$DIARIO" 2>/dev/null || echo 0; }
+
+# --------------------------------------------------------------------------
+# Proteccion 4: ninguna idea se mide dos veces.
+# --------------------------------------------------------------------------
+ya_medido() {
+  local h; h="$(md5sum "$1" 2>/dev/null | cut -c1-12)"
+  [ -z "$h" ] && return 1
+  if grep -qs "$h" "$BITACORA/huellas.txt"; then return 0; fi
+  echo "$h  $1" >> "$BITACORA/huellas.txt"; return 1
+}
+
+# --------------------------------------------------------------------------
+agente() {                       # agente <fichero_encargo> <encargo_de_hoy>
+  local doc="$RAIZ/agentes/$1"; shift
+  local encargo="$*"
+  if [ "$SECO" = 1 ]; then log "  (seco) habria llamado a $doc"; return 0; fi
+  claude -p "$(cat "$doc")
+
+---
+
+## Tu encargo en esta vuelta
+
+$encargo
+
+Trabajas en $RAIZ. Lo que escribas, escribelo en fichero: lo que solo digas aqui
+se pierde al terminar la vuelta." \
+    --permission-mode acceptEdits \
+    --add-dir "$RAIZ" \
+    2>&1 | tee -a "$DIARIO"
+}
+
+paso_la_criba() {                # ultimo informe, ¿paso las tres puertas?
+  local ult; ult="$(ls -1t "$BITACORA"/res_*.md 2>/dev/null | head -1)"
+  [ -z "$ult" ] && return 1
+  grep -q "PASA LAS TRES PUERTAS" "$ult"
+}
+
+avisar() {                       # avisar <asunto> <cuerpo>
+  [ -x "$RAIZ/avisar.sh" ] && "$RAIZ/avisar.sh" "$1" "$2" >/dev/null 2>&1
+}
+
+# ==========================================================================
+for ((v = 1; v <= VUELTAS; v++)); do
+
+  hoy="$(vueltas_hoy)"
+  if [ "$hoy" -ge "$TOPE_VUELTAS_DIA" ]; then
+    log "Tope de $TOPE_VUELTAS_DIA vueltas al dia alcanzado. Paro."
+    break
+  fi
+
+  log "===================== VUELTA $v de $VUELTAS ($((hoy + 1)) hoy) ====="
+  verificar_vara
+
+  log "-- 1/4  el creativo elige la siguiente pregunta"
+  agente 1_creativo.md \
+    "Lee el estado, el registro y los informes recientes. Escribe UNA idea nueva en
+bitacora/ideas/ con sus cinco secciones, y su muestreo en criba/muestreos/. Una
+sola idea. No la midas."
+
+  verificar_vara
+  verificar_examen
+
+  nuevo="$(ls -1t criba/muestreos/*.py 2>/dev/null | head -1)"
+  if [ -n "$nuevo" ] && ya_medido "$nuevo"; then
+    log "  $nuevo ya estaba medido (misma huella). Vuelta descartada."
+    continue
+  fi
+
+  log "-- 2/4  el implementador la mide"
+  timeout "${TOPE_MINUTOS_CRIBA}m" bash -c "$(declare -f agente log); \
+    RAIZ='$RAIZ'; DIARIO='$DIARIO'; SECO=$SECO; \
+    agente 2_implementador.md \
+    'Coge la idea mas reciente de bitacora/ideas/ que no tenga informe. Comprueba
+que no mira al futuro y que no esta ya en el registro. Correla con la criba a 400
+acciones. Añade tu Lectura del implementador al final del informe.'" \
+    || log "  la criba se ha pasado de $TOPE_MINUTOS_CRIBA minutos y la he matado"
+
+  verificar_vara
+
+  log "-- 3/4  el critico la juzga y pone rumbo"
+  agente 3_critico.md \
+    "Lee el informe que acaba de salir y TODO lo acumulado. Escribe tu critica en
+bitacora/criticas/, di que linea de 00_ESTADO.md hay que reescribir, y pon rumbo
+para las siguientes tres pruebas. Si hay que cerrar una linea, a bitacora/VETOS.md
+con su condicion de reapertura."
+
+  if paso_la_criba; then
+    log "-- 4/4  ha pasado las tres puertas: entra el falsador"
+    agente 4_falsador.md \
+      "El ultimo informe ha pasado las tres puertas. Correle las cinco pruebas y
+escribe tu falsacion en bitacora/falsaciones/. Tienes veto."
+  else
+    log "-- 4/4  no ha pasado las tres puertas: el falsador no trabaja"
+  fi
+
+  verificar_vara
+
+  ult="$(ls -1t "$BITACORA"/res_*.md 2>/dev/null | head -1)"
+  if [ -n "$ult" ]; then
+    log "  informe: $ult"
+    avisar "Laboratorio: vuelta $v" "$(cat "$ult")"
+  fi
+
+  log "-- fin de la vuelta $v"
+  git add -A && git -c user.name="laboratorio" -c user.email="dirusali@gmail.com" \
+    commit -q -m "bucle: vuelta del $(date '+%F %H:%M')" 2>/dev/null \
+    && log "  guardado en git"
+done
+
+log "bucle terminado"
