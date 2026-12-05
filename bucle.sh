@@ -132,6 +132,38 @@ paso_la_criba() {                # ultimo informe, ¿paso las tres puertas?
   grep -q "PASA LAS TRES PUERTAS" "$ult"
 }
 
+# --------------------------------------------------------------------------
+# Limpieza al vuelo: solo se guardan el resultado y la idea ejecutada.
+#
+# Antes de borrar un muestreo, su codigo se pega dentro del informe. Asi el
+# laboratorio sigue siendo reproducible -el informe se basta solo- sin dejar
+# ficheros sueltos acumulandose. El muestreo de referencia no se toca, que es la
+# vara contra la que se compara todo lo demas.
+# --------------------------------------------------------------------------
+limpiar() {
+  local informe="$1"
+  local m
+  for m in criba/muestreos/*.py; do
+    [ -e "$m" ] || continue
+    case "$m" in */cusum_15.py) continue ;; esac
+    if [ -n "$informe" ] && [ -f "$informe" ] && ! grep -q "^## El muestreo que se midio" "$informe"; then
+      { echo; echo "## El muestreo que se midio"; echo;
+        echo "Pegado aqui al terminar la vuelta: el fichero se borra para no acumular,";
+        echo "y con esto el informe se basta solo para reproducir la prueba.";
+        echo; echo '```python'; cat "$m"; echo '```'; } >> "$informe"
+      log "  $(basename "$m") guardado dentro del informe"
+    fi
+    rm -f "$m"
+  done
+  rm -rf criba/__pycache__ criba/muestreos/__pycache__ 2>/dev/null
+  rm -f /tmp/criba*.txt /tmp/u*.txt /tmp/q*.txt /tmp/r.txt /tmp/res*.txt 2>/dev/null
+  # El diario crece sin parar; con las ultimas 3.000 lineas sobra para depurar.
+  if [ "$(wc -l < "$DIARIO" 2>/dev/null || echo 0)" -gt 3000 ]; then
+    tail -3000 "$DIARIO" > "$DIARIO.tmp" && mv "$DIARIO.tmp" "$DIARIO"
+  fi
+  log "  limpieza hecha: queda el informe y la idea"
+}
+
 avisar() {                       # avisar <asunto> <cuerpo>
   [ -x "$RAIZ/avisar.sh" ] && "$RAIZ/avisar.sh" "$1" "$2" >/dev/null 2>&1
 }
@@ -197,6 +229,8 @@ escribe tu falsacion en bitacora/falsaciones/. Tienes veto."
     log "  informe: $ult"
     avisar "Laboratorio: vuelta $v" "$(cat "$ult")"
   fi
+
+  limpiar "$ult"
 
   log "-- fin de la vuelta $v"
   git add -A && git -c user.name="laboratorio" -c user.email="dirusali@gmail.com" \
