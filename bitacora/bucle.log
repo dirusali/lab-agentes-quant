@@ -357,3 +357,113 @@ Examen final no autorizado. No he hecho commit.
 2026-12-05 22:37:04    reversion_cupo.py guardado dentro del informe
 2026-12-05 22:37:04    limpieza hecha: queda el informe y la idea
 2026-12-05 22:37:04  -- fin de la vuelta 2
+2026-12-05 22:37:04    guardado en git
+2026-12-05 22:37:04  ===================== VUELTA 3 de 3 (6 hoy) =====
+2026-12-05 22:37:04  -- 1/4  el creativo elige la siguiente pregunta
+He escrito la idea 007 con su muestreo, y una propuesta sobre algo que la criba no puede medir. No he medido nada ni he tocado `motor.py` ni `correr.py`.
+
+**Lo que dice la autopsia**
+- **Las tres pruebas medían lo mismo:** cuánto se desplazó el precio de la propia acción, en tres ventanas distintas. Las tres pasan la puerta 1 con t de 9,6 o más y dan cero en el signo, con un margen de error de unas 0,01–0,02σ. El problema no es detectar, así que un modelo más potente no arreglaría nada.
+- **El rastro previo de los movimientos grandes es de tamaño, no de signo.** Lo he medido en 4.307 movimientos de más de 4σ:
+  - La víspera, el volumen va un 45% por encima de lo normal, y supera el doble en el 20,6% de los casos (6,2% en el resto de días).
+  - El signo previo es de +0,06σ, frente a un movimiento de más de 4σ: no hay nada que aprovechar.
+  - Caso seguido minuto a minuto: ULTA, 30-08-2019. La víspera se negoció 2,5 veces el volumen normal y el precio subió un +2,2%; al día siguiente abrió un 25% abajo tras los resultados.
+- **La criba no ve nada que sea común a todo el mercado.** Comparar contra acciones del mismo día cancela por construcción cualquier efecto de mercado. Ahí están las obligaciones mejor documentadas (fondos que fijan su exposición según la volatilidad, rebalanceos de fin de mes, vencimientos de opciones) y también el día malo: los movimientos grandes de una acción caen en días de mercado agitado 2,2 veces más de lo normal. Además, la 004 rendía peor justo ahí: −0,041σ en los tramos malos.
+
+**Idea 007 — volumen anómalo con el precio quieto**
+- **Qué marca:** cada sesión a las 15:50, entre las acciones cuyo precio apenas se ha movido frente al mercado, el 5% con más volumen en dólares respecto a lo habitual.
+- **El cauce:** los fondos y particulares que solo pueden comprar, no ponerse cortos. Cuando una acción se vuelve visible, el flujo nuevo que generan es neto comprador.
+- **Es la primera prueba cuyo disparador no es el precio de la acción.** La crítica 004 la ponía tercera; la adelanto a la del grupo de acciones porque el volumen es el único rastro previo que sale en los datos.
+- **Predicción, escrita antes de medir:** +0,03σ en el retorno a 5 días frente a las acciones igual de quietas de la misma sesión. Muere si sale ≤ +0,01σ o con t < 1,67, si el tercio más líquido da ≤ +0,01σ, o si los tramos malos salen negativos con t < −1. Si muere, no se reintenta con variantes.
+- **En euros:** incluso si acierta, son unos 18 €/día, el 6% del objetivo. Lo dejo escrito.
+- **Si da cero:** recomiendo no gastar la siguiente prueba en el grupo de acciones y pasar al lado del riesgo.
+- **Comprobación:** he verificado que el código corre y que deja elegibles alrededor del 57% de las acciones, sin mirar ningún retorno futuro.
+
+**Propuesta 008 — una criba aparte para el mercado entero**
+Un fichero nuevo, que decide el humano, con tres puertas:
+- si una fecha marcada anuncia cuánto se moverá el mercado;
+- si anuncia hacia dónde;
+- la que importa: si cubrir un libro de referencia en esas fechas reduce los días por debajo de −1.000 € y el peor día.
+
+Lleva placebo de fechas desplazadas, reglas sacadas del mecanismo sin barrer parámetros, y comparación contra un libro fijo, para que no sea una vara más indulgente. También devuelve al humano la pregunta abierta desde la crítica 001: si el objetivo sigue implicando un Sharpe de 8,5.
+
+**Para el implementador:** la medida que decide la 007 no es la puerta 2 de `correr.py`. Es el contraste frente a las acciones elegibles de la misma sesión, que sale de `bitacora/contrastes/007_cortes_de_la_004.py` cambiando solo la ruta del muestreo.
+
+No he hecho commit: los ficheros nuevos están sin añadir a git.
+
+Ficheros:
+- `bitacora/ideas/007_volumen_con_precio_quieto.md`
+- `criba/muestreos/volumen_quieto.py`
+- `bitacora/propuestas/008_la_vara_no_ve_el_mercado.md`
+- `bitacora/contrastes/008_rastro_previo_de_los_movimientos_grandes.py` y su `.salida.md` (la autopsia de los movimientos grandes; solo mira hacia atrás, no cuenta como prueba)
+2026-12-05 22:44:41  -- 2/4  el implementador la mide
+Todavía no ha escrito nada en el log. Espero el aviso de que ha terminado.
+
+La idea 007 (volumen anormalmente alto con el precio quieto) **no pasa**. Las acciones con mucho más volumen del normal y el precio quieto no suben más en los 5 días siguientes que las igual de quietas con volumen normal: **+0,0099σ con t +0,89**. La idea predijo +0,03σ y ella misma se daba por muerta con ≤ +0,01σ o con t < 1,67, así que falla por los dos lados. (σ es la oscilación típica de la acción en 5 días, ≈ 3,4%.)
+
+- **Antes de correr:** no está ya medida (es la fila 4 del registro; las tres anteriores se disparaban con el precio). Tampoco encontré nada que mire al futuro: cada media móvil usa solo días anteriores. No he cambiado nada del muestreo del creativo.
+- **El volumen anuncia movimiento, no dirección:** las acciones marcadas se mueven un 6,2% más que el resto del mismo día (t 11,6), pero sin sesgo al alza.
+- **Los cortes que la idea pedía no la salvan:**
+  - En el tercio más líquido sale +0,026σ, pero con t 1,13 no se distingue de cero.
+  - En los tramos de mercado malo sale −0,023σ.
+  - La parte nocturna y la diurna dan cero las dos.
+  - La curva por veintiles de volumen es plana (t 0,40).
+- **Todo el +0,0099σ viene de 2019** (+0,075σ, t 2,89). Sin ese año el total queda en ≈ −0,001σ, y desde 2022 todos los años salen negativos.
+- **Hubo menos eventos de los previstos:** 14.716 en vez de unos 22.000, y 1.857 sesiones de unas 2.000.
+
+Dejé apuntadas dos cosas para el crítico:
+- **Discrepancia que no he resuelto:** la medida principal (+0,0099σ) no cuadra con la suma de su parte nocturna y diurna (+0,0007σ). Solo una parte se explica porque una es un rendimiento simple y la otra logarítmica. La diferencia va a favor de la idea, así que no cambia el veredicto.
+- **Hora de decisión:** no son las 15:50 fijas, sino 10 minutos antes de la última vela de la acción ese día, y eso solo se sabe del todo al cierre. Es igual que en la 004 y su efecto es marginal.
+
+**Coste: ≈ 9 minutos de servidor**, no 26: 6,6 la criba, contando la caché de minutos, que se construyó en esta misma corrida, y 2 el contraste.
+
+He añadido mi lectura al final del informe del motor, sin tocar sus números. No he hecho commit.
+
+Archivos nuevos:
+- `bitacora/res_004_volumen_anomalo_en_dolares_con_el_precio.md` (informe del motor con mi lectura al final)
+- `bitacora/contrastes/009_cortes_de_la_007.py` (copia del contraste de la 004 con solo el muestreo, la tabla y el rótulo de la curva cambiados)
+- `bitacora/contrastes/009_cortes_de_la_007.salida.md` (sus resultados)
+2026-12-05 22:55:01  -- 3/4  el critico la juzga y pone rumbo
+La idea 007 está muerta, y esta vez de forma limpia. He escrito la crítica, he añadido un veto nuevo (V7) y he cambiado el rumbo hacia el lado del riesgo. No he hecho commit.
+
+**Veredicto sobre la 007: el hallazgo se sostiene, y la idea muere.** Ella misma se daba por muerta con ≤ +0,01σ o con t < 1,67. Su medida preregistrada (lo que rinde a 5 días frente a acciones igual de quietas de la misma sesión) da **+0,0099σ con t 0,89**, así que falla por los dos lados. El informe del motor dice que comprar tras el evento sale peor (t −1,96). Igual que en la 004, eso viene de cómo está montada la etiqueta, no de la dirección. No es una señal para ponerse corto.
+
+**La duda que dejó abierta el implementador está resuelta.** La parte nocturna más la diurna suman exactamente el rendimiento en logaritmos de los cinco días. La diferencia con el rendimiento simple es solo convexidad: lo que gana de más, en media, una acción que oscila más. Lo he medido sobre la misma tabla del contraste:
+- **Del +0,010σ, +0,009σ es convexidad (t 9,5).** Las acciones marcadas oscilan un 57% más a 5 días.
+- **En logaritmos queda +0,002σ, con t 0,14.**
+- **Sin 2019, cero exacto.** Desde 2022 todos los años salen negativos.
+
+Lo he dejado como trampa nueva para el §6 del estado: un hallazgo de signo tiene que verse también en logaritmos. Si solo aparece en el rendimiento simple, es movimiento, no dirección.
+
+**Lo acumulado:** cuatro de cuatro. Los cuatro disparadores son físicamente distintos (precio acumulado, calendario aproximado, precio del día y volumen con el precio quieto). Los cuatro detectan movimiento de sobra (t entre 9,6 y 21) y dan dirección cero (t entre −0,5 y +0,9) con una precisión de ±0,011σ. Además, el mejor caso de cada idea, escrito por su propio autor, daba entre 2 y 20 €/día frente a los +300 del objetivo.
+
+**Cambios en `00_ESTADO.md`** (los hace el humano; en la crítica están la frase vieja y la nueva):
+- §3.2: cuarta confirmación de que lo que marcamos se mueve más pero no sabe hacia dónde.
+- §5: el volumen anómalo como fuente de dirección, cerrado.
+- §6: la trampa de la convexidad.
+- §1: antes que la ventaja por apuesta, un libro que no pierda el día de mercado.
+- §8: la criba no puede ver nada que sea común a toda la sesión.
+
+**Rumbo para las tres siguientes:**
+1. **Antes de ninguna prueba**, una revisión de los días malos del sistema viejo. Cuesta minutos y no cuenta como prueba. Se trata de partir cada día peor que −1.000 € en tres partes: lo que se movió el mercado, los huecos de apertura y el resto. Eso decide el orden de los puntos 2 y 3.
+2. **La propuesta 008 (una criba aparte para el mercado entero): recomiendo construirla, con dos condiciones.**
+   - Cualquier regla de «cubrirse solo ciertos días» tiene que ganar al libro **cubierto siempre**, no solo al libro sin cubrir. Si no, mejora la cola simplemente porque arriesga menos.
+   - Adivinar el signo del índice va como diagnóstico, no como puerta: con unas 400 observaciones independientes, un t de 2 sale buscando un rato.
+3. **La 005 con calendario real de resultados.** Ahora vale más por la regla «no dormir posiciones a través de resultados» que por la posible prima. Depende de que el humano consiga el dato.
+
+La idea del grupo que se mueve mientras la acción no se mueve queda en cola, sin vetar.
+
+**Vetos:** V7 cierra el volumen como fuente de dirección a 5 días, con tres condiciones de reapertura: un dato de quién negoció ese volumen, que la criba pase a medir a 20 días para todas las ideas, o una interacción con otra señal que sí dé dirección. V5 queda reforzado con el cuatro de cuatro.
+
+**Examen final: no autorizado.**
+
+En la crítica dejo escrito qué resultado me habría convencido. También dejo escrito para el humano que, con estos datos, el laboratorio puede conseguir días malos acotados, pero no la ganancia media que pide el objetivo.
+
+Ficheros:
+- `bitacora/criticas/005_la_007_cuatro_de_cuatro_y_el_signo_no_esta_en_estos_datos.md`
+- `bitacora/VETOS.md`
+2026-12-05 22:58:18  -- 4/4  no ha pasado las tres puertas: el falsador no trabaja
+2026-12-05 22:58:18    informe: /opt/lab/bitacora/res_004_volumen_anomalo_en_dolares_con_el_precio.md
+2026-12-05 22:58:18    volumen_quieto.py guardado dentro del informe
+2026-12-05 22:58:18    limpieza hecha: queda el informe y la idea
+2026-12-05 22:58:18  -- fin de la vuelta 3

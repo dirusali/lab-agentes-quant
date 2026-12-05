@@ -106,6 +106,10 @@ criba.
   efecto crezca con el tamaño del movimiento previsto. Entonces predecir el tamaño serviría
   para escalar la apuesta, y volvería a merecer pruebas.
 
+- **Evidencia añadida (crítica 005):** 4 de 4. La 007 (volumen con el precio quieto): tamaño
+  +6,2%, t 11,6; signo `ret` +0,010σ, t 0,89, en logaritmos +0,002σ, t 0,14. La condición de
+  reapertura sigue igual; ninguna idea de signo ha pasado la puerta 2.
+
 ## V6 — El signo sacado del precio de la propia acción ese mismo día, en corte transversal (crítica 004)
 
 - **Qué se cierra:** comprar (o vender) las acciones según cuánto se movieron frente al mercado
@@ -126,6 +130,30 @@ criba.
   días con vendedor identificado se pueda separar de la de los demás; o (b) que una corrida
   futura del armazón con otra fuente de signo muestre que el residuo del día **cambia el tamaño**
   de ese signo (interacción) con `t` por encima del listón.
+
+## V7 — Volumen anómalo como fuente de signo, en corte transversal, a 5 días (crítica 005)
+
+- **Qué se cierra:** comprar (o vender) las acciones que negocian volumen anómalo frente a su
+  historia, con el precio quieto o sin condición de precio: la 007 con otro cupo, otra ventana de
+  volumen (5, 60 días), volumen semanal, en acciones en vez de dólares, su espejo de volumen bajo,
+  «solo el tercio líquido», y leer el pago negativo de su puerta 2 como señal de corto.
+- **Evidencia:** `res_004` y `contrastes/009_cortes_de_la_007`; cortes extra en la crítica 005.
+  Medida preregistrada (`ret` a 5 días frente a elegibles de la misma sesión): **+0,0099σ, t 0,89**;
+  en logaritmos **+0,0016σ, t 0,14** (el resto es convexidad: los eventos tienen un 57% más de
+  varianza); sin 2019, −0,0002σ; −0,023σ en tramos malos; curva entera por veintiles de volumen
+  plana (pendiente +0,003σ, t 0,40). Tercio líquido +0,026σ con t 1,13, uno de tres cortes de una
+  prueba muerta. El rastro previo de los movimientos grandes en el volumen (`contrastes/008`) es de
+  tamaño, no de signo (+0,06σ frente a movimientos de >4σ).
+- **No se cierra:** (1) el volumen como **anuncio de tamaño** (puerta 1, t 11,6) para riesgo y
+  tamaño: no entrar, reducir, cubrir (V5, lado permitido); (2) el **horizonte de 20 días** de la
+  literatura (Gervais-Kaniel-Mingelgrin): no se ha medido, pero no se prueba cambiando la vara para
+  esta idea sola; (3) el volumen como **variable** dentro de un modelo con otra fuente de signo.
+- **Lo reabriría:** (a) un **dato que identifique quién negoció ese volumen** (altas y bajas en
+  índices, carteras declaradas de fondos, préstamo de títulos, bloques) con el que el volumen de
+  compradores identificados se pueda separar del resto; o (b) que la vara pase a medir 20 días
+  **para todas las ideas** por una razón ajena a ésta, y entonces la 007 se corre una vez, sin
+  variantes, con la misma ficha y la misma condición de muerte; o (c) que una fuente de signo futura
+  pase la puerta 2 y el volumen cambie su tamaño (interacción) con `t` sobre el listón.
 
 ## Corrección a una regla mía (crítica 004)
 
@@ -149,4 +177,12 @@ secundario. No cambia ningún veredicto pasado: la 004 muere igual por su medida
 - ~~004 — Cupo diario de reversión.~~ **Medida y muerta** (`res_003`, crítica 004): `ret`
   +0,003σ (t 0,26) frente a elegibles, −0,041σ en tramos malos. Cumple dos de sus condiciones de
   muerte escritas antes del número. Pasa a V6.
-- **La 005 con calendario real** sigue esperando el dato (V4). Es la primera de la cola.
+- **La 005 con calendario real** sigue esperando el dato (V4). Desde la crítica 005 vale más por
+  su lado de riesgo («no dormir resultados») que por su prima.
+- ~~007 — Volumen con el precio quieto.~~ **Medida y muerta** (`res_004`, crítica 005). Pasa a V7.
+- **Rumbo 2 de la crítica 004 (el grupo se movió y esta no): en cola, no vetada.** Sin evidencia en
+  contra; aparcada por valor esperado (techo de decenas de €/día). Vuelve delante si el libro pasa
+  a ser neutral al mercado o si llega un dato de fuera del precio que la condicione.
+- **Propuesta 008 (vara de mercado, puerta M3 con dos controles: nunca cubierto y siempre
+  cubierto):** recomendada al humano en la crítica 005. Si no se construye, su plaza no se gasta
+  dentro de la criba transversal, que no puede ver lo común a la sesión.
