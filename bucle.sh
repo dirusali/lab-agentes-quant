@@ -119,7 +119,9 @@ $encargo
 Trabajas en $RAIZ. Lo que escribas, escribelo en fichero: lo que solo digas aqui
 se pierde al terminar la vuelta." \
     --permission-mode acceptEdits \
+    --allowedTools "Bash,Read,Write,Edit,Glob,Grep" \
     --add-dir "$RAIZ" \
+    --add-dir /opt/lopez_prado/src/machine_learning/data/raw_stocks \
     2>&1 | tee -a "$DIARIO"
   local r=${PIPESTATUS[0]}
   [ "$r" = 124 ] && log "  $doc se ha pasado de ${limite} minutos y lo he matado"
@@ -191,8 +193,15 @@ la midas tu."
   verificar_vara
   verificar_examen
 
-  nuevo="$(ls -1t criba/muestreos/*.py 2>/dev/null | head -1)"
-  if [ -n "$nuevo" ] && ya_medido "$nuevo"; then
+  # La referencia queda fuera: si el creativo no escribe muestreo, el mas nuevo
+  # de la carpeta es cusum_15.py, y apuntar su huella aqui envenenaba el registro
+  # -a partir de entonces cualquier vuelta sin muestreo nuevo se descartaba como
+  # repetida, y la prueba de referencia ya no se podia volver a correr nunca.
+  # Lo encontro el propio creativo leyendo el bucle.
+  nuevo="$(ls -1t criba/muestreos/*.py 2>/dev/null | grep -v '/cusum_15\.py$' | head -1)"
+  if [ -z "$nuevo" ]; then
+    log "  el creativo no ha dejado muestreo nuevo; no hay nada que medir esta vuelta"
+  elif ya_medido "$nuevo"; then
     log "  $nuevo ya estaba medido (misma huella). Vuelta descartada."
     continue
   fi
