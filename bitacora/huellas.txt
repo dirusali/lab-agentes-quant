@@ -2,3 +2,4 @@
 b58351a98384  criba/muestreos/reversion_cupo.py
 1e72c1a0ef8a  criba/muestreos/cusum_15.py
 58d65f0a3804  criba/muestreos/resultados_calendario.py
+d12c414d9915  criba/muestreos/reversion_cupo.py

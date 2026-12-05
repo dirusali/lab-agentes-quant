@@ -1,3 +1,4 @@
 n,fecha,nombre,muestreo,veredicto,liston_azar,rango_extra,t1,aporte
 1,2026-12-05 21:44,REFERENCIA tras arreglar la comparacion por dia,criba/muestreos/cusum_15.py,FALLA EN LA PUERTA 2,1.18,0.15027,9.63209,0.0011
 2,2026-12-05 22:10,Vispera de resultados prevista con el calendario del anio anterior,criba/muestreos/resultados_calendario.py,FALLA EN LA PUERTA 2,1.18,0.33976,21.4391,-0.00903
+3,2026-12-05 22:29,Cupo diario 5pct de mayor caida residual intradia sin hueco se devuelve,criba/muestreos/reversion_cupo.py,FALLA EN LA PUERTA 2,1.48,0.096,12.02085,-0.01293

@@ -106,26 +106,47 @@ criba.
   efecto crezca con el tamaño del movimiento previsto. Entonces predecir el tamaño serviría
   para escalar la apuesta, y volvería a merecer pruebas.
 
+## V6 — El signo sacado del precio de la propia acción ese mismo día, en corte transversal (crítica 004)
+
+- **Qué se cierra:** comprar (o vender) las acciones según cuánto se movieron frente al mercado
+  durante la sesión: la 004 con otro cupo, otra hora de corte, otras barreras, otro filtro de
+  hueco; su espejo `techo`; su placebo; y la **001 (empuje al cierre)**, que es la misma pregunta
+  restringida a la última hora. Incluye leer el pago negativo de la 004 como señal de corto.
+- **Evidencia:** `res_003` y `contrastes/007_cortes_de_la_004`. Medida preregistrada (`ret` a 5
+  días frente a elegibles de la misma sesión): **+0,003σ, t 0,26, IC95% −0,019 a +0,024**;
+  −0,041σ en los tramos malos (contra lo que predecía su mecanismo); nada en ningún tercio de
+  liquidez, ni de noche ni de día. La curva entera por veintiles es plana (pendiente −0,011σ,
+  t −0,91). Es la tercera de tres en la familia «el precio del día trae su signo» (`cusum_15`,
+  detector de resultados, 004), y la de mejor resolución.
+- **No se cierra:** el armazón (cupo transversal + control de elegibles en la misma sesión +
+  `ret` como medida). Es el instrumento para lo que venga. Tampoco se cierra usar el residuo del
+  día como **variable** dentro de un modelo con otra fuente de signo.
+- **Lo reabriría:** (a) un **dato de fuera del precio que diga quién vende ese día** (fechas de
+  reequilibrio de índices, flujos de fondos, préstamo de títulos), con el que la caída de los
+  días con vendedor identificado se pueda separar de la de los demás; o (b) que una corrida
+  futura del armazón con otra fuente de signo muestre que el residuo del día **cambia el tamaño**
+  de ese signo (interacción) con `t` por encima del listón.
+
+## Corrección a una regla mía (crítica 004)
+
+La regla de la crítica 003 «una puerta 2 negativa con `t` < −1 la mata, sin rescate» estaba
+escrita sobre el **pago de barrera**, y en la 004 ese pago (−0,013σ, t −2,01) no coincidió con
+el retorno a 5 días (+0,003σ). Desde ahora, las condiciones de muerte de signo se escriben y se
+leen sobre el **contraste de `ret`/(`sig`·√5) dentro de la sesión**; el pago de barrera es
+secundario. No cambia ningún veredicto pasado: la 004 muere igual por su medida principal.
+
 ## Aparcadas (no vetadas)
 
 - **003 — Ancla de la colocación.** Sin evidencia en contra. Aparcada por valor
   esperado: 3-8 €/día en su escenario bueno, según su propio autor, y
   probablemente sin walk-forward. Vuelve a la cola con la vara residual o con un
   calendario real de colocaciones. (Crítica 001)
-- **001 — Empuje al cierre.** Sin evidencia en contra. Baja al cuarto puesto de la cola:
-  si la 004, con unas 30 veces más eventos, no encuentra reversión, la 001 no la va a
-  encontrar en la última hora. Si la 004 sí la encuentra, la 001 vuelve como pregunta
-  concreta («¿vive en la última hora?»). (Crítica 002)
+- ~~001 — Empuje al cierre.~~ **Pasa a V6** (crítica 004): la 004 no encontró reversión con
+  20.391 eventos y ±0,011σ; la 001 era la misma pregunta en la última hora.
 
 ## En cola, con su condición de muerte escrita antes del número
 
-- **004 — Cupo diario de reversión.** (Actualizado en la crítica 003: se quita la excepción
-  de los empates, porque el sesgo resultó pequeño. **Una puerta 2 negativa con `t` < −1 la
-  mata, sin rescate.** Se añade el reparto noche/día del `ret` a los cortes pedidos.)
-  Muere si el contraste de `ret`/(`sig`·√5) frente a
-  las elegibles sin evento de la misma sesión sale ≤ 0, o si todo lo positivo vive en el
-  tercio menos líquido, o si la puerta 2 sale negativa con `t` < −1. Si muere: se veta la
-  reversión intradía residual con cupo, y **no se reintenta con otro cupo, otra hora ni
-  otras barreras**; lo reabriría un cauce de flujo identificado de fuera del precio
-  (calendario de reembolsos, reequilibrios de índice) que diga **quién** vende ese día.
-  (Crítica 002)
+- ~~004 — Cupo diario de reversión.~~ **Medida y muerta** (`res_003`, crítica 004): `ret`
+  +0,003σ (t 0,26) frente a elegibles, −0,041σ en tramos malos. Cumple dos de sus condiciones de
+  muerte escritas antes del número. Pasa a V6.
+- **La 005 con calendario real** sigue esperando el dato (V4). Es la primera de la cola.
