@@ -21,7 +21,7 @@ PY=/opt/lopez_prado/venv/bin/python
 BITACORA="$RAIZ/bitacora"
 DIARIO="$BITACORA/bucle.log"
 TOPE_VUELTAS_DIA=12          # tope duro de vueltas en 24 h
-TOPE_MINUTOS_CRIBA=45        # una criba que pase de aqui se mata
+TOPE_MINUTOS_CRIBA=60        # la criba a 400 acciones tarda ~26 min; a los 60 se mata
 
 mkdir -p "$BITACORA"/{ideas,criticas,falsaciones,referencias,preguntas}
 
@@ -79,10 +79,17 @@ ya_medido() {
 }
 
 # --------------------------------------------------------------------------
-agente() {                       # agente <fichero_encargo> <encargo_de_hoy>
+# agente <minutos_de_tope> <fichero_encargo> <encargo_de_hoy>
+agente() {
+  local limite="$1"; shift
   local doc="$RAIZ/agentes/$1"; shift
   local encargo="$*"
-  if [ "$SECO" = 1 ]; then log "  (seco) habria llamado a $doc"; return 0; fi
+  if [ "$SECO" = 1 ]; then
+    log "  (seco) habria llamado a $doc con tope de ${limite}m"
+    [ -r "$doc" ] || { log "  FALTA el encargo $doc"; return 1; }
+    return 0
+  fi
+  timeout "${limite}m" \
   claude -p "$(cat "$doc")
 
 ---
@@ -96,6 +103,9 @@ se pierde al terminar la vuelta." \
     --permission-mode acceptEdits \
     --add-dir "$RAIZ" \
     2>&1 | tee -a "$DIARIO"
+  local r=${PIPESTATUS[0]}
+  [ "$r" = 124 ] && log "  $doc se ha pasado de ${limite} minutos y lo he matado"
+  return 0
 }
 
 paso_la_criba() {                # ultimo informe, ¿paso las tres puertas?
@@ -121,7 +131,7 @@ for ((v = 1; v <= VUELTAS; v++)); do
   verificar_vara
 
   log "-- 1/4  el creativo elige la siguiente pregunta"
-  agente 1_creativo.md \
+  agente 20 1_creativo.md \
     "Lee el estado, el registro y los informes recientes. Escribe UNA idea nueva en
 bitacora/ideas/ con sus cinco secciones, y su muestreo en criba/muestreos/. Una
 sola idea. No la midas."
@@ -136,18 +146,16 @@ sola idea. No la midas."
   fi
 
   log "-- 2/4  el implementador la mide"
-  timeout "${TOPE_MINUTOS_CRIBA}m" bash -c "$(declare -f agente log); \
-    RAIZ='$RAIZ'; DIARIO='$DIARIO'; SECO=$SECO; \
-    agente 2_implementador.md \
-    'Coge la idea mas reciente de bitacora/ideas/ que no tenga informe. Comprueba
+  agente "$TOPE_MINUTOS_CRIBA" 2_implementador.md \
+    "Coge la idea mas reciente de bitacora/ideas/ que no tenga informe. Comprueba
 que no mira al futuro y que no esta ya en el registro. Correla con la criba a 400
-acciones. Añade tu Lectura del implementador al final del informe.'" \
-    || log "  la criba se ha pasado de $TOPE_MINUTOS_CRIBA minutos y la he matado"
+acciones, que es lo que hace que la puerta 3 tenga muestra: con 60 no corria nunca.
+Tarda unos 26 minutos. Añade tu Lectura del implementador al final del informe."
 
   verificar_vara
 
   log "-- 3/4  el critico la juzga y pone rumbo"
-  agente 3_critico.md \
+  agente 25 3_critico.md \
     "Lee el informe que acaba de salir y TODO lo acumulado. Escribe tu critica en
 bitacora/criticas/, di que linea de 00_ESTADO.md hay que reescribir, y pon rumbo
 para las siguientes tres pruebas. Si hay que cerrar una linea, a bitacora/VETOS.md
@@ -155,7 +163,7 @@ con su condicion de reapertura."
 
   if paso_la_criba; then
     log "-- 4/4  ha pasado las tres puertas: entra el falsador"
-    agente 4_falsador.md \
+    agente 40 4_falsador.md \
       "El ultimo informe ha pasado las tres puertas. Correle las cinco pruebas y
 escribe tu falsacion en bitacora/falsaciones/. Tienes veto."
   else
