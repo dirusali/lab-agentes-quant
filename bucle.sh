@@ -38,7 +38,10 @@ log() { printf '%s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$DIARIO"
 protegidos=(criba/motor.py criba/correr.py bucle.sh agentes)
 verificar_vara() {
   local sucio
-  sucio="$(git status --porcelain -- "${protegidos[@]}" 2>/dev/null)"
+  # core.fileMode=false: un `chmod +x` cambia el bit de permiso y git lo cuenta
+  # como modificacion. Sin esto la alerta salta sola la primera vez y acabas
+  # aprendiendo a ignorarla, que es la peor forma de tener una alarma.
+  sucio="$(git -c core.fileMode=false status --porcelain -- "${protegidos[@]}" 2>/dev/null)"
   if [ -n "$sucio" ]; then
     log "ALERTA: alguien ha tocado la vara de medir o los encargos. Restaurando."
     log "$sucio"
