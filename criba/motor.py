@@ -129,6 +129,49 @@ def ols_agrupado(y: np.ndarray, X: np.ndarray, grupos: np.ndarray):
         return b, np.where(se > 0, b / se, np.nan)
 
 
+def dentro_de_sesion(y: np.ndarray, d: np.ndarray, grupos: np.ndarray):
+    """Compara evento contra control DENTRO de cada sesión, no mezclando fechas.
+
+    Por qué hace falta
+    ------------------
+    Comparar la media de todos los eventos contra la media de todos los días sin
+    evento parece justo, pero no lo es: los eventos se agolpan en ciertos días, y
+    esos días el mercado entero hizo algo. El resultado se parte en dos sumandos:
+
+        lo que aporta el evento  +  beta media x (lo que hizo el mercado los dias
+                                     de evento - lo que hizo los demas dias)
+
+    El segundo sumando no dice nada de la acción, solo de qué días dispara el
+    filtro. Con una deriva de +0,067 sigmas a cinco dias comprando cualquier cosa,
+    basta que los eventos caigan en fechas algo mejores o peores que la media para
+    mover el resultado tanto como el efecto que buscamos.
+
+    Restando a cada fila la media de su sesión, ese sumando desaparece: lo que
+    queda es evento contra control el mismo dia, con el mercado ya descontado. Las
+    sesiones que solo tienen eventos, o solo controles, dejan de aportar, y es
+    correcto que lo hagan: no contienen ninguna comparación.
+
+    Devuelve (efecto, t, n_sesiones_que_comparan).
+    """
+    o = np.argsort(grupos, kind="stable")
+    g, yo, do = grupos[o], y[o].astype(float), d[o].astype(float)
+    cortes = np.flatnonzero(np.diff(g)) + 1
+    yc, dc = np.empty_like(yo), np.empty_like(do)
+    utiles = 0
+    for tr in np.split(np.arange(len(g)), cortes):
+        dd = do[tr]
+        yc[tr] = yo[tr] - yo[tr].mean()
+        dc[tr] = dd - dd.mean()
+        if dd.min() != dd.max():
+            utiles += 1
+    hay = np.abs(dc) > 1e-12
+    if utiles < 2 or hay.sum() < 10:
+        return np.nan, np.nan, utiles
+    X = dc.reshape(-1, 1)
+    b, t = ols_agrupado(yc, X, g)
+    return float(b[0]), float(t[0]), utiles
+
+
 def listón(n_pruebas: int) -> float:
     """|t| máximo esperado por azar con n pruebas. Barato no es gratis."""
     return float(np.sqrt(2 * np.log(max(2, n_pruebas))))

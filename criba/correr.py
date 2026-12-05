@@ -20,7 +20,8 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from criba.motor import (  # noqa: E402
     COLS_X, MIN_SESIONES_EVENTO, RAIZ_DATOS, TRAMOS_MALOS,
-    cargar_diario, cargar_hipotesis, filas_de_ticker, listón, ols_agrupado,
+    cargar_diario, cargar_hipotesis, dentro_de_sesion, filas_de_ticker, listón,
+    ols_agrupado,
 )
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -130,21 +131,29 @@ def main() -> int:
 
     # ---------------------------------------------------- PUERTA 1 --------
     g = D.sesion.to_numpy().astype("datetime64[D]").astype(np.int64)
-    X1 = np.column_stack([np.ones(len(D)), D.evento.to_numpy(float)])
-    b1, t1 = ols_agrupado(D.rango.to_numpy(float), X1, g)
+    ev_d = D.evento.to_numpy(float)
+    X1 = np.column_stack([np.ones(len(D)), ev_d])
+    b1_mez, t1_mez = ols_agrupado(D.rango.to_numpy(float), X1, g)
+    b1d, t1d, n_ses_utiles = dentro_de_sesion(D.rango.to_numpy(float), ev_d, g)
     base_rango = float(ctrl.rango.mean())
     L.append("## Puerta 1 — ¿encuentra movimiento?")
     L.append("")
     L.append("Recorrido total (de maximo a minimo) en las 5 sesiones siguientes, en sigmas.")
+    L.append("Lo que decide es la comparacion **dentro de cada sesion**: evento contra")
+    L.append("control el mismo dia, con el mercado ya descontado. La fila mezclada esta")
+    L.append("solo para ver cuanto del resultado venia de en que dias dispara el filtro.")
     L.append("")
     L.append("| | |")
     L.append("|---|---|")
     L.append("| control (dias sin evento) | %.4f |" % base_rango)
-    L.append("| **recorrido extra del evento** | **%+.4f** (%+.1f%%) |"
-             % (b1[1], 100 * b1[1] / base_rango))
-    L.append("| t agrupado por sesion | %+.2f |" % t1[1])
+    L.append("| **recorrido extra, dentro del dia** | **%+.4f** (%+.1f%%) |"
+             % (b1d, 100 * b1d / base_rango))
+    L.append("| t agrupado por sesion | %+.2f |" % t1d)
+    L.append("| sesiones que comparan de verdad | %d |" % n_ses_utiles)
+    L.append("| _mezclando fechas (no decide)_ | _%+.4f, t %+.2f_ |" % (b1_mez[1], t1_mez[1]))
     L.append("")
-    p1 = bool(np.isfinite(t1[1]) and t1[1] > 2.0 and b1[1] > 0)
+    b1, t1 = [np.nan, b1d], [np.nan, t1d]
+    p1 = bool(np.isfinite(t1d) and t1d > 2.0 and b1d > 0)
     L.append("**%s**" % ("PASA" if p1 else "NO PASA: el muestreo no encuentra momentos especiales"))
     L.append("")
     if not p1:
@@ -156,14 +165,24 @@ def main() -> int:
         v = s.etiqueta.value_counts(normalize=True)
         return float(v.get(1, 0)) * a.tp - float(v.get(-1, 0)) * a.sl
     e_ev, e_ct = esperanza(ev), esperanza(ctrl)
-    aporte = e_ev - e_ct
+    aporte_mez = e_ev - e_ct
+    # El pago de cada fila: +tp si toco el objetivo, -sl si toco el stop, 0 si no
+    # toco ninguno. Asi el aporte es el efecto del evento sobre el pago, y puede
+    # medirse dentro de la sesion igual que el recorrido -y con su t, que antes
+    # no tenia: la puerta 2 decidia sobre una diferencia de medias sin ninguna
+    # prueba de significacion.
+    pago = np.where(D.etiqueta.to_numpy() == 1, a.tp,
+                    np.where(D.etiqueta.to_numpy() == -1, -a.sl, 0.0))
+    aporte, t2, n_ses2 = dentro_de_sesion(pago, ev_d, g)
     L.append("## Puerta 2 — ¿hay asimetria?")
     L.append("")
     L.append("| | esperanza (sigmas) |")
     L.append("|---|---|")
     L.append("| comprando tras el evento | %+.4f |" % e_ev)
     L.append("| comprando un dia cualquiera | %+.4f |" % e_ct)
-    L.append("| **aporte** | **%+.4f** |" % aporte)
+    L.append("| **aporte dentro del dia** | **%+.4f** (t %+.2f, %d sesiones) |"
+             % (aporte, t2, n_ses2))
+    L.append("| _aporte mezclando fechas (no decide)_ | _%+.4f_ |" % aporte_mez)
     L.append("")
     rep = ev.etiqueta.value_counts(normalize=True)
     L.append("Reparto de clases del evento: objetivo %.1f%% · en medio %.1f%% · stop %.1f%%"
@@ -180,6 +199,9 @@ def main() -> int:
                   "descartados")
     elif aporte <= 0.005:
         motivo = "NO PASA: el aporte es practicamente cero"
+    elif not (np.isfinite(t2) and t2 > 2.0):
+        motivo = ("NO PASA: el aporte no se distingue del azar (t %+.2f). Una diferencia "
+                  "de medias sin prueba de significacion no es un hallazgo" % t2)
     elif clase_flaca <= 0.08:
         motivo = ("NO PASA: una de las dos clases esta casi vacia (%.1f%%), asi que la "
                   "pregunta direccional no tiene sustancia" % (100 * clase_flaca))
