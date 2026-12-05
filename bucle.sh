@@ -29,7 +29,7 @@ DIARIO="$BITACORA/bucle.log"
 TOPE_VUELTAS_DIA=12          # tope duro de vueltas en 24 h
 TOPE_MINUTOS_CRIBA=60        # la criba a 400 acciones tarda ~26 min; a los 60 se mata
 
-mkdir -p "$BITACORA"/{ideas,criticas,falsaciones,referencias,preguntas}
+mkdir -p "$BITACORA"/{ideas,criticas,falsaciones,referencias,preguntas,propuestas}
 
 # Sin token no hay agentes, y una vuelta sin agentes consume el tope del dia sin
 # medir nada. Mejor no arrancar.
@@ -150,9 +150,11 @@ for ((v = 1; v <= VUELTAS; v++)); do
 
   log "-- 1/4  el creativo elige la siguiente pregunta"
   agente 20 1_creativo.md \
-    "Lee el estado, el registro y los informes recientes. Escribe UNA idea nueva en
-bitacora/ideas/ con sus cinco secciones, y su muestreo en criba/muestreos/. Una
-sola idea. No la midas."
+    "Lee el estado, el registro y los informes. Haz la autopsia y escribe tu idea en
+bitacora/ideas/, y el muestreo que la mide en criba/muestreos/. Si la
+autopsia te dice que el cuello de botella no esta en el muestreo, escribe ademas
+una propuesta en bitacora/propuestas/. Una sola linea de trabajo por vuelta. No
+la midas tu."
 
   verificar_vara
   verificar_examen
