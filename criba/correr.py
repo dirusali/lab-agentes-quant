@@ -26,6 +26,14 @@ from criba.motor import (  # noqa: E402
 RAIZ = Path(__file__).resolve().parent.parent
 BITACORA = RAIZ / "bitacora"
 REGISTRO = BITACORA / "registro_pruebas.csv"
+
+# Minimos de muestra para que la puerta 3 pueda correr un año. Calibrados a la
+# muestra que existe de verdad: con 400 acciones el CUSUM de referencia deja
+# unas 10.000 operaciones etiquetadas en 8 años, asi que un año de prueba y el
+# acumulado previo caben. Pedir mas dejaba la puerta 3 sin correr NUNCA.
+MIN_TRAIN_ANIO = 1200
+MIN_TEST_ANIO = 80
+
 _G: dict = {}
 
 
@@ -52,7 +60,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Criba barata de una hipotesis de muestreo")
     ap.add_argument("--muestreo", required=True)
     ap.add_argument("--nombre", required=True)
-    ap.add_argument("--tickers", type=int, default=60)
+    ap.add_argument("--tickers", type=int, default=400)
     ap.add_argument("--workers", type=int, default=7)
     ap.add_argument("--desde", default="2016-06-01")
     ap.add_argument("--hasta", default="2024-05-31")
@@ -161,9 +169,24 @@ def main() -> int:
     L.append("Reparto de clases del evento: objetivo %.1f%% · en medio %.1f%% · stop %.1f%%"
              % (100 * rep.get(1, 0), 100 * rep.get(0, 0), 100 * rep.get(-1, 0)))
     L.append("")
-    p2 = abs(aporte) > 0.005 and min(rep.get(1, 0), rep.get(-1, 0)) > 0.08
-    L.append("**%s**" % ("PASA" if p2 else
-                         "NO PASA: sin asimetria aprovechable o una clase casi vacia"))
+    # El aporte tiene SIGNO y el signo manda. Un aporte negativo significa que
+    # comprar tras el evento sale PEOR que comprar un dia cualquiera: solo seria
+    # explotable yendo corto, y los cortos ya estan medidos y descartados (v15).
+    # Aprobarlo por valor absoluto seria dar por buena una idea inservible.
+    clase_flaca = min(rep.get(1, 0), rep.get(-1, 0))
+    if aporte < 0:
+        motivo = ("NO PASA: el aporte es NEGATIVO; comprar tras el evento sale peor que "
+                  "comprar un dia cualquiera. Solo valdria en corto, y los cortos estan "
+                  "descartados")
+    elif aporte <= 0.005:
+        motivo = "NO PASA: el aporte es practicamente cero"
+    elif clase_flaca <= 0.08:
+        motivo = ("NO PASA: una de las dos clases esta casi vacia (%.1f%%), asi que la "
+                  "pregunta direccional no tiene sustancia" % (100 * clase_flaca))
+    else:
+        motivo = None
+    p2 = motivo is None
+    L.append("**%s**" % ("PASA" if p2 else motivo))
     L.append("")
     if not p2:
         _escribir(L, a, "FALLA EN LA PUERTA 2",
@@ -180,7 +203,7 @@ def main() -> int:
     for y in sorted(E.anio.unique()):
         tr = E[E.sesion < pd.Timestamp("%d-01-01" % y) - pd.Timedelta(days=7)]
         te = E[E.anio == y]
-        if len(tr) < 3000 or len(te) < 200:
+        if len(tr) < MIN_TRAIN_ANIO or len(te) < MIN_TEST_ANIO:
             continue
         ytr, yte = (tr.etiqueta == 1).astype(int), (te.etiqueta == 1).astype(int)
         if ytr.nunique() < 2 or yte.nunique() < 2:
@@ -197,7 +220,9 @@ def main() -> int:
                       float(yte.mean()), float(d9.ret.mean()), bool(te.malo.any())))
         aucs.append(auc)
     if not filas:
-        L.append("Sin años suficientes para el walk-forward.")
+        L.append("Sin años suficientes para el walk-forward: hacen falta %d operaciones "
+                 "etiquetadas para entrenar y %d en el año que se predice, y la muestra "
+                 "entera da %d. Sube --tickers." % (MIN_TRAIN_ANIO, MIN_TEST_ANIO, len(E)))
         _escribir(L, a, "SIN WALK-FORWARD", {"aporte": aporte}, t0)
         return 0
 
