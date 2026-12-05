@@ -13,6 +13,12 @@ set -uo pipefail
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$RAIZ"
 
+# El token de Claude Code vive en /opt/lab/.env, que no va a git. Tiene que
+# cargarse aqui y no en el .bashrc: nohup arranca una shell que no lee .bashrc,
+# asi que un token puesto alli funciona cuando lo pruebas a mano y falla cuando
+# el bucle corre solo. Eso ya nos paso una vez.
+[ -f "$RAIZ/.env" ] && set -a && . "$RAIZ/.env" && set +a
+
 VUELTAS="${1:-1}"
 SECO=0
 [ "${2:-}" = "--seco" ] && SECO=1
@@ -24,6 +30,15 @@ TOPE_VUELTAS_DIA=12          # tope duro de vueltas en 24 h
 TOPE_MINUTOS_CRIBA=60        # la criba a 400 acciones tarda ~26 min; a los 60 se mata
 
 mkdir -p "$BITACORA"/{ideas,criticas,falsaciones,referencias,preguntas}
+
+# Sin token no hay agentes, y una vuelta sin agentes consume el tope del dia sin
+# medir nada. Mejor no arrancar.
+if [ "${1:-}" != "" ] && [ "${2:-}" != "--seco" ] && [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
+  echo "No hay CLAUDE_CODE_OAUTH_TOKEN. Ponlo en $RAIZ/.env asi:" >&2
+  echo "  echo 'CLAUDE_CODE_OAUTH_TOKEN=<el token>' >> $RAIZ/.env" >&2
+  echo "Se saca con 'claude setup-token' y dura un año." >&2
+  exit 1
+fi
 
 log() { printf '%s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$DIARIO"; }
 
