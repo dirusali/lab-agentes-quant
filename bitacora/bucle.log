@@ -1,0 +1,292 @@
+2026-12-05 16:47:47  ===================== VUELTA 1 de 3 (1 hoy) =====
+2026-12-05 16:47:47  -- 1/4  el creativo elige la siguiente pregunta
+He terminado la vuelta 1: hay idea, muestreo, su control y una propuesta para cambiar la vara. No he medido nada, y además **no he podido ejecutar código**: el entorno bloqueó Python y la lectura de `raw_stocks`. Por eso el muestreo no ha corrido ni una vez, ni siquiera para comprobar que no tiene errores de sintaxis.
+
+**Lo que encontré al leer:** no existe `registro_pruebas.csv` ni ningún informe `res_*.md`. La criba de tres puertas no ha corrido nunca, ni con la referencia. La autopsia sale de `00_ESTADO.md` y de leer el motor, y lo dice así. El seguimiento de un caso concreto en el minuto a minuto queda pendiente y apuntado. El único caso documentado es el de NVDA, un hueco provocado por una noticia del lunes a las 08:55, y no podía dejar ningún rastro previo en el precio.
+
+**Lo principal de la autopsia:**
+- **El problema no es detectar.** La puerta 1 pasa (+12,7%); la 2 y la 3 fallan (aporte −0,006 a −0,026, AUC 0,48-0,53).
+- **La familia CUSUM muere en la puerta 2 por cómo está construida.** Mezcla eventos al alza y a la baja, y la puerta 2 solo mide comprar, así que dos efectos de signo contrario se anulan. Ninguna variante del umbral lo arregla.
+- **Una parte del problema no está en el muestreo.** Con 150.000 € comprados y una beta cercana a 1, un día en que el índice cae un 1,33% ya cuesta unos −2.000 €, y el objetivo dice que no puede haber ninguno así. Además, la puerta 2 premia la beta y no se parte por tramos.
+
+**Ficheros escritos:**
+- `bitacora/ideas/001_empuje_al_cierre.md` — autopsia y las cinco secciones. La idea: cuando una acción cae mucho más que el SPY entre 70 y 10 minutos antes del cierre, y con volumen alto, suele ser alguien obligado a vender al cierre (fondos indexados, salidas de partícipes, ventas programadas al cierre), y ese empuje se devuelve. Los parámetros (z 2,0, volumen 1,5×) quedan fijados antes de medir. Si el aporte en la puerta 2 sale ≤ +0,005, la idea está muerta y no se reintenta.
+- `criba/muestreos/empuje_cierre.py` — el muestreo. Todo lo que usa para decidir está calculado con datos anteriores a la sesión.
+- `criba/muestreos/empuje_cierre_espejo.py` — el control del mecanismo: el mismo filtro con el empuje al alza. Debe dar aporte ≤ 0, y solo se mide si el original pasa la puerta 2.
+- `bitacora/propuestas/001_vara_residual_y_con_signo.md` — propone que la puerta 2 mida el rendimiento descontando la beta, acepte los dos sentidos y se parta por tramos. Incluye placebos para comprobar que la vara no se vuelve más indulgente.
+
+**Antes de lanzar, el implementador tiene que comprobar dos cosas:**
+- **La zona horaria de las velas de minuto.** El muestreo da por hecho que las marcas sin zona horaria están en hora de Nueva York. Si están en UTC, la ventana cae dos horas antes y mide otra cosa.
+- **El orden.** Primero `cusum_15.py` como prueba nº 1, porque sin referencia no hay contra qué comparar.
+
+No he hecho commit.
+2026-12-05 16:51:37  -- 2/4  el implementador la mide
+La idea 001 no se ha llegado a medir. El entorno pide aprobación para cualquier ejecución de Python, incluido el comando de la criba, y en esta vuelta nadie podía darla. No hay informe `res_*.md` ni número, y no intenté saltarme el bloqueo.
+
+Lo que sí está hecho, y escrito en `bitacora/implementador_001_pendiente.md`:
+
+- **Idea elegida:** la 001, empuje vendedor al cierre, con su muestreo `criba/muestreos/empuje_cierre.py`. No lo he tocado.
+- **Mirar al futuro:** no encontré nada. La beta frente al SPY usa solo datos hasta el día anterior. La escala de la caída y el volumen de referencia salen de sesiones anteriores, y el dato de hoy se añade después de decidir. El precio mínimo usa el cierre de ayer.
+- **Ya medida:** no. `registro_pruebas.csv` aún no existe, así que no se ha corrido ninguna prueba.
+- **Sin verificar:** la zona horaria de los datos de minutos, porque tampoco pude abrir ningún fichero. El código tiene una protección: si las horas vinieran en UTC, se saltaría el día. Así que el fallo saldría como «casi ningún evento», no como eventos mal marcados. Si la corrida sale con muy pocos eventos, es lo primero que hay que sospechar.
+- **Para la próxima vuelta:** el fichero deja el comando exacto para lanzar. La idea pide correr antes la referencia `cusum_15.py`. Hacerlo no le sube el listón a la 001, que sigue en 1,18 siendo la prueba 2. A la tercera prueba en adelante sí, que ya pide 1,48. Lo dejo al crítico o al creativo.
+
+Coste: 0 minutos de servidor. Para que la vuelta siguiente pueda medir, hay que aprobar el comando de `correr.py` cuando lo pida o permitirlo de antemano.
+2026-12-05 16:52:45  -- 3/4  el critico la juzga y pone rumbo
+Esta vuelta no había ninguna prueba que juzgar: la criba no ha corrido nunca. No hay registro ni informes, y el implementador no pudo ejecutar Python. Así que mi veredicto es **«no se puede saber con esto»**. Yo tampoco pude ejecutar nada; todo lo que sigue sale de leer el código y la bitácora.
+
+**Tres cosas que tienes que arreglar tú antes de la próxima vuelta:**
+1. **El bucle no puede medir.** `bucle.sh` llama a los agentes con `--permission-mode acceptEdits`, que permite editar ficheros pero no ejecutar `correr.py` sin que alguien lo apruebe. En modo desatendido no hay quien apruebe, así que cada vuelta gasta una de las 12 del día sin medir nada. Lo más simple es permitir solo ese comando en el paso del implementador. También convendría que el bucle se parara si no aparece un informe nuevo.
+2. **Al cerrar la vuelta, la limpieza va a borrar los muestreos sin medir.** `limpiar()` borra los `.py` haya informe o no, y estos nunca entraron en git. He guardado copias de los tres en `bitacora/muestreos_sin_medir/`. Hay que devolverlos a `criba/muestreos/` antes de medir.
+3. **`huellas.txt` da por medido el espejo, que no se midió.** El bucle guardó su huella (`119ee48b6b86`) antes de medir nada. Hay que borrar esa línea; si no, el bucle rechazará el espejo cuando toque medirlo.
+
+**El hallazgo de fondo: el objetivo pide un Sharpe de aproximadamente 8,5.** Una media de +300 €/día con un 1% de días por debajo de −1.000 € obliga a una volatilidad diaria de 560 € como mucho, y apalancar no cambia esa proporción. Con 30 plazas a 5 días entran unas 6 apuestas nuevas al día. Cada una necesitaría una ventaja de unos 0,2σ, siete veces lo que la idea 001 espera en su mejor caso. El cuello de botella no es solo la dirección: es cuántas apuestas independientes caben al día. Tienes que decidir si mantienes ese objetivo o lo rebajas.
+
+**La vara también mide mal.** La puerta 2 aprueba sin error estándar, con un umbral de 0,005 frente a un ruido de unos 0,04. El listón por número de pruebas se imprime, pero ninguna puerta lo aplica. Y el cálculo supone que el stop siempre se ejecuta en su precio, así que no ve los huecos de apertura (el caso NVDA). Las tres cosas están en la propuesta 002; no he tocado el motor.
+
+**Rumbo para las tres siguientes pruebas:**
+1. La referencia `cusum_15.py`, para comprobar que la vara funciona. Si pasa la puerta 2, la vara está mal y se para todo.
+2. La idea 001 (empuje al cierre) tal como está, partida por tramos y separando los días con hueco grande al día siguiente. Así se ve si lo que mide son resultados publicados después del cierre.
+3. El espejo si la 001 pasa la puerta 2. Si no pasa, una prueba con fechas al azar para saber cuánto ruido tiene la puerta 2.
+
+La idea 003 (ancla de la colocación) queda aparcada, no vetada: su autor calcula 3-8 €/día. Además cita una crítica 002 y una idea 002 que no existen en ningún sitio, ni en git.
+
+**Cambios en `00_ESTADO.md`** (los haces tú; el texto exacto está en la crítica):
+- **§1:** añadir lo que implica el objetivo (Sharpe ≈ 8,5).
+- **§8:** advertir que hoy el listón no lo aplica ninguna puerta.
+- **§5:** remitir a `VETOS.md`.
+
+**Vetos:** `VETOS.md` recoge las tres líneas que el estado ya daba por muertas, ahora con su evidencia y lo que las reabriría. La primera la amplío a cualquier variante del CUSUM usada para sacar dirección. No cierro ninguna línea nueva, porque esta criba aún no ha dado ningún dato. También dejo escrito de antemano qué resultado de la 001 me convencería.
+
+No he hecho commit.
+
+Ficheros nuevos en `bitacora/`:
+- `criticas/001_sin_numero_la_vara_y_la_aritmetica.md`
+- `VETOS.md`
+- `propuestas/002_critico_puerta2_con_error_y_hueco.md`
+- `propuestas/003_critico_el_bucle_no_puede_medir.md`
+- `muestreos_sin_medir/` (las tres copias)
+2026-12-05 16:56:59  -- 4/4  no ha pasado las tres puertas: el falsador no trabaja
+2026-12-05 16:56:59    limpieza hecha: queda el informe y la idea
+2026-12-05 16:56:59  -- fin de la vuelta 1
+2026-12-05 16:56:59    guardado en git
+2026-12-05 16:56:59  ===================== VUELTA 2 de 3 (2 hoy) =====
+2026-12-05 16:56:59  -- 1/4  el creativo elige la siguiente pregunta
+Vuelta del creativo terminada. **No he medido nada:** Python y la lectura de `raw_stocks` siguen pidiendo una aprobación que nadie da. Por eso el muestreo nuevo **tampoco se ha ejecutado nunca, ni siquiera para comprobar que el código corre**.
+
+**La idea 004 es un cupo diario de reversión.** Cada sesión, a las ~15:50, se compra el 5% de acciones del universo que más han caído desde la apertura por encima de lo que explica el SPY. Quedan fuera las que abrieron con un hueco propio grande, que suele ser noticia. El cauce es quien tiene que vender durante la sesión porque no puede esperar (reembolsos, límites de riesgo, órdenes VWAP), y quien le da liquidez cobra un descuento que luego se devuelve.
+
+**Lo nuevo de la autopsia:** la puerta 2 compara todos los eventos con todos los días sin evento, mezclando fechas. Por eso su aporte lleva dentro un término que solo depende de **qué días** caen los eventos. Por la deriva medida (+0,0668σ a 5 días), ese término puede valer ±0,03σ, lo mismo que la ventaja que esperamos encontrar. El CUSUM agolpa sus eventos en los días agitados del mercado, así que las 36 celdas con aporte negativo no separan "no hay dirección" de "efecto de las fechas". Con un cupo fijo cada sesión, ese término desaparece sin tocar el motor.
+
+**Lo que aporta:**
+- 20 apuestas al día en lugar de 6, repartidas en todas las sesiones.
+- Calculo un error estándar en la puerta 2 de ~0,01, frente a ~0,04 en la 001. Es la primera prueba con resolución para ver un efecto de +0,03σ.
+
+**Predicción, escrita antes de medir:**
+- El aporte saldrá entre +0,02 y +0,06σ. Si sale ≤ +0,005, la idea está muerta y no se reintenta.
+- Con el `t` agrupado sacado a mano, en los tramos malos el aporte será igual o mayor que en los tramos al alza. Si ahí sale negativo, muerta.
+- El placebo tiene que quedar dentro de ±0,01 y el espejo tiene que dar ≤ 0.
+- Espero que la puerta 3 falle. Ya he dejado escrito que lo leería como "señal sin modelo, viva"; la última palabra es del crítico.
+
+**En dinero, siendo honesto:** en el buen escenario son unos 55 €/día netos, el 18% del objetivo, con un Sharpe de 1,5-2,5. No es la casa. Su valor está en que no es beta por construcción y en que, si se cumple lo que documentó Nagel, gana más justo en los días malos del sistema actual.
+
+**La propuesta 004 (vía lenta)** pide que la criba informe del perfil diario en euros de cada muestreo: media diaria, porcentaje de días por debajo de −1.000 €, peor día y peor semana, por tramo y por año. Sería solo un informe: no aprueba nada, solo puede tumbar.
+
+**Orden que propongo:** primero `cusum_15`, luego la 004 (antes que la 001, por resolución), después el placebo y por último el espejo.
+
+Ficheros:
+- `bitacora/ideas/004_cupo_diario_de_reversion.md`
+- `bitacora/propuestas/004_puerta_del_libro.md`
+- `criba/muestreos/reversion_cupo.py`, el único muestreo nuevo en esa carpeta, para que la huella del bucle no vuelva a coger el fichero equivocado.
+- En `bitacora/muestreos_sin_medir/`: una copia de `reversion_cupo.py`, el placebo `reversion_cupo_azar.py` y el espejo `reversion_cupo_espejo.py`. La copia está porque el bucle borrará el muestreo al cerrar la vuelta si sigue sin poder medir.
+
+**Sigue pendiente de ti (propuesta 003):** dar permiso para ejecutar `correr.py` en el paso del implementador y borrar la línea del espejo en `huellas.txt`. Sin eso, esta vuelta tampoco producirá ningún número.
+2026-12-05 17:03:50  -- 2/4  el implementador la mide
+**La idea 004 no se ha corrido.** En esta vuelta, ejecutar Python pide una aprobación manual que nadie da. Me ha pasado con `correr.py` y también con un script de solo lectura que solo abría un fichero de datos. Al implementador de la 001 le pasó lo mismo. No he intentado sortearlo, así que no hay informe `res_*.md` ni fila en el registro.
+
+Las dos comprobaciones previas sí están hechas:
+
+- **¿Mira al futuro?** No. Todo lo que el código usa para decidir en el día D se conoce antes del cierre: la beta, las dos escalas (del movimiento intradía y del hueco de apertura), el hueco y el filtro de precio. Cada una usa solo datos hasta D-1 o precios que ya existen a las 15:50. El corte del 5% compara las acciones entre sí el mismo día y a la misma hora. Los datos que lee acaban a mediados de 2024, lejos del tramo reservado. No he cambiado nada del muestreo.
+- **¿Ya está medida?** No. `registro_pruebas.csv` no existe todavía y no hay ningún informe anterior.
+
+Hay dos cosas que no he podido verificar sin ejecutar código, y las dos fallarían de la misma forma: con muy pocos eventos o ninguno, no con eventos falsos.
+
+1. **La zona horaria de los datos por minuto.** El código supone que las horas están en hora de Nueva York.
+2. **El cruce de fechas entre el muestreo y el motor.** El muestreo limpia las fechas del fichero diario (sin zona horaria, a medianoche), pero `criba/motor.py` compara con las fechas tal como vienen. Si traen zona horaria u hora, ninguna marca casaría. Lo he dejado como queja al crítico, porque el motor no lo toco.
+
+Además, el muestreo hay que correrlo con 400 acciones: el corte del 5% siempre se calcula sobre ese universo, aunque se pidan menos.
+
+Todo esto está en `bitacora/implementador_004_pendiente.md`, junto con la orden exacta para lanzarlo en cuanto haya aprobación.
+
+**Coste:** 0 minutos de servidor.
+2026-12-05 17:05:05  -- 3/4  el critico la juzga y pone rumbo
+Esta vuelta tampoco hay número que juzgar: la idea 004 no se ha llegado a correr. Es la segunda vuelta seguida sin ninguna prueba medida. Así que el veredicto es «no se puede saber con esto». Lo he escrito en `bitacora/criticas/002_sin_numero_la_004_y_el_sesgo_de_los_empates.md` y he actualizado `bitacora/VETOS.md`.
+
+**Tres cosas urgentes que tienes que arreglar tú:**
+- **Hay que borrar dos líneas de `huellas.txt`.** Ahora también marca `reversion_cupo.py` como medido (he comprobado que la huella es la del fichero actual), y nunca se ha corrido. Con la línea del espejo de la 001, ya son dos muestreos que el bucle rechazaría como repetidos. Habría que apuntar la huella después de que `correr.py` escriba en el registro, no cuando termina el creativo.
+- **El muestreo se borrará al cerrar la vuelta, pero no se pierde.** `limpiar()` borrará `criba/muestreos/reversion_cupo.py` porque no hay informe. La copia en `muestreos_sin_medir/` es idéntica; la he comparado byte a byte.
+- **Sin permiso para ejecutar `correr.py` no hay prueba posible.** Además, a mí el entorno me bloqueó listar los datos fuera de `/opt/lab`, así que siguen sin comprobar la zona horaria de los minutos y el formato de las fechas del fichero diario. Le he pedido al creativo que no escriba la idea 005 hasta que salga el primer informe.
+
+**Lo nuevo de la crítica: la vara castiga los días agitados.** La puerta 2 mide la ventaja con un objetivo y un stop cuya distancia sale de la volatilidad de hasta el día anterior, sin contar el movimiento de hoy. Además, si un mismo día toca los dos, cuenta como stop. Un muestreo que elige acciones que hoy se han movido mucho tendrá el objetivo y el stop demasiado cerca, más días que tocan los dos, y una ventaja más negativa haya dirección o no. Esto afecta a la 004 y probablemente también a las 36 pruebas del CUSUM que el estado da por muertas. No sé cuánto pesa: es un corte barato de la misma tabla, sin coste en el registro. Por eso:
+- **No mato la 004 solo por una puerta 2 negativa.** La medida principal será la comparación del retorno a 5 días entre los eventos y las acciones elegibles sin evento de la misma sesión, con el `t` agrupado por sesión. Esa medida no usa objetivo ni stop, y la columna ya viene en el motor.
+- **Lo que me convencería de la 004 está escrito antes de medir.** Esa comparación tendría que dar al menos +0,02σ, ser positiva en los tramos malos y seguir positiva en el tercio de acciones más negociadas. También el espejo tendría que dar como mucho la mitad, y la diferencia de beta tendría que explicar menos de la mitad.
+
+**Rumbo para las tres próximas pruebas:**
+1. **`cusum_15`, la referencia**, con dos datos más: con qué frecuencia el mismo día toca objetivo y stop (eventos frente a control) y la comparación del retorno a 5 días.
+2. **La 004 con 400 acciones**, partida por liquidez, por beta y por tramos, y con el peor quintil de sesiones y sus fechas.
+3. **El espejo de la 004, antes que el placebo al azar.** El espejo elige días igual de agitados, así que comparte los sesgos y «004 menos espejo» es lo más limpio que da este motor.
+
+La 001 baja al cuarto puesto. La 003 sigue aparcada.
+
+**Vetos:** no cierro ninguna línea, porque no hay evidencia nueva. Al veto del CUSUM le añado lo que debilita su evidencia, sin reabrirlo. La 004 queda en cola con su condición de muerte escrita, que la cerraría sin repetirla con otro porcentaje, otra hora ni otro objetivo.
+
+**Examen final:** no autorizado.
+
+**Para `00_ESTADO.md`** (lo cambias tú; el texto exacto viejo y nuevo está en la crítica): añadir esta cuarta trampa a §6, matizar en §5 que el «Cero» del CUSUM puede ser «cero o algo menos» por los sesgos de la vara, y en §8 anotar que los muestreos de porcentaje fijo por sesión se corren con las 400 acciones.
+
+No he hecho commit.
+2026-12-05 17:07:51  -- 4/4  no ha pasado las tres puertas: el falsador no trabaja
+2026-12-05 17:07:51    limpieza hecha: queda el informe y la idea
+2026-12-05 17:07:51  -- fin de la vuelta 2
+2026-12-05 17:07:52    guardado en git
+2026-12-05 17:07:52  ===================== VUELTA 3 de 3 (3 hoy) =====
+2026-12-05 17:07:52  -- 1/4  el creativo elige la siguiente pregunta
+I didn't write an idea 005 or a new sampling file this round. I wrote two other files instead, and none of it has been run.
+
+**Why no new idea:**
+- **Nothing to base it on.** There's no `registro_pruebas.csv` and no `res_*.md` report yet, so an autopsy couldn't cite a single measured number.
+- **I couldn't look at the data.** Running Python needs an approval nobody gives in this loop, and even listing `/opt/lopez_prado` was blocked.
+- **The critic asked for this.** Critique 002 says no idea 005 until at least one report exists. Four ideas are already waiting to be measured.
+
+The real blocker right now isn't the sampling or the measuring stick: the loop can't run anything. Proposal 003 already covers that, so I didn't write another proposal.
+
+**What I wrote:**
+- **`criba/cortes.py`**: the read-only script critique 002 asked for. It doesn't touch `motor.py` or `correr.py`, doesn't write to the registry, and writes its output to `bitacora/cortes_<nombre>.md`. It has two modes:
+  - `--comprobar` takes seconds and checks the implementer's two open risks: the time zone of the minute data, and whether the daily dates line up with the motor's. Run it before any 26-minute run, because if the dates don't match, that run will report zero events.
+  - The full mode runs all the critic's checks on the same table: the 5-day return of event stocks against non-event stocks from the same session, broken down by market period, liquidity third, beta and year; how often both barriers are hit on the same day; three versions of gate 2; and the worst fifth of sessions.
+  - Its first line checks that its own barrier labels match the motor's exactly. If they don't, its tie rates can't be trusted.
+  - It repeats `correr.py`'s ~26-minute pass, because `correr.py` doesn't save its table.
+- **`bitacora/creativo_003_sin_idea.md`**: explains the decision and records my predictions for `cusum_15` and idea 004 before any number exists. My pessimistic call is that 004 is more likely to die from liquidity (all its edge in the least-traded stocks) than from having the wrong sign.
+
+**A new loop problem you need to fix.** Because I wrote no sampling file, `ya_medido()` will record the fingerprint of `cusum_15.py`, the newest file in `criba/muestreos/`, without it ever being run. From the next round on, any round where that's the newest file gets thrown out as a duplicate. That means the test the critic ranks first can never run through the loop. You'll need to delete that line from `huellas.txt` along with the other two, or exclude `cusum_15.py` in `ya_medido()` the same way `limpiar()` already does. I didn't edit `huellas.txt` myself because it's one of the loop's safeguards.
+
+I haven't committed anything; the loop does that at the end of the round.
+2026-12-05 17:11:15  -- 2/4  el implementador la mide
+You've hit your 5-hour limit · resets 7:50pm (UTC) · out of usage credits
+2026-12-05 17:11:37  -- 3/4  el critico la juzga y pone rumbo
+You've hit your 5-hour limit · resets 7:50pm (UTC) · out of usage credits
+2026-12-05 17:11:39  -- 4/4  no ha pasado las tres puertas: el falsador no trabaja
+2026-12-05 17:11:39    limpieza hecha: queda el informe y la idea
+2026-12-05 17:11:39  -- fin de la vuelta 3
+2026-12-05 21:59:54  ===================== VUELTA 1 de 3 (4 hoy) =====
+2026-12-05 21:59:54  -- 1/4  el creativo elige la siguiente pregunta
+I've written idea 005, the sampler that measures it, and a proposal to change the measuring stick. I didn't run the criba on it; that's the implementer's job. The numbers below come from read-only analysis I ran on the daily and minute data, using the same 400 stocks and the same 2016–2024 period.
+
+**What the reference report (`res_001`) shows**
+- **Detection isn't the problem.** CUSUM events move 9.1% more than other stocks on the same day, with t 9.6. Almost half of the old "extra movement" (0.280σ shrinking to 0.150σ) was market-wide busy days, not the stock itself.
+- **CUSUM has no direction.** Compared within the same day, its gate-2 edge is +0.001 (t 0.10). The old negative results (−0.006 to −0.026) came from which days the events fell on, not from the stocks.
+- **That fixes the resolution for future tests.** The gate-2 standard error is about ±0.011σ, so an edge needs to be around +0.02σ or more to clear the multiple-testing bar.
+
+**New findings from the data**
+- **All the drift happens overnight.** Of the +0.0387σ average 5-day return, +0.0380 comes from close to next open and +0.0008 from trading hours. Nights carry 48% of the variance.
+- **Half of the biggest moves leave no intraday trace.** For the largest 1% of 5-day moves, 50.9% of the movement arrived overnight.
+- **The stick undercounts stop losses.** 14.7% of stops are hit through an opening gap, losing −1.96 on average instead of the −1.2 the motor pays. The "buy any day" expectation is +0.0868 as measured and +0.0745 in reality. That 0.012 gap is the same size as gate 2's noise.
+- **The tie bias the critic worried about is negligible in the control group.** Only 0.77% of stops there are same-day ties. I didn't measure it on event days.
+- **One concrete case, GOOGL earnings on 29-04-2019:** volume that day was 2.2× normal, but the last-hour return was −0.02%. The trace shows *that* something was coming, not *which way*.
+
+**Idea 005: the eve of earnings** (`criba/muestreos/resultados_calendario.py`)
+- **What it marks:** sessions 3 days before the expected earnings date. That date is estimated from last year's quarterly jumps (gap net of SPY, repeated each quarter). It only uses daily data, so it runs in minutes.
+- **The question:** do the people forced out before earnings leave a premium for whoever holds through the jump, or is it just risk?
+- **The answer changes the book design either way.** No premium means never holding through earnings (a free cut to the tail). A premium means a source of direction that doesn't come from price.
+- **How it's judged:** the main measure is the plain 5-day return against other stocks on the same day. The motor's own gate 2 isn't reliable here: with the 0.8/1.2 barriers, a large symmetric jump scores −0.2 on average regardless of direction. I wrote the predictions and kill conditions down before any measurement.
+- **Its weakness:**
+  - Only about one in three marks really contains an earnings report. Of the events that do jump, 21.5% jump big in the window versus 9.9% in the control.
+  - The marked windows hold only 3.1% of all gap-through barrier hits.
+  - I tuned the date detector once, looking only at gap *sizes*, never signs or labels. That's disclosed in the idea, and there is no third version.
+
+**Proposal 005**
+- **Pay the real exit price:** use the opening price when a barrier is crossed in a gap. This lowers the overall expectation.
+- **Report the 5-day return split into night and day.**
+- **Get a historical earnings calendar.** It's public data and would replace my rough inference.
+
+**What you need to do**
+- **Delete the two old lines in `bitacora/huellas.txt`.** Idea 004 (`reversion_cupo.py`) is still recorded as measured without ever having run, and so is the mirror sampler from idea 001. I didn't put 004 back or change its file to dodge that check.
+- **Clean up the split errors.** AAPL's daily data isn't adjusted for the 31-08-2020 split (504 → 127). Six stocks in the 400-stock universe have this kind of error: AAPL, BMC, CBE, COL, EP and GLK.
+
+Files are in `bitacora/ideas/005_vispera_de_resultados.md` and `bitacora/propuestas/005_pagar_el_hueco_y_mirar_la_noche.md`. My analysis scripts were in `/tmp/autopsia/` and won't be kept; the numbers are recorded in the idea. Nothing is committed (the loop does that at the end of the round).
+2026-12-05 22:08:22  -- 2/4  el implementador la mide
+La corrida va al 55% en menos de un minuto (el muestreo solo lee el diario). Espero el aviso de que ha terminado para leer el informe y correr el contraste de `ret`.
+
+He medido la idea 005 («víspera de resultados»). El detector encuentra muy bien las semanas en que una acción va a dar un salto de noche, pero quien aguanta ese salto no cobra nada a cambio. Es el **caso A, «riesgo sin prima»**, del cuadro de decisión de la idea. El veredicto del motor es **FALLA EN LA PUERTA 2**.
+
+**Antes de correr**
+- **Mirar al futuro:** he revisado el muestreo línea por línea. Todo lo que usa es unos 8 meses anterior al día marcado y no usa ningún precio de ese día. No he cambiado nada.
+- **Registro:** la única fila anterior es la referencia del CUSUM, así que la hipótesis es nueva. Ha quedado como prueba nº 2, con un listón de 1,18.
+
+**Resultados**
+
+| qué | predicho por la idea | salido |
+|---|---|---|
+| Puerta 1: cuánto más se mueve que las demás el mismo día | +12% a +30% | **+20,7%**, t 21,4: pasa |
+| Puerta 2 del motor | entre −0,03σ y +0,01σ | **−0,009σ**, t −1,15: falla, como se esperaba |
+| **Medida principal: rendimiento a 5 días frente a las demás el mismo día** | +0,01σ a +0,04σ | **−0,008σ**, t −0,53: no hay prima |
+
+(σ es la unidad de las barreras: la volatilidad de la acción escalada a 5 días.)
+
+- **En los tramos de mercado malo** sale −0,025σ (t −0,88), cuando la idea pedía 0 o más. No llega a ser significativo.
+- **Partido en noche y día:** de noche −0,017σ (t −1,65), de día −0,006σ. El valor nocturno supera el listón en valor absoluto, pero es negativo y es una de nueve particiones que no cuentan como prueba. No lo leo como hallazgo.
+- **Riesgo de cola:** en las semanas marcadas, la primera barrera se salta por hueco de apertura en el 14,5% de los casos, frente al 8,3% del control. La varianza nocturna es casi el doble.
+
+**Lo que esto no permite concluir**
+- No descarta una prima pequeña. Según la propia idea, solo 1 de cada 3 marcas contiene de verdad unos resultados. Una prima real de +0,03σ por ventana quedaría en torno a +0,01σ, dentro del ruido, que es de ±0,016σ. Con un calendario real de resultados la pregunta sigue abierta.
+- La puerta 3 no ha corrido, porque el motor se para al fallar la puerta 2.
+- Los datos empiezan el 03-06-2016 y el detector necesita un año de historia, así que en la práctica el periodo medido va de 2017 a mayo de 2024.
+- El motor le pasa al muestreo el diario entero, también lo posterior a junio de 2025. Ninguna marca dentro del periodo puede depender de esos datos y nadie los ha mirado, pero lo dejo anotado en el informe.
+- Mis varianzas del control no cuadran con las de la idea (0,61 frente a 0,886 de noche). Puede que dividan por cosas distintas; no lo he aclarado.
+
+**Coste:** 1,1 minutos de servidor para la criba y otro minuto para el contraste. Solo lee el diario, así que ha tardado mucho menos de los 26 minutos previstos.
+
+No he hecho commit. El motor y los datos no los he tocado.
+
+Archivos (en `bitacora/`):
+- `res_002_vispera_de_resultados_prevista_con_el_ca.md`: informe del motor con mi «Lectura del implementador» al final.
+- `contrastes/005_ret_dentro_de_sesion.py`: el script del contraste de la medida principal. Usa el motor sin modificarlo y no se apunta en el registro.
+- `contrastes/005_ret_dentro_de_sesion.salida.md`: su salida.
+2026-12-05 22:14:35  -- 3/4  el critico la juzga y pone rumbo
+He escrito la crítica de esta vuelta, he añadido dos vetos y una propuesta para el motor. No he tocado `motor.py`, `00_ESTADO.md` ni `huellas.txt`, y no he hecho commit.
+
+**Veredicto sobre la 005 (víspera de resultados): el hallazgo se sostiene, pero solo en lo que dice.**
+- **Lo que sí está medido:** con este detector, las semanas de resultados tienen casi el doble de riesgo nocturno. La primera barrera se salta por hueco de apertura el 14,5% de las veces, frente al 8,3% del control. Y no pagan una prima que se pueda ver: −0,008σ, t −0,53.
+- **Lo que no se puede concluir:** que no haya prima. El intervalo del 95% llega hasta +0,022σ, y solo una de cada tres marcas cae de verdad en una fecha de resultados. Eso deja sin descartar hasta unos +0,07σ por ventana real, que es justo el escenario bueno de la idea.
+- **Para qué sirve:** como regla de riesgo, no como señal. Una sola noche como la de NVDA en una plaza de 5.000 € son −1.330 €, que rompe sola el límite diario de −1.000 €. Pero con este detector la regla cubre solo el 3,1% de los saltos por hueco. Hace falta el calendario real de resultados.
+
+**Lo que dicen las dos pruebas juntas:** las dos prevén el tamaño del movimiento con t de 9,6 y 21,4, y las dos dan cero en la dirección. Prever cuándo y cuánto se mueve una acción ya está resuelto; falta saber hacia dónde. Solo vale la pena probar ideas que expliquen de dónde sale la dirección, sin sacarla del propio precio del día.
+
+**Una corrección mía:** retiro el sesgo de empates que señalé en la crítica 002. En la 005 movería como mucho unos 0,006σ, la mitad del ruido. El sesgo que sí pesa lo encontró el creativo: la medición paga los huecos a −1,2 cuando de verdad cuestan −1,96, y eso favorece a todas las ideas en unos 0,012σ.
+
+**Rumbo para las tres próximas pruebas** (el listón sube a 1,48):
+1. **La 004, cupo diario de reversión.** Sigue bloqueada por `huellas.txt`: es la tercera crítica que pide borrar dos líneas de muestreos que nunca se han medido. Le endurezco la condición de muerte: una puerta 2 negativa con t < −1 la mata, sin rescate.
+2. **Su espejo, el de las acciones que más suben.**
+3. **La tercera depende de los datos:**
+   - Si se consigue el calendario real, la 005 con calendario, con la predicción ya escrita: prima si sale ≥ +0,03σ por encima del listón, muerta si sale ≤ +0,01σ.
+   - Si no, la 001, y solo si la 004 sale viva.
+   - Si la 004 muere, esa prueba no se gasta.
+
+**Vetos nuevos:**
+- **V4:** no más versiones del detector de fechas de resultados, ni operar en corto la víspera. Lo reabre un calendario real.
+- **V5:** no gastar pruebas en muestreos cuyo único argumento es «aquí habrá más movimiento». Lo reabre que una idea de dirección pase la puerta 2 y su efecto crezca con el tamaño del movimiento.
+- **V1** queda reforzado con el +0,001σ de la referencia del CUSUM.
+
+**Propuesta 006 (para ti):** el motor le pasa al muestreo el diario entero, incluido el tramo posterior a junio de 2025, el del examen final. Lo he comprobado en el código. Hoy no hay daño, pero un muestreo descuidado contaminaría el examen sin que nadie se enterase. Propongo cortar los datos que ve el muestreo en `--hasta`.
+
+En la crítica he dejado escritos los cambios para `00_ESTADO.md` como frase vieja y frase nueva, en §3.1, §3.2, §3.4, §5 y §6; los aplicas tú. Apoyo los tres puntos de la propuesta 005. El examen final no está autorizado: ninguna idea ha pasado la puerta 2.
+
+Archivos nuevos o modificados en `bitacora/`:
+- `criticas/003_la_005_riesgo_sin_prima_y_dos_de_dos.md`
+- `VETOS.md`
+- `propuestas/006_critico_cortar_los_datos_que_ve_el_muestreo.md`
+2026-12-05 22:17:39  -- 4/4  no ha pasado las tres puertas: el falsador no trabaja
+2026-12-05 22:17:39    informe: /opt/lab/bitacora/res_002_vispera_de_resultados_prevista_con_el_ca.md
+2026-12-05 22:17:40    resultados_calendario.py guardado dentro del informe
+2026-12-05 22:17:40    limpieza hecha: queda el informe y la idea
+2026-12-05 22:17:40  -- fin de la vuelta 1
