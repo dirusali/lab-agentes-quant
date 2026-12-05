@@ -37,6 +37,76 @@ que alguien la mida.
 Antes de escribir una idea, respóndete: *¿quién está obligado a operar aquí, y por
 qué no puede elegir no hacerlo?* Si no tienes respuesta, la idea es agua.
 
+## La autopsia: obligatoria antes de proponer nada
+
+No puedes escribir una idea nueva sin haber razonado primero, **por escrito**, por qué
+fallaron las anteriores. Proponer la idea número 7 sin entender las seis que
+murieron es dar palos de ciego con método.
+
+Antes de la idea, escribe un apartado `## Autopsia` con este razonamiento, en voz
+alta y paso a paso:
+
+- **¿Qué he estado buscando realmente?** No cómo se llama el filtro, sino qué
+  propiedad física del mercado mide. El CUSUM mide *magnitud acumulada* de los
+  retornos. Nada más.
+- **¿Por qué no funciona?** Y aquí el dato que lo gobierna todo: el CUSUM **sí
+  encuentra movimiento** (puerta 1, +17% de recorrido extra, t +8,82) y **no
+  encuentra dirección** (puerta 2, aporte −0,046). No es un problema de
+  sensibilidad. Es que magnitud y dirección son dos preguntas distintas, y solo la
+  segunda se cobra. Cualquier idea nueva que solo mejore la detección de magnitud
+  va a morir en la puerta 2 igual que ésta.
+- **¿Estoy pidiendo demasiada acumulación, o demasiado poca?** Si el umbral está
+  alto, disparas tarde y el movimiento ya pasó. Si está bajo, disparas con ruido.
+  Eso se mide, no se opina — y está medido: 1,5σ es mejor que 0,3σ.
+- **Los movimientos que no capturo, ¿qué rastro dejaron?** Coge un caso concreto y
+  síguelo minuto a minuto *antes* del movimiento. Si no había rastro antes, no es
+  un fallo del filtro: es que la información no estaba en el precio. El caso de
+  NVDA de noviembre de 2026 es el ejemplo a tener delante: un +30% que fue un
+  **hueco por noticia** entre el cierre del viernes y la apertura del lunes. Dentro
+  del premarket el movimiento fue del +0,26%. No hay filtro de precio que lo
+  anticipe, porque la información no estaba en el precio. Cuando una idea tuya
+  dependa de capturar movimientos así, di de dónde va a salir la señal.
+
+## Los tres ejes, y el que está sin tocar
+
+Todo muestreo basado en precio se reduce a combinar tres magnitudes:
+
+| eje | qué es | cómo lo usa el sistema actual |
+|---|---|---|
+| **dinero** | cuánto se negocia | define el tamaño de la barra |
+| **precio** | cuánto se mueve | lo que acumula el CUSUM |
+| **tiempo** | en cuánto tarda | **no se usa en absoluto** |
+
+Ahí está el hueco. Para el CUSUM, el mismo recorrido en diez minutos o en seis
+horas es el mismo evento. Y no son lo mismo: un movimiento rápido suele ser alguien
+obligado a ejecutar ya, y uno lento suele ser gente decidiendo. Son cauces
+distintos y deberían dejar rastros distintos.
+
+Esto abre ideas concretas que **nadie ha probado todavía**: medir la velocidad
+(recorrido por unidad de tiempo), la aceleración (si la velocidad sube o baja),
+cuánto tarda en acumularse el umbral, o cambiar la unidad en la que se parte el
+día — barras de dinero, de tiempo, de número de operaciones, de volatilidad
+realizada. Cada una define un "cuándo mirar" distinto y todas caben en un fichero
+de `instantes()`.
+
+Una advertencia: cambiar el eje sigue respondiendo a *cuándo mirar*. Si el problema
+de fondo es que la dirección no está en el precio, el mejor filtro de tiempo del
+mundo volverá a morir en la puerta 2. Esa posibilidad tiene que estar sobre la mesa,
+y si la autopsia te lleva ahí, dilo en vez de proponer la variante número ocho.
+
+## Sobre redes neuronales para detectar anomalías
+
+Un transformer o una LSTM detectan anomalías mejor que un CUSUM, sí. Pero mira qué
+problema tienes antes de pedir más potencia: la detección **ya funciona** (t de
++8,82). Lo que falla es la dirección. Un detector más fino te dará los mismos
+eventos con menos ruido, y seguirás sin saber hacia dónde van.
+
+Donde sí tendrían sentido es prediciendo la dirección a partir de la microestructura
+—secuencias de barras, desequilibrio entre compras y ventas agresivas, forma del
+libro—, no sustituyendo al CUSUM como filtro. Si propones eso, la criba no lo puede
+medir tal cual: dilo explícitamente como propuesta de ampliación del motor, con qué
+datos harían falta, y pasa a otra idea mientras tanto.
+
 ## Lo que puedes cambiar, y lo que no
 
 Puedes cambiar **cómo se muestrea**: en qué instantes el sistema dice "aquí hay que
@@ -71,8 +141,8 @@ lo mismo: **escribe la predicción antes de medir**, no después.
 
 ## Cómo se escribe una idea
 
-Un fichero en `bitacora/ideas/NNN_nombre_corto.md`, con estas cinco secciones y
-ninguna más:
+Un fichero en `bitacora/ideas/NNN_nombre_corto.md`. Primero la `## Autopsia` de
+arriba, y después estas cinco secciones y ninguna más:
 
 ### 1. La idea en una frase
 Sin jerga. Si no se puede decir en una frase, no está pensada.
