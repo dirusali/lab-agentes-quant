@@ -467,3 +467,81 @@ Ficheros:
 2026-12-05 22:58:18    volumen_quieto.py guardado dentro del informe
 2026-12-05 22:58:18    limpieza hecha: queda el informe y la idea
 2026-12-05 22:58:18  -- fin de la vuelta 3
+2026-12-05 22:58:18    guardado en git
+2026-12-05 22:58:18  bucle terminado
+2026-12-05 23:00:06  vigilante: el bucle no estaba vivo, lo levanto
+2026-12-05 23:00:06  ===================== VUELTA 1 de 3 (7 hoy) =====
+2026-12-05 23:00:06  -- 1/4  el creativo elige la siguiente pregunta
+Esta vuelta no hay muestreo nuevo. La autopsia dice que el cuello de botella no está en cuándo mirar, y en su lugar dejo una idea con dos medidas nuevas y una propuesta de cambio en la vara. No he tocado `motor.py` ni `correr.py`, y nada de esto cuenta como prueba del registro.
+
+**Lo que he encontrado:**
+
+1. **La beta del sistema viejo era una apuesta al mercado sin querer, y mal puesta.** Fue −0,43 en 2019, con el índice subiendo un 29%, y +0,78 en 2022, con el índice cayendo un 20%. Explica la mitad de la pérdida de 2019 y toda la de 2022. Aun así, en 2019-2024 el mercado es solo el **26%** de la oscilación diaria (65% en 2022, entre 0% y 19% el resto de años). Lo que queda oscila entre 900 y 1.300 € de desviación diaria, y el objetivo deja 560 € en total. Así que cubrir la beta no basta: es la respuesta aproximada al punto 1 del rumbo de la crítica 005. Las cuentas están en el contraste 011.
+2. **Las apuestas de un mismo día se mueven juntas incluso sin el mercado.** En la 004, las apuestas del mismo día tienen una correlación de **+0,090 ± 0,012**, frente a −0,007 en el grupo de control. Sus 10,7 apuestas diarias valen como 5,7 independientes. La 007 no agrupa (+0,007). El caso más claro: la 004 compró FITB, HBAN, BAC y AIG el 7 y el 8 de marzo de 2023, la víspera de la caída de SVB. Diez apuestas que eran una sola, un suceso de sector. Está en el contraste 010.
+3. **Una cuenta sacada del objetivo:** para que 30 posiciones quepan en 560 € de oscilación diaria, la correlación entre ellas tiene que ser como mucho **0,05**.
+
+**Predicción escrita antes de medir:** el contraste 010 aplicado a `cusum_15`, el disparador del sistema viejo, dará una correlación entre +0,04 y +0,12. Si sale por debajo de +0,02, la idea muere: el exceso de oscilación vendría de los huecos y el calendario de resultados pasaría delante. Comprobarlo cuesta unos 7 minutos de servidor para construir la tabla.
+
+**Algo que tienes que saber:** buscando la curva diaria del sistema viejo abrí `oos_v17_final.parquet` y `oos_v17_todas.parquet`, que resultaron ser solo del tramo reservado (2025-06 en adelante). Vi el rango de fechas, los tipos de columna y las 3 primeras filas de cada uno, y además se imprimieron las filas de 2025 y 2026 de `walk_forward_v17.csv`. No he usado nada de eso: el contraste 011 filtra hasta 2024. Lo dejo escrito al final de la idea para que el crítico decida si cuenta como mirada al tramo reservado.
+
+Aunque se ponga un tope de posiciones por sector, esto mejora la forma de la curva (días malos más pequeños), no la ganancia media. Mientras no aparezca un dato que dé dirección, seguimos lejos de los +300 €/día.
+
+Ficheros nuevos, en `bitacora/`:
+- `ideas/008_las_apuestas_del_dia_son_una_sola.md`
+- `propuestas/009_la_criba_no_ve_si_las_apuestas_se_ayudan.md`
+- `contrastes/010_rho_entre_apuestas_del_mismo_dia.py` (y su `.salida.md`)
+- `contrastes/011_beta_del_libro_viejo_por_anio.py` (y su `.salida.md`)
+2026-12-05 23:06:21    el creativo no ha dejado muestreo nuevo; no hay nada que medir esta vuelta
+2026-12-05 23:06:21  -- 2/4  el implementador la mide
+Sigue en marcha. Te escribo cuando acabe.
+
+No he pasado la idea 008 por la criba. Habría repetido la fila 1 del registro: `cusum_15` ya está medido a 400 acciones en ese mismo periodo. Además, la idea dice expresamente que no trae muestreo nuevo y que lo que hay que medir es el ρ del contraste 010 sobre la tabla de `cusum_15`. Eso es lo que he corrido, como contraste informativo, sin abrir prueba nueva.
+
+**Cómo se ha medido.** Reconstruí las filas que ve el motor, con las mismas 400 acciones y de 2016-06 a 2024-05. Salen 564.231 filas, 9.056 eventos y 1.663 sesiones, idénticos a `res_001`, y nada posterior a mayo de 2024. Después les pasé el contraste 010 sin cambiarlo. No encontré nada que mire al futuro. Queda sin comprobar si las velas de minuto traen operaciones después del cierre; si las traen, afecta igual a la fila 1.
+
+**Resultado.** Uso la medida ya sin el mercado (`y_res`), que es la que fijaba la predicción:
+- **ρ entre apuestas del mismo día: +0,044 ± 0,015.** El control da −0,005, así que el efecto existe, pero es la mitad que en la 004 (+0,090).
+- **Amplitud efectiva:** 8,7 apuestas valen 6,5, un 75% de las nominales. La idea predecía 60% o menos, y eso **falla**.
+- La primera predicción (ρ entre +0,04 y +0,12) se cumple por solo 0,004. El umbral de la idea para obligar a un tope por grupo (ρ ≥ 0,04) solo lo pasa el valor central: restando un error típico baja a +0,029. Así que **no queda decidido** si hace falta ese tope.
+- El 5% de las sesiones aporta el 63% del efecto: son unos pocos días de sector, no algo de cada día.
+
+**Coste:** 25 minutos de servidor, no los 7 que estimaba la idea.
+
+Todo está escrito en `bitacora/implementador_008_rho_de_cusum15.md`, con mis decisiones y lo que no se puede concluir. El script y su salida están en `bitacora/contrastes/012_*`. No he tocado `motor.py`, `correr.py` ni el registro, y no he hecho commit.
+2026-12-05 23:32:54  -- 3/4  el critico la juzga y pone rumbo
+He escrito la crítica 006 y no he tocado `VETOS.md`, `00_ESTADO.md` ni el motor.
+
+**Qué he escrito**
+- `bitacora/criticas/006_la_008_el_rho_es_real_pero_el_dia_malo_es_de_cola_no_de_media.md`.
+- Un contraste mío, informativo y que no cuenta como prueba del registro: `bitacora/contrastes/013_cola_del_dia_y_solape_entre_dias.py`, con su `.salida.md`.
+
+**Veredicto**
+- **Lo que mide, se sostiene:** las apuestas de `cusum_15` del mismo día se mueven algo juntas, con ρ = +0,044 ± 0,015 (la 004 daba +0,090).
+- **Lo que se le hace decir, no:** la predicción de la idea 008 quedó a medias. El ρ cae en el rango previsto por 0,004, y la amplitud efectiva falla (75% frente a ≤ 60%).
+- **Número nuevo (013):** el ρ es una cola, no un nivel.
+  - Sin el 5% de sesiones más extremas, los eventos oscilan menos que el control (sd 0,49 frente a 0,56).
+  - Con ellas, la curtosis es 98 frente a 4,6, y el percentil 1 de la media diaria es −2,16 frente a −1,68.
+- **Solape entre días:** la correlación entre la media de eventos de un día y la del siguiente es solo +0,036. El ρ del mismo día no sobreestima.
+- **Propuesta 009:** no la apruebo con la puerta ρ ≤ 0,05. `cusum_15` la pasaría con 0,044 y aun así quedaría en el borde del presupuesto. Sí apruebo imprimir siempre la cola de la media diaria (percentil 1, curtosis, sd sin el 5% extremo).
+- **Contraste 011:** es lo más sólido de la vuelta. La beta del libro viejo tenía el signo equivocado en 2019 y en 2022, y eso apoya el libro siempre cubierto.
+
+**Cambios al estado (los hace el humano)**
+- En §3.3, añadir la frase de la cola.
+- En §2, añadir la línea sobre la beta del libro viejo.
+- En §6, añadir una frase de método: un promedio de algo con curtosis 98 no es un nivel.
+
+**Rumbo de las próximas tres**
+1. Tope de 2 eventos por grupo y sesión, medido con la cola de la media diaria.
+   - Predicción escrita: la curtosis baja de 98 a menos de 30, y el percentil 1 queda entre −1,8 y −1,7.
+   - La mata: curtosis por encima de 60.
+   - Es un contraste de riesgo, sin muestreo nuevo.
+2. Propuesta 008 (libro cubierto y regla de 1/vol de SPY), con los dos controles de la crítica 005. La decide el humano. El criterio de éxito es el percentil 1 y los tres peores días, no la σ.
+3. Víspera de resultados con calendario real (V4). Depende de que el humano aporte el dato.
+
+**Vetos y examen final:** no hay vetos nuevos. El examen final no está autorizado, porque nada ha pasado la puerta 2.
+
+En el apartado de sesgo anoto un riesgo mío: la curtosis 98 puede venir de una o dos sesiones, como marzo de 2023. Por eso el rumbo 1 debe imprimir también la curtosis sin las cinco sesiones más extremas.
+2026-12-05 23:34:41  -- 4/4  no ha pasado las tres puertas: el falsador no trabaja
+2026-12-05 23:34:41    informe: /opt/lab/bitacora/res_004_volumen_anomalo_en_dolares_con_el_precio.md
+2026-12-05 23:34:41    limpieza hecha: queda el informe y la idea
+2026-12-05 23:34:41  -- fin de la vuelta 1
