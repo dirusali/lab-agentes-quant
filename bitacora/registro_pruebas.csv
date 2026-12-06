@@ -5,3 +5,4 @@ n,fecha,nombre,muestreo,veredicto,liston_azar,rango_extra,t1,aporte
 4,2026-12-05 22:51,"Volumen anomalo en dolares con el precio quieto, cupo diario 5pct",criba/muestreos/volumen_quieto.py,FALLA EN LA PUERTA 2,1.67,0.10136,11.5936,-0.01185
 5,2026-12-06 07:52,"Calma residual semanal: el 10pct de menor volatilidad propia frente a SPY, cada lunes",criba/muestreos/calma_residual.py,FALLA EN LA PUERTA 2,1.79,0.21079,13.59718,-0.00177
 6,2026-12-06 08:05,"Cierre obligado: SPY de 15:30 al cierre en el sentido del dia (contraste intradia fuera de correr.py, contrastes/016)",criba/muestreos/cierre_obligado.py,"FALLA EN SU MEDIDA PRINCIPAL (pago +0.0454 sigmas, t 1.61 < 1.89)",1.89,,,
+7,2026-12-06 09:04,"Salto de la subasta de cierre devuelto por la noche, decimo superior (contraste intradia fuera de correr.py, contrastes/021)",bitacora/contrastes/021_medida_de_la_012.py,"MUERE EN SU MEDIDA PRINCIPAL (pago +0.0364 sigmas_n < +0.08 de su umbral; t 4.12 > 1.97)",1.97,,,
