@@ -1,0 +1,30 @@
+nan: 262 2016-06-03 00:00:00 2017-06-16 00:00:00
+                 d      dn
+f                         
+2020-03-26  0.0482  0.0372
+2020-03-12  0.0483  0.0461
+2020-03-25  0.0527  0.0470
+2020-03-09  0.0578  0.0519
+2020-03-23  0.0592  0.0530
+2020-03-20  0.0603  0.0494
+2020-03-16  0.0611  0.0587
+2020-03-24  0.0619  0.0577
+2020-03-18  0.0663  0.0570
+2020-03-19  0.0742  0.0534
+2020-03-17  0.0760  0.0612
+2020-11-09  0.0825  0.0491
+crudo  tam_disp=False  dias<-1000: 0.22%   dias<-2000 esperados/sorteo 0.236  P(>=1)=0.21  maxk=1.00 k_nov9=1.00
+crudo  tam_disp=True   dias<-1000: 0.08%   dias<-2000 esperados/sorteo 0.024  P(>=1)=0.02  maxk=1.44 k_nov9=0.78
+PCA5   tam_disp=False  dias<-1000: 0.11%   dias<-2000 esperados/sorteo 0.076  P(>=1)=0.07  maxk=1.00 k_nov9=1.00
+PCA5   tam_disp=True   dias<-1000: 0.03%   dias<-2000 esperados/sorteo 0.001  P(>=1)=0.00  maxk=1.48 k_nov9=0.78
+d tope k<=1.0: capital medio 137k  dias<-1000 0.06%  P(>=1 dia<-2000)=0.02
+d tope k<=1.25: capital medio 146k  dias<-1000 0.07%  P(>=1 dia<-2000)=0.02
+d esperados mar-abr2020: 0.18  nov9: 0.053  resto: 0.003
+dn tope k<=1.0: capital medio 138k  dias<-1000 0.02%  P(>=1 dia<-2000)=0.00
+dn tope k<=1.25: capital medio 144k  dias<-1000 0.02%  P(>=1 dia<-2000)=0.00
+dn esperados mar-abr2020: 0.073  nov9: 0.003  resto: 0.0
+--- tamano aplicado solo a la cohorte nueva (sin ordenes extra)
+d H=5: capital medio 146k  dias<-1000 0.08%  P(>=1 dia<-2000)=0.029  esperados en 40 = 1.1
+d H=20: capital medio 146k  dias<-1000 0.12%  P(>=1 dia<-2000)=0.080  esperados en 40 = 3.2
+dn H=5: capital medio 144k  dias<-1000 0.03%  P(>=1 dia<-2000)=0.001  esperados en 40 = 0.1
+dn H=20: capital medio 144k  dias<-1000 0.06%  P(>=1 dia<-2000)=0.012  esperados en 40 = 0.5

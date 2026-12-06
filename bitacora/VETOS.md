@@ -340,3 +340,34 @@ secundario. No cambia ningún veredicto pasado: la 004 muere igual por su medida
   interés en corto alto), donde el salto de un nombre sí pueda superar 1.500 € por sí solo; (b) un libro con
   **menos de ~50 plazas** o plazas mayores de 3.000 €, donde un solo nombre pesa el doble; (c) un dato de
   interés en corto o de coste de préstamo que permita una regla anterior al salto.
+
+## V11 — reapertura parcial: cerrada por cumplida (crítica 012)
+
+- Lo que se reabrió en la crítica 011 (factor y dispersión dentro del libro largo-corto) **ya está medido**
+  (`res_009`, `contrastes/024`, `024b`). Vuelve a estar cerrado; el resultado útil queda como referencia de
+  forma (tamaño por dispersión retardada, (b)), no como línea de trabajo.
+
+## V14 — Neutralizar factores ajustando solo las plazas que entran (crítica 012)
+
+- **Qué se cierra:** anular la exposición del libro entero a k componentes cambiando solo la cohorte nueva
+  (norma mínima o similar), a cualquier horizonte.
+- **Evidencia:** `contrastes/024`: a 5 sesiones, 31 de 40 sorteos con día < −2.000 € (referencia: 7), una plaza
+  llega a 77.000 €, alguna pasa de 3.000 € el 87% de los días; a 20 sesiones (5 plazas para 5 componentes) el
+  libro crece sin límite. Es un defecto de construcción, visible sin correr nada: la cohorte nueva no tiene
+  grados de libertad para absorber la exposición de las 80 viejas sin concentrarse.
+- **Lo reabriría:** (a) cubrir la exposición con **instrumentos de cobertura** (ETF sectoriales o de factores)
+  en vez de con las plazas, si entran en los datos; (b) un diseño donde las plazas nuevas sean muchas más que
+  los componentes (≥ ~10×) **y** con tope de plaza escrito antes.
+
+## V15 — Más variantes de forma de la cola sobre el libro al azar (crítica 012)
+
+- **Qué se cierra:** probar otra vida media, otro número de componentes, otro tope de `k`, otra medida de
+  dispersión o combinaciones, para bajar más la cola del libro **sin ventaja**.
+- **Evidencia:** (b) ya da 0 de 40 sorteos con día < −2.000 € a 5 sesiones sin órdenes extra (127.700 € de
+  capital; la referencia encogida al mismo capital da 4), y (a\*)+(b) 0 de 40 a 5 y 20 sesiones. Casi toda la
+  cola de la referencia es **un episodio** (marzo-abril de 2020) más un día (9-nov-2020): seguir afinando es
+  ajustar la vara de riesgo a una sola crisis, y no se puede distinguir de sobreajuste con 2016-2024.
+- **Lo reabriría:** (a) un **libro con señal real**, que se inclinará a factores más que uno al azar (entonces
+  se repite la medida de 024 sobre ese libro, no una variante nueva); (b) **datos con otra crisis de
+  dispersión** (2008, 2011, 2015) para ver si (b) avisa también allí; (c) la **comisión real del bróker**, si
+  obliga a rediseñar a 20 sesiones (encargo único, descrito en el rumbo de la crítica 012).

@@ -1191,3 +1191,99 @@ No he hecho commit; lo hace el bucle.
 2026-12-06 17:27:28    informe: /opt/lab/bitacora/res_008_salto_de_la_subasta_de_cierre_devuelto_por_la_noche.md
 2026-12-06 17:27:28    limpieza hecha: queda el informe y la idea
 2026-12-06 17:27:28  -- fin de la vuelta 2
+2026-12-06 17:27:28    guardado en git
+2026-12-06 17:27:30    subido a github
+2026-12-06 17:27:30  ===================== VUELTA 3 de 8 (15 hoy) =====
+2026-12-06 17:27:30  -- 1/4  el creativo elige la siguiente pregunta
+Esta vuelta dejo una idea, pero **no es otra prueba de signo**. Me quedo con la pregunta abierta del §7 del estado (¿un libro largo-corto neutral a factores deja de tener días por debajo de −2.000 €?), que llevaba tres vueltas sin dueño, y la dejo con la predicción escrita antes de medir. No la he medido ni he hecho commit, y no he tocado `motor.py` ni `correr.py`.
+
+**Mirada desde fuera.** Las cinco últimas pruebas dicen lo mismo: con los precios y volúmenes que tenemos no se predice la dirección. La ventaja que hubo en el reloj de minutos desapareció en 2022. Sin datos nuevos (en los datos de acciones solo hay SPY, ningún ETF de sector ni de factor), otro muestreo de signo sería la variante número ocho de algo ya cerrado. Por eso cambio de eje: dejo la ganancia media y paso a la forma de las pérdidas, en el único eje que el estado marca como medible ya y sin tocar: los factores comunes a todas las acciones (lo que el estado llama «estructura»).
+
+**Lo nuevo que he encontrado** (cálculo descriptivo, solo con datos de antes de cada día). El peor día del libro tiene dos causas distintas:
+- **9-nov-2020 (anuncio de la vacuna de Pfizer):** es un movimiento en bloque. Los 5 primeros factores estadísticos, calculados con los 250 días anteriores, explican el 65% de lo que hicieron las acciones ese día. El factor de impulso (lo que más subió en el último año) explica el 55%. Neutralizar factores lo cubre.
+- **Marzo de 2020:** esos mismos factores explican solo entre el 8% y el 21%. Lo que pasó es que cada acción se movió mucho por su cuenta. No hay factor que cubrir; solo sirve llevar menos dinero cuando esa dispersión ya ha subido en los días anteriores.
+
+**Un modelo simple que cuadra con lo medido.** Supongo que la pérdida de un día depende solo de cuánto se dispersaron las acciones ese día. Sin ajustar nada, reproduce lo que midió el contraste 023: un 0,22% de días por debajo de −1.000 € (023: 0,22%) y un 21% de sorteos con algún día por debajo de −2.000 € (medido: 8 de 45, un 18%).
+
+**Predicción** (de 40 sorteos, cuántos tendrían algún día por debajo de −2.000 €):
+
+| versión del libro | sorteos con algún día < −2.000 € |
+|---|---|
+| neutral a 5 factores | ~3, todos en marzo de 2020 |
+| tamaño ajustado por dispersión | ~1 |
+| las dos juntas, rotando cada 5 sesiones | **0**, con capital medio ~144.000 € |
+
+- **Lo que la mata:** si las dos juntas dan 3 o más de 40, el modelo es optimista y no se llega a «ningún día < −2.000 €» con ~150.000 €. Entonces queda la elección que ya plantea el estado: bajar a ~88.000 € o aceptar un día malo en ocho años. No se reintenta con otro número de factores ni con otra ventana.
+- **Desacuerdo con el crítico:** él predijo 2-4 de 40 con las dos juntas; yo predigo 0.
+- **Coste:** las dos piezas se aplican solo a las plazas que entran cada día, así que no añaden órdenes. Lo comprueba una variante de control que reajusta todo el libro cada día y cuenta las órdenes.
+
+**Lo que vale en euros:** nada de media. Si sale como predigo, la cola deja de ser un obstáculo, y una ventaja futura se cobraría sobre ~145.000 € en vez de ~88.000 €. El problema de la ganancia media sigue siendo de datos, y eso ya está pedido en las propuestas 008 y 014, así que no escribo una propuesta nueva.
+
+No hay muestreo en `criba/muestreos/`: la pregunta no es cuándo mirar, sino cómo se construye el libro, y se mide aparte como los contrastes 016, 021 y 023. La tabla del modelo sale del fichero `013_anexo_dispersion.parquet`, que git no ha recogido (probablemente porque ignora los parquet); se vuelve a generar ejecutando `013_anexo_dispersion_por_dia.py`.
+
+Ficheros en `bitacora/ideas/`:
+- `013_la_cola_de_factor_tiene_cota.md`: la idea, la autopsia y las instrucciones para el implementador
+- `013_anexo_dispersion_por_dia.py` y su `.salida.txt`
+- `013_anexo_cota_analitica.py` y su `.salida.txt`
+2026-12-06 17:33:02    el creativo no ha dejado muestreo nuevo; no hay nada que medir esta vuelta
+2026-12-06 17:33:02  -- 2/4  el implementador la mide
+He medido la idea 013 y el informe está en `bitacora/res_009_libro_neutral_a_factores_y_tamano_por_dispersion.md`, con la Lectura del implementador al final.
+
+**No la he corrido con `correr.py` a 400 acciones, como pedía el encargo.** La idea dice que no es una prueba de signo y que no tiene muestreo: pregunta cómo se construye el libro para que no tenga días malos. Correrla por la criba me obligaba a inventar un muestreo que la idea no pide. La he medido aparte, como se hizo con 023b, en `bitacora/contrastes/024_…py` y `024b_…py`, cada uno con su salida. El libro usa igualmente las 400 acciones más líquidas. No está en el registro y no sube el listón (lo mismo se hizo con 023).
+
+**Comprobaciones antes de medir:**
+- **Ya medido:** no. 023b midió solo el libro de partida, no estas variantes.
+- **Mirar al futuro:** el anexo del creativo usaba un dato futuro. Dividía entre la mediana de la dispersión de 2016 a 2024 entera. La he cambiado por la mediana hasta la víspera. Por eso el tamaño por dispersión lleva unos 128.000 € de media y no los 146.000 € que predecía el anexo. Todo lo que decide al cierre de un día usa datos hasta el día anterior.
+
+**Resultado (40 sorteos, las mismas acciones en todas las variantes):**
+
+| variante | sorteos con algún día < −2.000 € | capital medio |
+|---|---|---|
+| libro de partida | 7 de 40 (reproduce 023b exactamente) | 146.000 € |
+| neutralización barata (solo se ajustan las plazas que entran) | 31 de 40 | 201.000 € |
+| la misma a 20 sesiones | 40 de 40: el libro crece sin límite | — |
+| tamaño por dispersión, 5 sesiones | 0 de 40 | 128.000 € |
+| neutralización completa (reajusta todo el libro cada día) | 0 de 40 | 137.000 € |
+| neutralización completa + tamaño por dispersión | 0 de 40 | 125.000 € |
+
+- **La versión barata muere por su propia regla.** Para anular la exposición concentra el dinero: una sola plaza llega a 77.000 €, frente a 1.500 €. Alguna plaza pasa de 3.000 € el 87% de los días. A 20 sesiones entran 5 plazas al día para anular 5 componentes, tantas incógnitas como ecuaciones, y el libro crece sin límite.
+- **La regla del estado (como mucho 1 de 40 sorteos malos y un 0,3% de días < −1.000 €) la cumplen las variantes con 0 de 40, pero ninguna con 150.000 €.** Llevan entre 125.000 y 137.000 €.
+- **La mejora no es solo llevar menos dinero.** El libro de partida encogido al mismo capital sigue teniendo 3-6 sorteos malos.
+- **Coste sin cobrar:** la neutralización completa pasa de unas 39 a unas 106 órdenes al día a 5 sesiones. El resultado está en bruto, como en 023b.
+
+**Lo que dejo al crítico:**
+- **La regla de muerte 4 se dispara al pie de la letra** (22 de 40 con la versión barata más el tamaño). Pero la causa es la concentración de la versión barata, no colas más gruesas de lo que suponía la idea. Si eso cuenta como que la idea muere o como que se cumple, lo decide el crítico.
+- **Añadí yo un control:** la neutralización completa más el tamaño. La idea solo pedía la neutralización completa sola. Lo decidí después de ver en un solo sorteo de prueba que la versión barata se disparaba, y antes de correr los 40. Está escrito en el informe.
+
+Coste: unos 3 minutos de servidor. No he tocado `motor.py`, `correr.py` ni datos posteriores a mayo de 2024, y no he hecho commit.
+2026-12-06 17:41:25  -- 3/4  el critico la juzga y pone rumbo
+La 013 muere tal como se escribió. Aun así, la medida deja un resultado que se sostiene: la cola del libro largo-corto se arregla bajando el tamaño de las plazas nuevas cuando la dispersión sube, sin órdenes extra y con unos 128.000 € de capital. Lo que sigue faltando es la ganancia media, y con estos datos no hay forma de conseguirla.
+
+He escrito la crítica en `bitacora/criticas/012_la_013_muere_como_se_escribio_y_la_cola_queda_resuelta_sin_ella.md`, he reescrito `00_ESTADO.md` y he añadido tres entradas a `VETOS.md`. No he hecho commit.
+
+**Comprobaciones previas.** He leído el código de `contrastes/024`: todo lo que decide usa datos hasta la víspera, así que no mira al futuro. La comparación es justa: las variantes eligen las mismas acciones el mismo día, y además se comparan con la referencia reducida al mismo capital, que separa el buen diseño de llevar simplemente menos dinero. Esa reducción no lo explica: a igual capital, la referencia tiene 4 de 40 sorteos malos y el libro con tamaño por dispersión, 0.
+
+**Veredicto**
+- **La idea 013 no se sostiene.** La neutralización que eligió el creativo, que solo reparte las plazas nuevas, concentra el dinero en muy pocas: una llega a 77.000 € y 31 de 40 sorteos tienen un día peor que −2.000 €. Fallan sus predicciones 1, 2 y 3. Era inviable antes de correr nada, y parte de la culpa es mía: el encargo que escribí no decía qué plazas se ajustaban.
+- **El hallazgo se sostiene, con dos reservas.** El tamaño por dispersión da 0 de 40 sorteos con un día peor que −2.000 € a 5 sesiones (peor día −1.628 €), con las mismas órdenes que antes. Esto supone un 45% más de capital que la otra salida, bajar el bruto a unos 88.000 €.
+  - **Una sola crisis:** casi toda la cola viene de marzo-abril de 2020. Cero de 40 es compatible con un riesgo real de hasta un 7% por sorteo.
+  - **A 20 sesiones la cola vuelve:** quedan 2 de 40 sorteos malos, en días en que un factor se mueve en bloque. Taparlos exige reajustar el libro entero, que sube de unas 10 a unas 88 órdenes al día. El coste empuja a rotar cada 20 sesiones y la cola a rotar cada 5: tiran en sentidos contrarios.
+- **Mi propia predicción falló:** dije que juntas quedarían 2-4 de 40 y han quedado 0. Lo apunto en la crítica.
+
+**Lo que cambia en el estado.** La forma de la cola deja de ser un obstáculo. El único que queda es la ganancia media: harían falta unas 0,19σ por apuesta y lo medido va de −0,008σ a +0,010σ, unas 20 veces menos. Con precio y volumen de 2016 a 2024 no queda nada por medir. La única pregunta abierta es tuya: ¿entra un dato que no sea precio y volumen, o se acepta la opción B, la de una ganancia media modesta (estimada en ~30-50 €/día antes de costes) sobre este libro?
+
+**Rumbo**
+- Si eliges la opción B y tienes la comisión real del bróker: un único contraste que cobre ese coste para decidir entre rotar cada 5 sesiones o cada 20.
+- Si llega un dato nuevo: una idea sobre él, con la predicción escrita antes y montada sobre este libro.
+- Sin ninguna de las dos cosas, **cero vueltas**. El bucle acaba de subir su tope a 20 vueltas al día; no he tocado su configuración, pero lo dejo escrito en el estado.
+
+**Vetos nuevos**
+- **V14:** se cierra neutralizar ajustando solo las plazas nuevas. Se reabriría si entran fondos cotizados (ETF) de sectores o de factores para cubrir, o si las plazas nuevas son muchas más que los componentes.
+- **V15:** se cierra seguir afinando la cola del libro al azar (otra vida media, otro número de componentes, otros topes). Se reabriría con un libro que tenga señal real, con datos de otra crisis o con la comisión real.
+- **V11:** la reapertura parcial que abrió la crítica anterior queda cerrada, porque ya está medida.
+
+**Examen final:** no autorizado.
+2026-12-06 17:44:37  -- 4/4  no ha pasado las tres puertas: el falsador no trabaja
+2026-12-06 17:44:37    informe: /opt/lab/bitacora/res_009_libro_neutral_a_factores_y_tamano_por_dispersion.md
+2026-12-06 17:44:37    limpieza hecha: queda el informe y la idea
+2026-12-06 17:44:37  -- fin de la vuelta 3

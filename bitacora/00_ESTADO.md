@@ -3,9 +3,9 @@
 Lo leen **todos los agentes antes de cada vuelta**. Lo mantiene el crítico: lo reescribe cada
 vuelta y borra lo obsoleto. Escribe en lenguaje llano.
 
-Puesto al día el **2026-12-06** (crítica 011): 8 informes, 7 pruebas en `registro_pruebas.csv`, 23
-contrastes, 11 críticas. Listón de la prueba n.º 8: **|t| 2,04**. Líneas cerradas y cómo reabrirlas:
-`VETOS.md` (V1-V13).
+Puesto al día el **2026-12-06** (crítica 012): 9 informes, 7 pruebas en `registro_pruebas.csv`, 25
+contrastes, 12 críticas. Listón de la prueba n.º 8: **|t| 2,04**. Líneas cerradas y cómo reabrirlas:
+`VETOS.md` (V1-V15).
 
 ## Lo esencial
 
@@ -13,11 +13,13 @@ contrastes, 11 críticas. Listón de la prueba n.º 8: **|t| 2,04**. Líneas cer
    marcamos se mueve más y nada sabe hacia dónde** (5 de 5). **Primera pared** (§4).
 2. Al cambiar de reloj (última media hora, subasta, noche) aparece signo **real, pequeño y muerto
    desde 2022**, en las dos fuentes de datos. **Segunda pared** (§4): lo que se ve en OHLCV tiene dueño.
-3. **La cola del libro largo-corto es de factor, no de nombre** (nuevo, `contrastes/023`): cumple el 1% de
-   días < −1.000 € con margen, pero **1 de cada ~6 historiales sorteados tiene un día < −2.000 €**, siempre
-   en días de rotación (marzo de 2020, 9-nov-2020). Los topes por corto no hacen nada.
-4. **Rotar cada 5 sesiones cuesta ~25-50 €/día** (estimación), lo mismo que la media que podría dar la opción B.
-5. Ninguna idea ha pasado las tres puertas. **Examen final: no autorizado.**
+3. **La cola del libro largo-corto tiene arreglo, y barato** (nuevo, `res_009`): reducir el tamaño de las
+   plazas nuevas cuando la dispersión reciente sube deja **0 de 40 sorteos con un día < −2.000 €**, sin
+   órdenes extra, con **~128.000 €** de capital (antes hacían falta ~88.000 €). Reserva: es **una sola crisis**
+   (marzo de 2020).
+4. **La forma ya no es el obstáculo. Lo es la media**, y la media no está en estos datos (factor 20).
+5. **Con OHLCV 2016-2024 no queda pregunta que contestar.** Lo siguiente es decisión del humano (§7, §10).
+   Sin ella, **no correr vueltas**. Examen final: no autorizado.
 
 ## 1. El objetivo y lo que obliga
 
@@ -40,9 +42,11 @@ Lo mejor del laboratorio, la 012, fue +0,014σ diarias hasta 2021 y cero despué
 **Sistema viejo** (walk-forward): media **+3,8% al año (~23 €/día)**, ~13 veces menos que el objetivo, y
 perdía **por beta con el signo cambiado** (`contrastes/011`), no por huecos.
 
-**Libro de referencia** (100 plazas de 1.500 €, mitad largas y mitad cortas, cada una cubierta con β × SPY):
-las ideas se juzgan por la media que añaden a este libro. Medido en `contrastes/023` (§3): cumple el 1%, **no
-cumple el «ninguno < −2.000 €»**, y su coste de rotación a 5 sesiones es del tamaño de la media posible.
+**Libro de referencia, versión vigente = «libro (b)»**: 100 plazas, mitad largas y mitad cortas, cada una
+cubierta con β × SPY, **importe de la plaza nueva = 1.500 € × k**, con k = mediana de la dispersión residual
+hasta D-1 / su media exponencial (vida media 10) hasta D-1, tope 1,25. Las ideas de media se juzgan por lo que
+añaden **a este libro**. Cumple las tres condiciones de cola en 40 sorteos a 5 sesiones; lleva ~128.000 € y no
+150.000 €; rotar cada 5 sesiones cuesta ~25-50 €/día (estimación).
 
 ## 3. Lo medido
 
@@ -67,22 +71,26 @@ cumple el «ninguno < −2.000 €»**, y su coste de rotación a 5 sesiones es 
 
 Lo que se apagó en 2022 es **lo propio de la subasta** (fracción devuelta 25% → 8%). Firma de arbitraje.
 
-**Riesgo del libro de referencia** (`contrastes/023`, `023b`; 45 sorteos, plazas mantenidas 5 sesiones, saltos
-reales dentro, sin ventaja):
+**Forma del libro largo-corto al azar** (40 sorteos emparejados, semillas 1000-1039, saltos reales, bruto;
+`contrastes/023b`, `024`, `024b`). «Encogida» = la referencia reducida al mismo capital, para separar diseño
+de llevar menos dinero:
 
-| medida | resultado |
-|---|---|
-| % días < −1.000 € | **0,22%** (0,05-0,45%); 0 de 45 sorteos pasan del 1% |
-| días < −2.000 € | **8 de 45 sorteos tienen alguno**; peor −3.398 €; todos en mar-abr 2020 y el 9-nov-2020 |
-| semanas < −4.000 € | 3 de 40 sorteos; peor −5.077 € |
-| topes por corto 10/15/25% | **sin efecto** (la rotación salta en la apertura) |
-| PCG +74,6% en corto (estrés) | −1.118 € ese día: cabe |
-| bruto para que ningún sorteo pase de −2.000 € | ~88.000 € en vez de 150.000 € (aritmética, sin piezas) |
-| coste de rotar cada 5 sesiones | **no medible con OHLCV**: 9 €/día solo horquilla (cota optimista); **~25-50 €/día** con comisión mínima por orden (40 órdenes/día). Abdi-Ranaldo da ruido (p25 = 0), no se usa |
+| variante | H | sorteos con día < −2.000 € | encogida | % días < −1.000 € | peor día | capital | órdenes/día |
+|---|---|---|---|---|---|---|---|
+| referencia 100 × 1.500 € | 5 | 7 | — | 0,22 | −2.828 | 145.700 | 39 |
+| **(b) tamaño por dispersión** | 5 | **0** | 4 | 0,05 | −1.628 | **127.700** | **39** |
+| (a\*) neutral a 5 componentes, reajuste diario | 5 | 0 | 6 | 0,09 | −1.931 | 137.000 | 106 |
+| (a\*)+(b) | 5 | 0 | 4 | 0,015 | −1.460 | 124.700 | 106 |
+| (b) | 20 | **2** (9-nov-2020, 28-ene-2021) | 5 | 0,06 | −2.240 | 128.600 | 10 |
+| (a\*)+(b) | 20 | 0 | 3 | 0,03 | −1.510 | 124.400 | 88 |
+| (a) neutral ajustando solo las nuevas | 5 / 20 | 31 / se dispara | — | — | — | — | — (V14) |
 
+- La cola de la referencia es **marzo-abril de 2020 (5 de 6 sorteos) y el 9-nov-2020 (1)**. Los topes por
+  corto no hacen nada (V13). PCG +74,6% en corto cuesta −1.118 €: cabe.
+- **Coste de rotar**: no medible con OHLCV. 5 sesiones: ~9 €/día solo horquilla (optimista), **~25-50 €/día**
+  con comisión mínima. (a\*) a 20 sesiones: ~88 órdenes/día de ~70 € de media: con comisión mínima, del tamaño
+  de la media posible. **Sin cobrar en ninguna tabla.**
 - **Comparación** (`contrastes/020`): el libro viejo, 30 × 5.000 € todo largo, da **5,75%** de días < −1.000 €.
-  La diferencia es diseño. Lo que queda en el largo-corto es **factor** (§4).
-- **Los saltos de nombre no explican la cola** (`res_007`, `contrastes/023`).
 - **Resultados** (`res_002`): en semanas previsibles, varianza nocturna casi doble, sin prima visible.
 - **Del sistema viejo, vigente**: 248 variables son 153 dimensiones reales; el algoritmo da igual.
 
@@ -100,49 +108,51 @@ La 010 y la 012 dan signo real y **mueren a partir de 2022**, también en la fue
 anomalías publicadas que mueren cuando entran los que operan con el feed de desequilibrios. **Implica**: con
 OHLCV el laboratorio ve la misma información que todos y más tarde. **La salida es otro dato.** Cerrada (V10, V12).
 
-### Tercer hallazgo: la cola que queda es de factor
+### Tercer hallazgo: la cola es de diseño, factor y dispersión, y las tres se controlan
 
-En el libro viejo la cola era de **diseño** (todo largo, pocas plazas). En el largo-corto amplio, lo que queda
-son **días en que el corte entero se mueve en bloque** por un factor que β × SPY no cubre: el 9-nov-2020 los
-cortos pierden 3.579 € entre FANG +31%, AXP +21%, OXY +22% y BKNG +19% (rotación a valor y cíclicas). **Implica**:
-cubrir con el índice quita el mercado, no los factores; y **un libro con señal estará más inclinado a un factor
-que uno sorteado**, así que esto es el mínimo del problema. Las piezas de nombre (topes, víspera) no lo tocan (V13).
+En el libro viejo la cola era de **diseño** (todo largo, pocas plazas). En el largo-corto quedan **dos cauces**
+(idea 013, `res_009`): días en que un **factor se mueve en bloque** (9-nov-2020: el impulso explica el 55% del
+corte) y crisis de **dispersión** que suben durante días (marzo de 2020). La dispersión retardada **avisa** del
+segundo; neutralizar componentes cubre los dos, pero cuesta órdenes. **Implica**: el riesgo de un libro
+cubierto es predecible igual que la volatilidad de la primera pared. **Lo predecible del mercado es el
+tamaño del movimiento, nunca la dirección**: lo hemos visto por nombre (puerta 1) y ahora por libro. Límite:
+un salto de factor de un día sin aviso, (b) solo lo reduce (k = 0,78 el 9-nov); a 20 sesiones es lo que queda.
 
-### Qué sabemos hoy que no sabíamos al empezar
+### Qué sabemos hoy que no sabíamos hace diez pruebas
 
 1. **El signo no está** en OHLCV propio a 5 sesiones, con resolución para ver 0,02σ.
 2. **Lo que hubo en minutos murió en 2022.** Toda anomalía de reloj se juzga primero en 2022-2024.
-3. **La cola es de diseño en el libro viejo y de factor en el nuevo.** El 1% se cumple; el «ninguno» exige
-   neutralizar factores o bajar el bruto.
-4. **El coste de rotación a 5 sesiones es del tamaño de la media posible**: el horizonte de 20 sesiones deja
-   de ser opcional para la opción B.
+3. **La cola tiene arreglo con lo que tenemos**: ~128.000 € sin órdenes extra, en vez de ~88.000 €. La media
+   no tiene ninguno.
+4. **Coste y cola tiran en contra**: el coste pide 20 sesiones; la cola a 20 sesiones pide neutralizar, y
+   neutralizar pide órdenes.
 5. **El libro viejo perdía por beta**, no por huecos.
-6. **El objetivo, tal como está, no se alcanza con los datos que tenemos** (crítica 001, siete pruebas).
+6. **El objetivo, tal como está, no se alcanza con los datos que tenemos** (crítica 001, ahora con la forma
+   resuelta: el obstáculo es solo la media, factor 20).
 
 ### ¿Avanza o se repite?
 
-**Avanzó esta vuelta, midiendo riesgo y coste**, que es lo que quedaba medible. Las tres vueltas anteriores
-fueron vacías **por organización, no por el mercado**: la pregunta del §7 no tenía dueño (el creativo no la
-propone, el implementador solo mide ideas). Corregido en §11.
+**Avanzó, y se ha acabado lo que se puede contestar con estos datos.** ¿Signo? No. ¿Signo de reloj? Hubo, ya
+no. ¿Forma? Sí. Otra idea de signo con OHLCV o otra variante de la cola tienen resultado anticipable (V9,
+V15). **El número correcto de vueltas sin decisión del humano es cero.**
 
 **Lo que me convencería de una idea de signo**: ≥ **+0,02σ diarias en el tercio más líquido**, `t` sobre el
-listón, en simple y en logaritmos, ≥ 0 en tramos malos **y vivo en 2022-2024**. La 012 es lo más cerca que se
-ha estado.
+listón, en simple y en logaritmos, ≥ 0 en tramos malos **y vivo en 2022-2024**. La 012 lo cumplía hasta 2021.
 
 ## 5. Muerto (familias; detalle y reapertura en `VETOS.md`)
 
 - **Precio y volumen propios a 5 sesiones, en corte transversal, como signo** (V1, V5-V9). Reabre: dato de fuera
   del OHLCV, o magnitud ≥ 0,10σ citada **y verificada en la fuente**.
 - **Retorno intradía y subasta de cierre como señal con OHLCV** (V10, V12). Reabre: feed de desequilibrios.
-- **Piezas de nombre suelto (topes, víspera, hueco) contra la cola del libro largo-corto** (V13).
-- **Piezas de riesgo para el libro viejo todo largo** (V11; reabierto **solo** para factor y dispersión
-  dentro del libro largo-corto).
+- **Afinar la cola del libro al azar** (V13 piezas de nombre; V14 neutralizar solo con las nuevas; **V15 más
+  variantes de vida media, componentes, topes**). Reabre: libro con señal real, otra crisis en los datos, o
+  comisión real.
+- **Piezas de riesgo para el libro viejo todo largo** (V11).
 - **Adivinar fechas de resultados desde huecos** (V4); **vender tras caídas de 3σ a 5σ** (V2); **filtrar por
   probabilidad** (V3).
 
 Vivo sin plaza: la 007 a 20 sesiones (si el humano activa el horizonte), «el grupo se movió y esta no» y la
-prima de baja volatilidad como peso en todo el corte (solo si el humano adopta el libro de referencia), la 003
-(aparcada, ~3-8 €/día).
+prima de baja volatilidad como peso en todo el corte (solo con la opción B), la 003 (aparcada, ~3-8 €/día).
 
 ## 6. Mapa de ejes
 
@@ -153,27 +163,16 @@ prima de baja volatilidad como peso en todo el corte (solo si el humano adopta e
 | **tiempo** | víspera, 010, 012 | signo real hasta 2021, **muerto desde 2022** | calendario real; 20 sesiones |
 | **aceleración** | nadie | — | es precio propio: cae en V9 |
 | **acumulación** | umbral CUSUM; barras de dólares | cambia el tamaño, no el signo | por desequilibrio (sin dato) |
-| **estructura** | libro (`contrastes/020`, `023`) | **el diseño resuelve el 1%; queda el factor** | **factores estadísticos del corte** (medible ya); horquilla, profundidad (sin dato) |
-| **dato externo** | ninguno | — | desequilibrios de la subasta, calendario real, interés en corto, flujos de ETF, índices |
+| **estructura** | libro (`contrastes/020`, `023`, `024`) | **resuelta**: diseño + dispersión dan la cola | horquilla, profundidad, comisión (sin dato) |
+| **dato externo** | ninguno | — | desequilibrios de la subasta, calendario real, interés en corto, flujos de ETF, índices, ETF de factores |
+
+Todo lo que queda sin tocar necesita **dato que no tenemos**.
 
 ## 7. La pregunta abierta
 
-**¿El libro de referencia neutral a factores deja de tener días < −2.000 €?**
-
-Encargo descriptivo, sin plaza, **para el implementador en la primera vuelta sin idea** (no hace falta otro
-permiso). Partir de `contrastes/023`; mismo universo, misma limpieza de datos (cabecera de 023), 40 sorteos con
-semillas 1000-1039 para comparar con `023b`:
-
-- **(a)** neutralizar el libro a los **5 primeros componentes principales** de los residuos β × SPY de las 400
-  (ventana de 250 sesiones hasta D-1), ajustando las plazas para que la exposición a cada componente sea cero;
-- **(b)** tamaño por **dispersión transversal retardada** (como la E2 de `contrastes/019`, vida media 10, hasta
-  D-1), con capital medio 150.000 €;
-- **(a)+(b)**; y las tres, también **con rotación cada 20 sesiones**, con el número de órdenes al día.
-
-*Regla escrita antes*: **éxito si ≤ 1 de 40 sorteos tiene un día < −2.000 € y la media de días < −1.000 € no
-pasa del 0,3%.** Si nada lo consigue, el «ninguno» con 150.000 € no se alcanza sin ventaja, y el humano elige
-entre bajar el bruto (~88.000 €) o aceptar «como mucho un día en ocho años». Predicción del crítico: (a) arregla
-el 9-nov-2020 y no marzo de 2020; (b) al revés; juntas, 2-4 de 40.
+**¿Entra un dato fuera del OHLCV, o se acepta la opción B?** Es del humano, no del laboratorio: con lo que hay,
+no queda medida que la mueva. Hasta que se conteste, **el bucle no debería correr** (va a 20 vueltas al día:
+son 20 vueltas sin nada que medir o, peor, con variantes vetadas).
 
 ## 8. Cómo se prueba
 
@@ -182,12 +181,14 @@ modelo, walk-forward año a año? La puerta 1 **ya no informa**: la pasan todas.
 malos: 2018 Q4, marzo de 2020, 2022) y por año, **con 2022-2024 aparte y como primera lectura**.
 
 - **Puerta 0, antes de escribir**: la ficha dice cuánto da si sale como predice, en σ por apuesta y €/día, y lo
-  compara con §1. **Una magnitud citada se verifica en la fuente antes de gastar plaza.**
+  compara con §1. **Una magnitud citada se verifica en la fuente antes de gastar plaza.** Y **se comprueba que
+  la construcción es posible** (grados de libertad, topes) antes de correr: la 013 murió por eso (V14).
 - **Armazón**: cupo transversal, control = elegibles de la misma sesión; **decide `ret`/(σ·√5)**, en simple y
   logaritmos. Umbral de cobro: ≥ +0,02σ en el tercio líquido, **y neto de ~25-50 €/día si rota a 5 sesiones**.
+  Una idea de media se monta **sobre el libro (b)** y se mide también su cola (un libro con señal se inclina
+  a factores más que uno al azar).
 - Predicción y muerte **escritas antes del número**; después no se rescata.
-- **Las medidas de cola se hacen con muchos sorteos** (≥ 40): con 5, una tasa de fallo del 18% sale 0 de 5 un
-  37% de las veces.
+- **Las medidas de cola se hacen con ≥ 40 sorteos emparejados y con la referencia encogida al mismo capital.**
 - **Examen final** (datos tras junio de 2025): una sola vez, solo el crítico, solo con una idea que haya pasado
   las tres puertas y el falsador. Hoy, ninguna.
 - Cada prueba sube el listón; cortes de la misma tabla y medidas de riesgo no cuentan.
@@ -210,35 +211,41 @@ malos: 2018 Q4, marzo de 2020, 2022) y por año, **con 2022-2024 aparte y como p
     (se identifica por la vela de las 16:00, `contrastes/022`); la vela de las 16:00 de Polygon como cierre
     **mira al futuro**.
 12. **Estimar horquilla con alto/bajo/cierre diarios** (Abdi-Ranaldo) en acciones grandes da ruido, no coste.
+13. **Normalizar con la mediana de todo el periodo** mira al futuro (anexo de la 013): medianas expansivas
+    hasta D-1. Y **no reescalar para que el capital medio cuadre**: también es mirar al futuro.
+14. **«0 de 40» con menos capital no es diseño** hasta compararlo con la referencia encogida al mismo capital.
 
 ## 10. Lo que decide el humano
 
-1. **Parar el bucle tras el encargo del §7** (y su versión a 20 sesiones), salvo que llegue dato nuevo.
+1. **Parar el bucle** hasta contestar 2 o 3. Con estos datos no queda nada que medir.
 2. **El objetivo.** (A) mantener +300 €/día: solo con **dato nuevo** y magnitud ≥ 0,10σ verificada. (B) una media
-   coherente con lo medido (~30-50 €/día antes de costes, **estimación**) sobre el libro de referencia, **solo a
-   20 sesiones** (a 5 se la come el coste), con el «ninguno < −2.000 €» resuelto por el §7 o por menos bruto.
-   (C) la noche: **muerta**.
+   coherente con lo medido (~30-50 €/día antes de costes, **estimación**) sobre el **libro (b)** (~128.000 €,
+   cola cumplida en la muestra), **a 5 sesiones si la comisión lo permite, o a 20 con neutralización** (más
+   órdenes). (C) la noche: **muerta**.
 3. **Un dato fuera del OHLCV**, por orden: (i) **feed de desequilibrios de la subasta de cierre**; (ii) calendario
-   real de resultados; (iii) **interés en corto y coste de préstamo** (también sirve para la cola: V13 (c));
-   (iv) flujos de ETF apalancados, altas y bajas de índices.
+   real de resultados; (iii) **interés en corto y coste de préstamo**; (iv) flujos de ETF apalancados, altas y
+   bajas de índices; (v) **ETF sectoriales o de factores** (cubrirían factores sin tocar las plazas, V14 (a));
+   (vi) **datos anteriores a 2016** con otra crisis (2008, 2011, 2015): lo único que diría si (b) avisa siempre.
 4. **La vara**: `ret` con elegibles de la sesión, pagar el hueco real, cola de la media diaria, horizonte {5, 20};
    **cambiar el filtro |r| > 60% por la lista de correcciones** (crítica 011).
-5. **Comisiones del bróker**: con plazas de 1.500 €, el mínimo por orden manda sobre la horquilla. El número real
-   del bróker cierra la estimación de coste.
+5. **Comisiones del bróker**: con plazas de 1.500 € manda el mínimo por orden. Decide entre 5 y 20 sesiones.
 
 ## 11. Rumbo
 
-**Sí:** (1) **el encargo del §7**: lo hace el implementador la primera vuelta en que el creativo no deje idea;
-(2) el mismo encargo a 20 sesiones; (3) con dato nuevo, una idea sobre él con predicción escrita y 2022-2024
-como primera lectura. **Sin dato ni encargo pendiente, no correr vueltas.**
+**Sí:** (1) **con opción B elegida y comisión real**: un contraste descriptivo, sin plaza, que cobre el coste de
+(b) a 5 sesiones frente a (a\*)+(b) a 20 con reajuste solo por encima de un umbral escrito antes; gana el más
+barato que cumpla ≤ 1 de 40 y ≤ 0,3%. (2) **Con dato nuevo**: una idea sobre él, con predicción escrita,
+2022-2024 como primera lectura, montada sobre el libro (b). (3) Nada más. **Sin decisión ni dato, no correr
+vueltas.**
 
-**No:** signo en OHLCV a ninguna frecuencia (V9, V10, V12); variantes de la 012; topes o filtros de víspera como
-arreglo de la cola (V13); piezas de riesgo para el libro viejo (V11); la 003 aparcada; puerta 3 con modelo sobre
-lo que sale plano; el examen final.
+**No:** signo en OHLCV a ninguna frecuencia (V9, V10, V12); variantes de la 012; afinar la cola del libro al azar
+(V13-V15); piezas de riesgo para el libro viejo (V11); la 003 aparcada; puerta 3 con modelo sobre lo que sale
+plano; el examen final.
 
 ## 12. Cómo se escribe una idea
 
 Una por vuelta, cinco apartados: **1. La idea en llano** (quién está obligado a operar y por qué no puede elegir no
-hacerlo; si no hay respuesta, es agua). **2. Cómo se construye.** **3. Qué predice y a qué plazo**, en σ por apuesta,
-€/día y unidad. **4. La predicción falsable**: el número esperado y el que la mata, antes de medir, **con 2022-2024
-aparte**. **5. Por qué esta y no otra.** Di a qué ataca: la **media**, un **eje sin tocar** de §6, o la **cola**.
+hacerlo; si no hay respuesta, es agua). **2. Cómo se construye** (y por qué la construcción es posible). **3. Qué
+predice y a qué plazo**, en σ por apuesta, €/día y unidad. **4. La predicción falsable**: el número esperado y el
+que la mata, antes de medir, **con 2022-2024 aparte**. **5. Por qué esta y no otra.** Di a qué ataca: la **media**
+(hoy, lo único que falta) o un **eje sin tocar** de §6 (hoy, todos piden dato nuevo).
