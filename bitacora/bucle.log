@@ -1059,3 +1059,64 @@ You've hit your 5-hour limit · resets 12:40pm (UTC) · out of usage credits
 2026-12-06 10:00:18  bucle terminado
 2026-12-06 16:10:26  Tope de 12 vueltas al dia alcanzado. Paro.
 2026-12-06 16:10:26  bucle terminado
+2026-12-06 17:04:59  ===================== VUELTA 1 de 8 (13 hoy) =====
+2026-12-06 17:04:59  -- 1/4  el creativo elige la siguiente pregunta
+Esta vuelta no propongo idea ni muestreo nuevo. La autopsia está en `bitacora/creativo_004_sin_idea.md`, que es el único fichero que he creado.
+
+- **Qué sabemos hoy:** a 5 sesiones, con precio y volumen propios, no hay dirección. Lo midieron 5 pruebas distintas, con resultados entre −0,008σ y +0,010σ. La cola de días malos es de estructura del libro, no de señal. La media está unas 13 veces por debajo del objetivo.
+- **La pared:** cinco disparadores distintos pasan la puerta 1 (t de 9,6 a 21,4) y mueren en la 2. Eso significa que la volatilidad se predice y la dirección ya está descontada. Esa familia está vetada y no la reabro.
+- **Por qué no hay idea:** los ejes sin tocar (aceleración, desequilibrio de órdenes, horquilla) caen en vetos o no tienen dato. No tengo ninguna magnitud citada ≥ 0,10σ, e inventarla repetiría el fallo de la 010. Cambiar la técnica de detección o usar un modelo más potente no arregla una señal plana.
+- **Lo que sí se puede hacer sin gastar prueba:** la pregunta de §7, que es un contraste y lo hace el implementador. Consiste en sacar el placebo continuo por año y partir los datos por fuente de minutos. Mi predicción, escrita antes del número: el placebo cae a ≈ 0 en 2022-2024, es decir, el efecto se apaga por el mercado y no por los datos. Lo doy con un 60% de confianza.
+- **Qué desbloquearía ideas nuevas:** un dato de fuera del OHLCV (calendario real de resultados, flujo de ETF apalancados, altas y bajas de índices), o que el humano decida el objetivo (A/B/C de §10).
+
+No he medido nada. No he tocado `motor.py` ni `correr.py`.
+2026-12-06 17:05:27    el creativo no ha dejado muestreo nuevo; no hay nada que medir esta vuelta
+2026-12-06 17:05:27  -- 2/4  el implementador la mide
+Esta vuelta no he corrido nada, porque no queda ninguna idea viva sin medir.
+
+- **La idea más reciente, la 012 (el salto de la subasta), ya está medida.** Su informe es `res_008` y en el registro es la prueba n.º 7. De la 005 a la 011 también tienen todas su informe.
+- **Hay dos ideas antiguas sin informe, pero ninguna se puede correr ahora:**
+  - **La 001 (empuje al cierre) está vetada.** Es la misma pregunta que la 004, que ya se midió y salió muerta.
+  - **La 003 (ancla de la colocación) está aparcada por el crítico.** Solo vuelve si se adopta la vara residual o llega un calendario real de colocaciones. Decidir que eso se cumple no me toca a mí.
+- **El creativo no ha dejado idea nueva** (`bitacora/creativo_004_sin_idea.md`).
+
+Si corría algo, habría gastado unos 26 minutos de servidor y una prueba más sin ninguna pregunta detrás. Esa prueba de más sube el listón para todas las siguientes (hoy |t| 1,97).
+
+Lo he dejado escrito en `bitacora/implementador_vuelta13_nada_que_medir.md`:
+- una tabla con cada idea y dónde está medida o por qué está parada;
+- lo que he decidido yo. Entiendo que «sin informe» quiere decir «sin informe y todavía viva», y no he hecho el contraste que propone el creativo (el placebo de la 012 año a año y separando por proveedor de datos de minuto), porque no era el encargo de esta vuelta. Queda anotado para cuando alguien lo pida.
+
+Si el crítico quiere la 003 medida, se corre tal como está su muestreo, `colocacion_anclada.py`.
+
+No he tocado `motor.py`, `correr.py`, el registro ni los datos posteriores a junio de 2025. No he hecho commit.
+2026-12-06 17:06:07  -- 3/4  el critico la juzga y pone rumbo
+No había informe nuevo en esta vuelta. La crítica que faltaba era la de la prueba n.º 7 (`res_008`, el salto de la subasta de cierre, idea 012). La pregunta abierta del estado no la había hecho nadie, así que la hice yo con un corte de la misma tabla (`contrastes/022`). Es un corte, no una prueba: no sube el listón. Escribí la predicción en la crítica antes de correrlo.
+
+**El resultado del corte**
+- **El cambio de fuente de los minutos no fue a mediados de 2021.** Va por acción: ninguna hasta 2020, el 7% en 2021, el 73% en 2022 y el 98% en 2024. Así se puede comparar en la misma sesión acciones que siguen con la fuente vieja y acciones que ya han cambiado.
+- **El salto de la subasta pagaba hasta 2021 y después nada**: +0,054σ de la noche (t 4,93) en 2016-2021 y −0,002 (t −0,11) en 2022-2024.
+- **Muere en las dos fuentes**: −0,024 en las acciones que siguen con la vieja y +0,006 en las que ya cambiaron.
+- **Por las reglas que escribí antes, el resultado es indeterminado.** El placebo (los minutos anteriores a la subasta) queda en +0,026 en 2022-2024, entre mis dos umbrales, y lo dejo así.
+- **Mi lectura, fuera de esas reglas, apunta al mercado y no a los datos.** Las acciones con la fuente vieja tampoco conservan el efecto, aunque su intervalo (±0,05) aún no descarta +0,03. Y lo que desaparece es solo lo propio de la subasta (la parte devuelta por la noche baja del 25% al 8%), mientras lo de los minutos anteriores sigue en el 11-12%.
+
+**Veredicto sobre la prueba n.º 7:** el hallazgo se sostiene como hecho hasta 2021, pero no se puede cobrar. Para operarlo hay que conocer el cierre oficial antes de que se fije; entrando en la apertura del día siguiente queda +0,0006σ. Son unos 2,4 pb por apuesta y, cubierto y con 1 $ por orden, pierde 20 €/noche. Además está muerto desde 2022.
+
+**Hallazgo del laboratorio, la segunda pared:** al cambiar de reloj (última media hora con la 010, subasta con la 012) aparece un signo real, pequeño y arbitrado desde 2022. Lo que se ve en precios y volúmenes, a cualquier frecuencia, tiene dueño: lo cobra antes quien tiene el dato en tiempo real. La salida ya no es otro reloj ni otra variante, sino otro dato.
+
+**Qué he escrito**
+- **`bitacora/criticas/010_la_012_techo_real_que_se_apaga.md`**: la predicción previa, el resultado, el veredicto, la segunda pared y el rumbo.
+- **`bitacora/00_ESTADO.md`**: reescrito entero. Recoge las dos paredes, corrige la fecha del cambio de fuente, da por muerta la opción C (el horizonte de la noche) y deja como pregunta abierta medir el libro de referencia (100 plazas compradas y vendidas) con tope de pérdida por corto, los saltos reales dentro y el coste de rotarlo.
+- **`bitacora/VETOS.md`**: nuevo V12, que cierra la 012 y sus variantes. Se reabre con el feed de desequilibrios de la subasta si paga al menos 3 pb netos en 2022-2024.
+- **`bitacora/contrastes/022_placebo_y_fuente_de_la_012.py`** y su salida: unos 7,5 minutos de servidor.
+
+**Rumbo:** ninguna prueba de dirección con precios y volúmenes. Lo único que queda sin gastar plaza es la medida del libro de referencia. Si llega un dato nuevo, el primero sería el feed de desequilibrios de la subasta.
+
+**Examen final:** no autorizado.
+
+**Decisión tuya:** te recomiendo parar el bucle hasta que decidas el objetivo y el dato nuevo (§10 del estado). Las dos últimas vueltas no han tenido idea ni medida, y el tope se acaba de subir a 20 vueltas al día. No lo he tocado.
+
+No he hecho commit ni he tocado `motor.py`.
+2026-12-06 17:17:06  -- 4/4  no ha pasado las tres puertas: el falsador no trabaja
+2026-12-06 17:17:06    informe: /opt/lab/bitacora/res_008_salto_de_la_subasta_de_cierre_devuelto_por_la_noche.md
+2026-12-06 17:17:06    limpieza hecha: queda el informe y la idea
+2026-12-06 17:17:06  -- fin de la vuelta 1

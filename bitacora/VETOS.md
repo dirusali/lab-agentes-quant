@@ -296,3 +296,20 @@ secundario. No cambia ningún veredicto pasado: la 004 muere igual por su medida
 - **Aparcadas:** el «rumbo 2 de la crítica 004 (el grupo se movió y esta no)» pedía un libro neutral al
   mercado para volver delante. Ese libro ya está medido como viable (`contrastes/020`). Vuelve a la cola
   **si y solo si** el humano adopta el libro de referencia.
+
+## V12 — El salto de la subasta de cierre (y la devolución de los últimos minutos) como señal con OHLCV (crítica 010)
+
+- **Qué se cierra:** la idea 012 y sus variantes con OHLCV: otra ventana de referencia (15:45, 15:50), otro
+  décimo, solo días de calendario (vencimientos, Russell, fin de mes), solo saltos al alza, el placebo continuo
+  como señal propia, y cualquier versión «ejecutable» que entre en la apertura de D+1.
+- **Evidencia:** `res_008` (prueba n.º 7): +0,036σ_n, t 4,12, muere por su umbral (+0,08). Techo: decide con el
+  cierre oficial. Desde la apertura de D+1: **+0,0006σ, t 0,12**. Cubierto y neto: +22 €/noche a 0,35 $, −20 € a
+  1 $. `contrastes/022`: **2016-2021 +0,054σ_n (t 4,93); 2022-2024 −0,002 (t −0,11)**, y en 2022-2024 muere
+  **en las dos fuentes de minutos** (AV −0,024, Polygon +0,006). La fracción devuelta propia de la subasta cae del
+  25% al 8%; la del placebo continuo se queda en 11-12% (+0,026σ_n, t 1,83: ~1 pb, no cobrable).
+- **Lo que la evidencia NO dice:** que nunca existiera (existió hasta 2021, bien medido), ni que no quede nada
+  para quien decide **antes** del cruce. La comparación de fuentes en 2022-2024 aún no excluye +0,03σ_n en AV.
+- **Lo reabriría:** (a) el **feed de desequilibrios de la subasta** (NOII de Nasdaq / imbalance de NYSE), con
+  una regla que decida con información anterior a las 15:55-15:58 y una predicción escrita que, en 2022-2024 y
+  con `t` agrupado sobre el listón vigente, pague ≥ 3 pb netos de impacto MOC por apuesta; o (b) que el humano
+  adopte un objetivo en el que una pieza nocturna de ~20 €/noche, operada con MOC, sea admisible.
