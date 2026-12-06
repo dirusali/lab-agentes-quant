@@ -313,3 +313,30 @@ secundario. No cambia ningún veredicto pasado: la 004 muere igual por su medida
   una regla que decida con información anterior a las 15:55-15:58 y una predicción escrita que, en 2022-2024 y
   con `t` agrupado sobre el listón vigente, pague ≥ 3 pb netos de impacto MOC por apuesta; o (b) que el humano
   adopte un objetivo en el que una pieza nocturna de ~20 €/noche, operada con MOC, sea admisible.
+
+## V11 — reapertura parcial por su condición (b) (crítica 011)
+
+- **Se dispara (b)**: `contrastes/023` y `023b`. El libro de referencia (100 × 1.500 € L/S, β × SPY, mantenido
+  5 sesiones, saltos reales dentro) cumple el 1% (0,22% de media, 0 de 45 sorteos por encima), pero **8 de 45
+  sorteos tienen algún día < −2.000 €** (peor −3.398 €), todos en marzo de 2020 o el 9-nov-2020.
+- **Qué se reabre, y solo eso**: piezas de **factor y dispersión dentro del libro largo-corto** (neutralizar a
+  componentes principales de los residuos; tamaño por dispersión transversal retardada). Descriptivas, sin
+  plaza, con la regla del estado §7.
+- **Qué sigue cerrado**: todo lo del libro de 30 × 5.000 € todo largo, salvo por la condición (a).
+
+## V13 — Topes por corto y filtros de salto de un nombre como arreglo de la cola del libro largo-corto (crítica 011)
+
+- **Qué se cierra:** gastar vueltas en bajar los días malos del libro de referencia con piezas de **nombre
+  suelto**: topes de pérdida por corto (cualquier nivel), «no vender con víspera ≥ 3×», quitar plazas por
+  hueco o por volumen previo, oráculos de salto.
+- **Evidencia:** `contrastes/023`: topes del 10, 15 y 25% dejan igual el % de días < −1.000 € (0,10-0,45% en
+  todos) y el peor día (−3.200 a −3.398 € en el sorteo 0). Los días < −2.000 € son de **factor** (diez nombres
+  a la vez; el tope salta en la apertura), no de nombre. PCG +74,6% en corto, en el peor caso, cuesta −1.118 €
+  y cabe. La variante «víspera ≥ 3×» (0 de 5 sorteos) no se distingue de la suerte del sorteo (p ≈ 0,37 con la
+  tasa del 18%).
+- **No se cierra:** el tope **como regla operativa** contra lo que los datos no tienen (GME, AMC, valores con
+  préstamo caro). Se pone, pero no se mide como pieza de la cola.
+- **Lo reabriría:** (a) un universo que incluya los valores de los apretones de cortos (GME/AMC u otros con
+  interés en corto alto), donde el salto de un nombre sí pueda superar 1.500 € por sí solo; (b) un libro con
+  **menos de ~50 plazas** o plazas mayores de 3.000 €, donde un solo nombre pesa el doble; (c) un dato de
+  interés en corto o de coste de préstamo que permita una regla anterior al salto.

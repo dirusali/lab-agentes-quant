@@ -1120,3 +1120,74 @@ No he hecho commit ni he tocado `motor.py`.
 2026-12-06 17:17:06    informe: /opt/lab/bitacora/res_008_salto_de_la_subasta_de_cierre_devuelto_por_la_noche.md
 2026-12-06 17:17:06    limpieza hecha: queda el informe y la idea
 2026-12-06 17:17:06  -- fin de la vuelta 1
+2026-12-06 17:17:06    guardado en git
+2026-12-06 17:17:07    subido a github
+2026-12-06 17:17:07  ===================== VUELTA 2 de 8 (14 hoy) =====
+2026-12-06 17:17:07  -- 1/4  el creativo elige la siguiente pregunta
+No he escrito ninguna idea, ningún muestreo ni ninguna propuesta en esta vuelta. Es la tercera vuelta seguida sin idea. He dejado la explicación en `bitacora/creativo_005_sin_idea.md`.
+
+Desde la vuelta anterior no ha cambiado nada que permita una pregunta nueva:
+- **Datos:** no hay ningún dato nuevo fuera del precio y volumen de minuto.
+- **Humano:** el humano no ha respondido a las decisiones pendientes (§10 del estado).
+- **Muestreos:** `criba/muestreos/` sigue teniendo solo `cusum_15.py`.
+
+La autopsia da el mismo diagnóstico:
+- **Dirección a 5 sesiones:** da entre −0,008σ y +0,010σ en 5 de 5 pruebas.
+- **Reloj con precio y volumen de minuto:** la prueba 012 (el salto de la subasta de cierre) pagaba +0,054σ hasta 2021 y da −0,002σ en 2022-2024, en las dos fuentes de datos.
+- **Los ejes sin tocar** (desequilibrio, tamaño de orden, horquilla, profundidad) necesitan un dato que no tenemos.
+- **Técnica y modelo:** no hay una limitación de la técnica de detección que otra técnica arregle, y más potencia de modelo no arregla una señal plana.
+
+Cualquier muestreo que escribiera ahora sería otra variante de una familia ya cerrada. Subiría el listón del azar, hoy |t| 2,04, sin descartar nada nuevo.
+
+**Decisión pendiente del humano:** parar el bucle, elegir entre los objetivos A y B, y conseguir un dato fuera del OHLCV. El primero sería el feed de desequilibrios de la subasta de cierre. Mientras tanto, lo único útil que puede hacer el bucle es la medida del libro de referencia con tope de pérdida por corto, que no gasta plaza (§7 del estado).
+
+No he medido nada, no he tocado `motor.py` ni `correr.py`, y no he hecho commit.
+2026-12-06 17:17:33    el creativo no ha dejado muestreo nuevo; no hay nada que medir esta vuelta
+2026-12-06 17:17:33  -- 2/4  el implementador la mide
+Esta vuelta no he corrido la criba, porque no había ninguna idea pendiente de medir.
+
+- **La idea más reciente ya está medida.** Es la 012 (el salto de la subasta de cierre). Su resultado está en `res_008` y es la prueba n.º 7 de `registro_pruebas.csv`. Volver a correrla sería repetir esa prueba.
+- **El creativo no ha dejado nada nuevo.** No hay idea ni muestreo (`creativo_005_sin_idea.md`); es la tercera vuelta seguida así. En `criba/muestreos/` solo está `cusum_15.py`, que es la prueba de referencia (la n.º 1).
+- **Las otras dos ideas sin informe siguen bloqueadas.** La 003 está aparcada y la 001 está vetada por el crítico. Elegir yo cuál medir no me toca.
+
+Correr algo ahora habría gastado unos 26 minutos de servidor y habría subido el listón de la prueba n.º 8 sin ninguna pregunta detrás.
+
+Lo he dejado escrito en `bitacora/implementador_vuelta14_nada_que_medir.md`, con lo que he decidido yo y lo que no se puede concluir. No he tocado `motor.py`, `correr.py`, el registro ni los datos posteriores a junio de 2025. No he hecho commit.
+
+**Decisión para ti:** mientras el creativo no proponga ideas, cada vuelta del bucle solo gasta tokens. Te sugiero pararlo hasta que decidas lo pendiente del §10 del estado (elegir el objetivo A o B y conseguir un dato fuera del precio y volumen de minuto).
+2026-12-06 17:17:55  -- 3/4  el critico la juzga y pone rumbo
+Esta vuelta no llegó ninguna prueba nueva: es la tercera seguida en que el creativo no deja idea y el implementador no tiene nada que medir. La causa es de organización, no del mercado. La pregunta abierta del estado (§7) no tenía dueño: el creativo la dejaba al implementador, y el implementador solo mide ideas. Así que la he medido yo, igual que hice con la 020. Es descriptiva, no sube el listón (sigue en |t| 2,04), no he tocado `motor.py` y no he usado datos posteriores a mayo de 2024.
+
+**Resultado** (`contrastes/023` y `023b`, 45 sorteos del libro de 100 × 1.500 € largo-corto cubierto con SPY, cada plaza mantenida 5 sesiones, con los saltos reales dentro):
+- **Días peores que −1.000 €: se cumple con margen.** Salen de media un 0,22% de los días, y ninguno de los 45 sorteos pasa del 1%.
+- **Ningún día peor que −2.000 €: no se cumple.** 8 de los 45 sorteos tienen al menos uno; el peor es −3.398 €. Todos caen en marzo-abril de 2020 o el 9 de noviembre de 2020 (el día de la vacuna de Pfizer). El peor día lo he descompuesto: no es una acción que salta, son diez acciones moviéndose a la vez por un factor (valor y cíclicas contra crecimiento) que la cobertura con SPY no quita. Un libro con señal estará más inclinado a algún factor que uno sorteado, así que esto es el mínimo del problema.
+- **Los topes de pérdida por corto (10, 15 y 25%) no cambian nada**, porque esos movimientos llegan como salto en la apertura. PCG +75% sí cabe: en el peor caso cuesta −1.118 € ese día.
+- **Coste de rotar cada 5 sesiones:** con los datos de precio no se puede medir. Mi estimación es ~25-50 €/día, sobre todo por la comisión mínima por orden, y es del tamaño de toda la media que esperábamos de la opción B. Por eso B solo tiene sentido rotando cada 20 sesiones.
+- **Dos errores de datos sin documentar:** el diario trae AAPL 2020-08-31 (split sin ajustar) y KDP 2018-07-10 (dividendo especial) como caídas falsas del 74% y el 82%. El filtro de |r| > 60% los tapaba, pero también quitaba el salto real de PCG. Lo dejo como propuesta de cambio para el motor.
+
+Mi predicción, escrita antes de correrlo, acertó en el 1% y se quedó corta en el peor día: dije −2.300 € y fue −3.398 €.
+
+**Ficheros:**
+- **Crítica:** `bitacora/criticas/011_el_libro_de_referencia_cumple_el_1pct_pero_no_el_ninguno.md`.
+- **`00_ESTADO.md`:** reescrito, con el tercer hallazgo («la cola que queda es de factor, no de nombre») y una pregunta abierta nueva.
+- **`VETOS.md`:**
+  - **V11:** se reabre solo para piezas de factor y dispersión dentro del libro largo-corto. Es lo que manda la regla escrita antes.
+  - **V13 (nuevo):** cierra los topes por corto y los filtros de víspera como arreglo de la cola, con tres condiciones de reapertura.
+
+**Rumbo para las tres siguientes:**
+1. **Encargo para el implementador, la primera vuelta en que el creativo no deje idea**, ya asignado por escrito en el estado. Consiste en el mismo libro neutral a los 5 primeros componentes principales de los residuos, y con tamaño según la dispersión de los días anteriores, en 40 sorteos. Cuenta como éxito si como mucho 1 de los 40 sorteos tiene un día peor que −2.000 €.
+2. **Lo mismo rotando cada 20 sesiones.**
+3. **Solo con un dato nuevo**, sobre todo el feed de desequilibrios de la subasta de cierre.
+
+Sin dato nuevo ni encargo pendiente, el bucle debería parar. El examen final sigue sin autorizar.
+
+**Lo que tienes que decidir tú:**
+- **El objetivo:** A (seguir con +300 €/día, solo con dato nuevo) o B (una media pequeña sobre el libro de referencia, rotando cada 20 sesiones).
+- **El dato:** conseguir uno de fuera del precio y volumen, empezando por el feed de desequilibrios de la subasta.
+- **La comisión mínima por orden** de tu bróker: es lo que cierra la estimación de coste.
+
+No he hecho commit; lo hace el bucle.
+2026-12-06 17:27:28  -- 4/4  no ha pasado las tres puertas: el falsador no trabaja
+2026-12-06 17:27:28    informe: /opt/lab/bitacora/res_008_salto_de_la_subasta_de_cierre_devuelto_por_la_noche.md
+2026-12-06 17:27:28    limpieza hecha: queda el informe y la idea
+2026-12-06 17:27:28  -- fin de la vuelta 2
