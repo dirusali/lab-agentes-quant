@@ -254,9 +254,18 @@ escribe tu falsacion en bitacora/falsaciones/. Tienes veto."
   limpiar "$ult"
 
   log "-- fin de la vuelta $v"
-  git add -A && git -c user.name="laboratorio" -c user.email="dirusali@gmail.com" \
-    commit -q -m "bucle: vuelta del $(date '+%F %H:%M')" 2>/dev/null \
-    && log "  guardado en git"
+  git add -A
+  if git -c user.name="laboratorio" -c user.email="dirusali@gmail.com" \
+       commit -q -m "bucle: vuelta del $(date '+%F %H:%M')" 2>/dev/null; then
+    log "  guardado en git"
+    # Y subido, que es lo que faltaba: el trabajo de una noche vivia solo en el
+    # disco de este servidor, y un `git reset --hard` mal dado casi se lo llevo.
+    if git push -q origin "$(git branch --show-current)" 2>/dev/null; then
+      log "  subido a github"
+    else
+      log "  no se ha podido subir a github; el trabajo se queda solo en este disco"
+    fi
+  fi
 done
 
 log "bucle terminado"
