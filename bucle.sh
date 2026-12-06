@@ -84,7 +84,15 @@ verificar_examen() {
 # --------------------------------------------------------------------------
 # Proteccion 3: el tope de vueltas al dia.
 # --------------------------------------------------------------------------
-vueltas_hoy() { grep -c "^$(date '+%Y-%m-%d').*VUELTA " "$DIARIO" 2>/dev/null || echo 0; }
+# Ojo con el `|| echo 0`: cuando no hay ninguna linea, `grep -c` imprime 0 Y
+# ademas sale con error, asi que el `||` disparaba y la funcion devolvia "0\n0".
+# Con eso la comparacion numerica fallaba, el bucle salia al instante sin hacer
+# nada, y el vigilante lo reiniciaba una y otra vez creyendo que se caia.
+vueltas_hoy() {
+  local n
+  n="$(grep -c "^$(date '+%Y-%m-%d').*VUELTA " "$DIARIO" 2>/dev/null)" || n=0
+  echo "${n:-0}"
+}
 
 # --------------------------------------------------------------------------
 # Proteccion 4: ninguna idea se mide dos veces.
