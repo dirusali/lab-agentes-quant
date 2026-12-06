@@ -7,6 +7,92 @@ Puesto al día el **2026-12-06** (crítica 013): 9 informes, 7 pruebas en `regis
 contrastes, 13 críticas. Listón de la prueba n.º 8: **|t| 2,04**. Líneas cerradas y cómo reabrirlas:
 `VETOS.md` (V1-V16). **`bitacora/PAUSA` existe**: el laboratorio pide no correr vueltas (aún sin efecto: §10.1).
 
+---
+
+## 0. LO QUE HA CAMBIADO HOY, Y LO DICE EL HUMANO
+
+**Tres de las restricciones con las que ha trabajado este laboratorio no eran suyas. Las puse yo
+—Claude— al escribir la vara en septiembre, y se han estado leyendo como si fueran leyes del
+mercado. Lee esto antes que nada, porque cambia cómo hay que leer todo lo de abajo.**
+
+### 0.1 El horizonte no era de cinco días
+
+`HORIZONTE = 5` estaba clavado en el motor. Todas las puertas preguntaban «¿qué hace esta acción en
+las próximas cinco sesiones?». Así que las cinco familias cerradas y la frase «no hay dirección»
+significan, con precisión, **«no hay dirección a cinco días»**.
+
+**Un minuto, diez minutos, una hora, un día o un mes no se han probado nunca.** Cero pruebas.
+
+El humano, textual: *«yo no obligué a trabajar a 5 días, si hace falta que hagan operaciones de 1
+minuto o de minutos a mí me da igual, eso dije que hay libertad»*.
+
+Ya está abierto: `correr.py --horizonte N`. Por encima de cinco sesiones el error se agrupa por
+semana, porque si no el `t` sale inflado hasta la raíz del horizonte.
+
+**Los vetos V1 y V5-V9 quedan acotados a cinco sesiones, no derogados.** Lo medido sigue valiendo
+para su plazo. Reabrir una familia a otro plazo **no es resucitar un veto**: es medir algo que no se
+había medido. Pero tampoco es gratis: cuenta como prueba nueva y sube el listón.
+
+### 0.2 Las variables tampoco eran veinte
+
+`COLS_X` son las 20 que escribí yo. El modelo de la puerta 3 solo ha visto esas, siempre, en todas
+las pruebas. De precio y volumen por minuto salen **miles**: velocidad, aceleración, curvatura,
+dispersión frente al grupo, asimetría, rachas, forma del volumen dentro del día, relación con los
+semejantes, y lo que a nadie se le haya ocurrido todavía.
+
+El humano pregunta, y la pregunta es buena: *«¿de verdad con esos datos no hay señal más fuerte de
+dirección, sabiendo que pueden construir miles de variables con ellos y no lo han hecho?»*.
+
+**Antes de volver a decir «en estos datos no hay dirección», hay que haberlo intentado de verdad.**
+Las 20 se quedan como suelo común para que la comparación entre hipótesis siga siendo justa, pero
+ahora una hipótesis puede definir sus propias variables y el motor se las añade:
+
+```python
+def variables(ticker, diario, cargar_minutos):
+    """Opcional. Devuelve un DataFrame indexado por sesión. El motor lo
+    desplaza un día, igual que las de la casa."""
+```
+
+### 0.3 Los costes no se tienen en cuenta. Punto
+
+En la crítica 011 se estimó el coste de rotación en 25-50 €/día a partir de un número **inventado**
+—40 órdenes al día, mínimo por orden— y con eso se descartó una opción entera del objetivo. Está mal
+hecho, y es culpa de la casa: nadie sabe lo que paga el humano.
+
+Textual: *«¿qué hablan de costes si no saben lo que pago yo? No quiero que tengan en cuenta costes,
+eso es mi problema».*
+
+**Regla:** ningún veredicto se decide por un coste. Si una medida necesita decir cuántas órdenes al
+día genera, se dice **el número de órdenes**, que es un hecho; no euros, que es una suposición. La
+cuenta de las comisiones la hace él.
+
+### 0.4 El objetivo, con sus condiciones reales
+
+| | |
+|---|---|
+| ganancia media por día | **+300 €**, o lo más cerca posible |
+| capital máximo a apostar | **150.000 €** |
+| forma | la pendiente **más suave posible** y las caídas menos bruscas |
+| cómo | **muchas apuestas que se contrarresten entre ellas** |
+| días por debajo de −2.000 € | **algunos, vale. Muchos, no** |
+
+Esto último deroga la aritmética del Sharpe 9-13 de §1: ese número salía de exigir **cero** días por
+debajo de −2.000 €. Con la cola relajada, la ventaja por apuesta que hace falta baja mucho, y **hay
+que rehacer el cálculo** antes de volver a decir que el objetivo es inalcanzable.
+
+El número de apuestas es la otra mitad: a cinco días con 60 plazas salen ~3.000 apuestas al año.
+Dentro del día pueden ser diez o veinte veces más, y una ventaja por operación que a cinco días es
+ridícula, ahí suma. **Esa vía no la ha mirado nadie.**
+
+### 0.5 Qué se espera ahora
+
+Si después de intentarlo en serio —otros plazos, variables construidas de verdad— la respuesta sigue
+siendo que no hay dirección en estos datos, **se dice claramente y se dice que se está seguro**, con
+lo que se ha probado y lo que no. Entonces el humano compra el dato que se le pida. Lo que no vale
+es concluirlo sin haberlo intentado.
+
+---
+
 ## Lo esencial
 
 1. Con precio y volumen propios de ~400 acciones grandes de EEUU, a 5 sesiones, **todo lo que

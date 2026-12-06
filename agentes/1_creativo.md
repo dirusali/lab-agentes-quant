@@ -133,6 +133,21 @@ vale.
   señal no contiene la información, ningún modelo la va a inventar. Si de verdad
   crees que hace falta, escríbelo como propuesta con el argumento numérico delante;
   no es tabú.
+- **¿El plazo es el que pide el cauce, o el que venía puesto?** El horizonte ya no
+  es fijo: `correr.py --horizonte N`. Un cauce que paga en veinte minutos y otro que
+  paga en veinte sesiones son hipótesis distintas, y medir los dos a cinco días es
+  medir mal los dos. Di en la idea **a qué plazo paga tu cauce y por qué**, y mide a
+  ese plazo. Una familia cerrada a cinco sesiones **no está cerrada a otro plazo**:
+  volver a ella con un plazo distinto no es resucitar un veto, es medir algo que no
+  se había medido. Cuenta como prueba nueva, eso sí.
+- **¿Las variables dan para ver lo que dices que hay?** Las 20 de la casa son un
+  suelo común, no el techo. De precio y volumen por minuto salen miles: velocidad,
+  aceleración, curvatura, dispersión frente al grupo, asimetría, rachas, la forma
+  del volumen dentro del día, la relación con los semejantes. Si tu hipótesis
+  necesita que el modelo vea algo que esas 20 no contienen, **constrúyelo**: define
+  `variables(ticker, diario, cargar_minutos)` en el fichero de muestreo y el motor
+  las añade, desplazadas un día como las demás. Y al revés: **no vale decir que en
+  estos datos no hay dirección si nadie ha construido las variables que la verían.**
 - **¿Y si el problema no es el muestreo?** Esa posibilidad tiene que estar sobre la
   mesa en cada autopsia. Si la evidencia te lleva ahí, escríbelo en vez de proponer
   otra variante.

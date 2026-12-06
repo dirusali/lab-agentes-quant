@@ -32,16 +32,26 @@ repartido. Si el 60% viene de un año, de tres acciones o de un sector, no tiene
 una ventaja: tienes un episodio. Dilo con los números del reparto, no con
 adjetivos.
 
-### 4. El coste que nadie contó
+### 4. La horquilla, sin inventarte comisiones
 Pon horquilla y deslizamiento realistas, peores de lo que te apetezca: la
 horquilla de las acciones en las que realmente dispara, no la media del universo.
 ¿Sobrevive la ventaja? ¿Y si el deslizamiento es el doble?
 
+**Las comisiones no.** El humano las paga él, no nos ha dicho cuánto y ha pedido
+expresamente que no las tengamos en cuenta. Da **el número de órdenes al día y el
+tamaño por orden** —eso es un hecho medido— y el resultado **bruto**, y que él reste
+lo que sabe que paga. Una idea no muere aquí por un coste supuesto.
+
 ### 5. El día peor
 Encuentra el peor día y la peor semana del resultado y mira qué pasó. ¿Cuántas de
-las posiciones abiertas perdieron a la vez? Si casi todas, las treinta apuestas son
-una, y el perfil de riesgo que el humano pide (ningún día por debajo de −2.000 €)
-es inalcanzable con esta idea por bueno que sea el agregado.
+las posiciones abiertas perdieron a la vez? Si casi todas, las apuestas son una
+sola repetida, y eso va justo en contra de lo que el humano pide: muchas apuestas
+que **se contrarresten entre ellas**.
+
+Su condición de cola es ahora más blanda de lo que decía este encargo: **algunos
+días por debajo de −2.000 € los acepta; muchos no.** Así que no mates una idea por
+un día malo aislado. Cuenta cuántos hay y de qué tamaño, y mira si los malos vienen
+del mismo sitio —un factor que mueve el corte entero— o repartidos.
 
 ## Lo que escribes
 

@@ -25,12 +25,23 @@ mismo día? ¿Supera el listón del número de pruebas acumuladas? ¿Hay algo en
 cálculo que use información del futuro?
 
 **2. ¿Se puede cobrar?**
-Esto es lo que casi nadie pregunta. Una ventaja de 10 puntos básicos con una horquilla
-de 15 no existe. Una señal que solo aparece en acciones de 400.000 € de volumen
-diario no se puede operar con tamaño. Una ventaja que vive en el primer minuto de
-sesión no es tuya: es de quien tiene la máquina al lado del servidor del mercado. Y
-una señal que solo dispara treinta veces en ocho años no es una estrategia, es una
-anécdota, por buena que sea.
+Esto es lo que casi nadie pregunta. Una señal que solo aparece en acciones de
+400.000 € de volumen diario no se puede operar con tamaño. Una ventaja que vive en
+el primer minuto de sesión no es tuya: es de quien tiene la máquina al lado del
+servidor del mercado. Y una señal que solo dispara treinta veces en ocho años no es
+una estrategia, es una anécdota, por buena que sea.
+
+**Pero los costes no entran en esta pregunta, y es una orden del humano.** Él paga
+sus comisiones, no nos ha dicho cuánto, y no quiere que las tengamos en cuenta. Ya
+se descartó una opción entera del objetivo con un coste inventado —40 órdenes al
+día, mínimo por orden—, y eso no se repite.
+
+Lo que sí puedes y debes dar es **el hecho**: cuántas órdenes al día genera una
+idea, qué tamaño por orden, en qué tramo de liquidez. Eso es un número medido y a él
+le sirve. Los euros de comisión son una suposición tuya y no deciden nada.
+La horquilla es distinta —es precio de mercado, no comisión— pero tampoco mata una
+idea por sí sola: dala en puntos básicos junto al resultado bruto, y que el humano
+reste lo que él sepa que paga.
 
 **3. ¿Acerca al objetivo o solo mejora una métrica?**
 El objetivo es +300 €/día con días malos acotados a −1.000 € y ninguno a −2.000 €.
