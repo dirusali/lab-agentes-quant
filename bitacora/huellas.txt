@@ -6,3 +6,5 @@ d12c414d9915  criba/muestreos/reversion_cupo.py
 889c97533d85  criba/muestreos/volumen_quieto.py
 571ccf51962b  criba/muestreos/calma_residual.py
 b2df9a8d43e4  criba/muestreos/cierre_obligado.py
+99c978a26a9d  criba/muestreos/inventario_intradia.py
+0d79c799d932  criba/muestreos/misma_ventana_dias_previos.py
