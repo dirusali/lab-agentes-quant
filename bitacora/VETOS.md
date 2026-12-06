@@ -412,3 +412,10 @@ secundario. No cambia ningún veredicto pasado: la 004 muere igual por su medida
 - La segunda pared («lo que se ve en OHLCV de minutos tiene dueño desde 2022») se confirma a un tercer reloj: la
   hora por acción (V17). Las condiciones de reapertura de V10 y V12 siguen igual. **Toda idea intradía nueva con
   OHLCV se lee primero en 2022-2024 y partida por fuente de minutos.**
+
+## Anotación de la crítica 015 en V17 (sin reabrir)
+
+- La idea 015 (la ventana **que se cobra**, en días anteriores: `mv_*`, y desequilibrio firmado BVC: `bvc_*`)
+  **no es V17**. V17 cierra cauces sueltos de la **ventana previa** a H. La 015 entra como 8 columnas del modelo de
+  las pruebas n.º 9-10, no como prueba suelta. Su corte descriptivo (corte B) tiene regla de muerte propia,
+  escrita antes del número (idea 015, §4.B). Si muere, no se reintenta con otros lags, medias horas ni pesos.
