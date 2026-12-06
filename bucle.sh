@@ -194,8 +194,11 @@ for ((v = 1; v <= VUELTAS; v++)); do
   agente 20 1_creativo.md \
     "Lee el estado, el registro y los informes. Haz la autopsia y escribe tu idea en
 bitacora/ideas/, y el muestreo que la mide en criba/muestreos/. Si la
-autopsia te dice que el cuello de botella no esta en el muestreo, escribe ademas
-una propuesta en bitacora/propuestas/. Una sola linea de trabajo por vuelta. No
+autopsia te dice que el cuello de botella no esta en el muestreo -la tecnica de
+deteccion, las etiquetas, el modelo, los datos-, escribe ademas una propuesta en
+bitacora/propuestas/. Antes de la idea, mira el recorrido desde fuera: que sabemos
+hoy que no sabiamos hace cinco pruebas, si converge o deambula, y si hay una pared
+que se repite. Una sola linea de trabajo por vuelta. No
 la midas tu."
 
   verificar_vara
@@ -226,7 +229,8 @@ Tarda unos 26 minutos. Añade tu Lectura del implementador al final del informe.
   log "-- 3/4  el critico la juzga y pone rumbo"
   agente 25 3_critico.md \
     "Lee el informe que acaba de salir y TODO lo acumulado. Escribe tu critica en
-bitacora/criticas/, di que linea de 00_ESTADO.md hay que reescribir, y pon rumbo
+bitacora/criticas/, REESCRIBE TU MISMO 00_ESTADO.md (nadie mas lo hace, y sin eso
+el laboratorio empieza cada vuelta desde cero), y pon rumbo
 para las siguientes tres pruebas. Si hay que cerrar una linea, a bitacora/VETOS.md
 con su condicion de reapertura."
 
