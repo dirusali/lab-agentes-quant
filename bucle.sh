@@ -26,7 +26,7 @@ SECO=0
 PY=/opt/lopez_prado/venv/bin/python
 BITACORA="$RAIZ/bitacora"
 DIARIO="$BITACORA/bucle.log"
-TOPE_VUELTAS_DIA=12          # tope duro de vueltas en 24 h
+TOPE_VUELTAS_DIA=20          # tope duro de vueltas en 24 h
 TOPE_MINUTOS_CRIBA=60        # la criba a 400 acciones tarda ~26 min; a los 60 se mata
 
 mkdir -p "$BITACORA"/{ideas,criticas,falsaciones,referencias,preguntas,propuestas}
