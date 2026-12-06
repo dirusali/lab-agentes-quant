@@ -612,3 +612,78 @@ You've hit your 5-hour limit · resets 2:10am (UTC) · out of usage credits
 2026-12-05 23:40:24    informe: /opt/lab/bitacora/res_004_volumen_anomalo_en_dolares_con_el_precio.md
 2026-12-05 23:40:24    limpieza hecha: queda el informe y la idea
 2026-12-05 23:40:24  -- fin de la vuelta 3
+2026-12-06 07:48:08  ===================== VUELTA 1 de 4 (1 hoy) =====
+2026-12-06 07:48:08  ALERTA: alguien ha tocado la vara de medir o los encargos. Restaurando.
+2026-12-06 07:48:08  M  bucle.sh
+2026-12-06 07:48:08  -- 1/4  el creativo elige la siguiente pregunta
+Esta vuelta he dejado una idea con su muestreo y una propuesta. No he medido nada.
+
+La autopsia sale de los informes `res_001` a `res_004`. Las cuatro pruebas pasan la puerta 1 con `t` de dos cifras. En signo, ninguna tiene un `t` por encima de 0,89 en valor absoluto. Cada una marca un suceso de la acción (movimiento, volumen o fecha), y eso mide cuánta energía lleva, no hacia dónde va. Lo que nadie ha tocado todavía es un estado que no es noticia, y el horizonte de la vara.
+
+- **La idea 009** está en `bitacora/ideas/009_calma_residual_semanal.md`. Cada primera sesión de la semana marca el 10% de acciones con menor volatilidad propia, medida frente a SPY en 60 sesiones hasta D-1. Su cauce son los inversores con tope de apalancamiento y la demanda de lotería minorista.
+- **El muestreo** está en `criba/muestreos/calma_residual.py`. Solo usa datos diarios. Lo probé sin mirar retornos: marca 410 sesiones y 11.400 eventos.
+- **La predicción** está escrita antes de medir: contraste de `ret` de +0,03σ. La idea muere con ≤ +0,010σ, con `t` < 1,79, con un negativo claro en tramos malos, o si más de la mitad del efecto sale de un solo año.
+- **La potencia es floja.** Con ±0,016σ de error estándar, el test solo distingue +0,03σ de cero a unos 1,9 errores. Si el resultado cae entre 0 y +0,03σ, no es concluyente y no se repite con otra ventana.
+- **Regla de parada:** si la 009 muere, son seis de seis pruebas de signo en precio y volumen a 5 sesiones. No habrá un séptimo muestreo transversal. Quedan entonces las decisiones del humano: la propuesta 008, la 010 o un calendario real de resultados.
+- **La propuesta 010** está en `bitacora/propuestas/010_horizonte_de_la_vara.md`. Pide que `correr.py` mida también a 20 sesiones, además de las 5 actuales. La razón es que `HORIZONTE = 5` está fijo en `motor.py` y los cauces lentos se verían como ruido. Cada prueba contaría doble en el registro. Si no se agrupa por semana o se marca una vez cada 4, no se activaría, porque el `t` saldría inflado por el solape.
+
+Una limitación que conviene saber: las acciones más tranquilas son sobre todo eléctricas, consumo básico y bancos grandes. Es un libro concentrado y de β baja, así que el crítico debe mirar también el corte con β como control antes de leer ningún número como signo.
+2026-12-06 07:51:04  ALERTA: alguien ha tocado la vara de medir o los encargos. Restaurando.
+2026-12-06 07:51:04  M  bucle.sh
+2026-12-06 07:51:04  -- 2/4  el implementador la mide
+La idea 009 está medida y **muere**: las acciones más tranquilas no rinden más que el resto por unidad de riesgo.
+
+**Comprobaciones antes de correr.** El registro tenía 4 pruebas y ninguna mide la volatilidad propia, así que la idea era nueva; ahora es la fila 5. En el muestreo del creativo no he encontrado nada que mire al futuro: todos los cálculos usan datos hasta el día anterior. No he cambiado nada.
+
+**Resultado del motor** (`bitacora/res_005_calma_residual_semanal:_el_10pct_de_meno.md`):
+- **Puerta 1:** pasa. Las marcadas se mueven un 12,8% más (t 13,6). Es solo que una acción que ha estado muy tranquila vuelve a moverse más; no dice nada de hacia dónde.
+- **Puerta 2:** falla, con −0,0018σ (t −0,16).
+
+**La medida que decide según la idea** la he sacado aparte con un contraste nuevo, `bitacora/contrastes/014_medida_de_la_009.py`, y su salida está al lado. Compara cada lunes las 10% más tranquilas con las demás candidatas de ese mismo lunes, sobre exactamente las mismas filas que vio el motor.
+- **Total:** +0,0069σ con t +0,35. La idea predijo +0,03σ y se daba por muerta con ≤ +0,010σ o con t < 1,79, así que muere por los dos lados.
+- **Tramos malos:** −0,026σ (t −0,59). Va al contrario de lo que predijo la idea, aunque es ruido.
+- **Con la β controlada:** +0,0055σ (t +0,29). La β no esconde nada.
+- **Curva entera por deciles de tranquilidad:** plana. No es una prueba, solo un diagnóstico.
+
+**A tener en cuenta:**
+- El error real ha sido ±0,020σ, no los ±0,016σ que se declararon. Un efecto pequeño pero real de +0,02σ no se habría visto, y a más de 5 sesiones esta prueba no ve nada (propuesta 010).
+- Diez acciones suman el 23% de las marcas, así que las 11.239 marcas no son observaciones independientes.
+- Con esto, la regla de parada que la propia idea dejó escrita deja la decisión en manos del humano: son seis de seis pruebas de dirección, y no toca un séptimo muestreo de este tipo.
+
+Todo esto está en la «Lectura del implementador» al final del informe, junto con una queja para el crítico: el motor compara con todas las filas y no solo con las candidatas. En esta prueba no cambia el resultado.
+
+**Coste:** 1,2 minutos la corrida del motor, no los 26 previstos, porque solo usa datos diarios, más alrededor de un minuto el contraste. No he hecho commit ni he tocado el motor, `correr.py`, `bucle.sh` ni los datos posteriores a junio de 2025.
+2026-12-06 07:55:01  ALERTA: alguien ha tocado la vara de medir o los encargos. Restaurando.
+2026-12-06 07:55:01  M  bucle.sh
+2026-12-06 07:55:01  -- 3/4  el critico la juzga y pone rumbo
+La crítica está en `bitacora/criticas/007_la_009_muere_por_su_regla_y_el_techo_de_amplitud_ya_tiene_numero.md` y he añadido dos vetos nuevos (V8 y V9) a `bitacora/VETOS.md`. No he tocado `motor.py` ni `bucle.sh`, ni he hecho commit.
+
+**Veredicto: el hallazgo no se sostiene.** La 009 cumple dos de las condiciones de muerte que dejó escritas antes de medir: +0,0069σ con t 0,35. Pero esta prueba no podía decidir nada. El margen de error va de −0,032σ a +0,046σ y la predicción (+0,03σ) cae dentro. La prima de baja volatilidad que describe la literatura daría un t de ~0,8 en ocho años, así que no se puede ver en estos datos con ningún diseño. Muere también por lo poco que vale: aunque hubiera salido como predecía, serían unos 24 €/día.
+
+**Lo nuevo es un número medido, no otra cuenta (`contrastes/015`).** Quitado SPY, las 400 acciones de la criba solo admiten entre 25 y 60 apuestas independientes a la vez, según el año. Son 23 en 2020, y desde 2020 las acciones se mueven más juntas. Sin cubrir el mercado caben entre 4 y 28. Las consecuencias:
+- **Más plazas no ayudan pasado ~40.**
+- A 5 sesiones, el objetivo (Sharpe ~8,5) pide unos 0,19σ por apuesta, y un objetivo rebajado a Sharpe 2,5 pide 0,056σ. Seis pruebas de seis han medido como mucho 0,010σ, y ninguna idea había predicho más de 0,03σ ni en su mejor caso.
+
+**Sobre la propuesta 010 (medir a 20 sesiones):** tiene un error de aritmética. Si la ventaja se reparte igual cada día, medir a 20 sesiones no da más precisión que a 5. Solo sirve para ver efectos que llegan con retraso. La recomiendo, pero por detrás de la 008 (libro cubierto frente al mercado).
+
+**Líneas de `00_ESTADO.md` que hay que cambiar:** frases nuevas en §3.2 (seis de seis sin dirección) y §3.3 (el techo de amplitud medido), una viñeta en §5 (baja volatilidad a 5 sesiones) y una «puerta 0» en §8. Esa puerta obliga a cada idea a decir cuánto daría si sale bien, en σ por apuesta y en €/día, antes de gastar servidor. El texto exacto está en la crítica.
+
+**Rumbo para las tres siguientes:**
+1. Medir el tope por grupo sobre los peores días. Ya se pidió en la crítica 006 y sigue sin hacerse.
+2. Que el humano decida, por este orden, el objetivo, la 008 y si amplía el universo de acciones.
+3. Si se activa la 010, correr una sola vez la 007 (volumen) a 20 sesiones, sin variantes. Si no se activa, esa prueba no se gasta.
+
+**Vetos nuevos, cada uno con su condición de reapertura:**
+- **V8:** comprar las acciones más tranquilas como apuesta de dirección.
+- **V9:** un séptimo muestreo de dirección con precio y volumen cuyo mejor caso no llegue a 0,10σ por apuesta.
+
+**El examen final no está autorizado:** ninguna idea ha pasado la puerta 2.
+
+**Para el humano: la alarma del bucle salta siempre y no sirve.** `bucle.sh` tiene un arreglo correcto de `vueltas_hoy()` preparado para commit pero sin hacer. El vigilante lo detecta en cada paso y escribe «alguien ha tocado la vara»: tres veces en esta vuelta. Además, ese cambio le quita al fichero el permiso de ejecución. Hay que hacer el commit con `chmod +x` o retirar el cambio; si no, la alarma no avisará cuando alguien toque la vara de verdad.
+2026-12-06 07:58:38  -- 4/4  no ha pasado las tres puertas: el falsador no trabaja
+2026-12-06 07:58:38  ALERTA: alguien ha tocado la vara de medir o los encargos. Restaurando.
+2026-12-06 07:58:38  M  bucle.sh
+2026-12-06 07:58:38    informe: /opt/lab/bitacora/res_005_calma_residual_semanal:_el_10pct_de_meno.md
+2026-12-06 07:58:38    calma_residual.py guardado dentro del informe
+2026-12-06 07:58:38    limpieza hecha: queda el informe y la idea
+2026-12-06 07:58:38  -- fin de la vuelta 1

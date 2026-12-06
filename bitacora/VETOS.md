@@ -186,3 +186,45 @@ secundario. No cambia ningún veredicto pasado: la 004 muere igual por su medida
 - **Propuesta 008 (vara de mercado, puerta M3 con dos controles: nunca cubierto y siempre
   cubierto):** recomendada al humano en la crítica 005. Si no se construye, su plaza no se gasta
   dentro de la criba transversal, que no puede ver lo común a la sesión.
+
+## V8 — Calma residual / baja volatilidad propia como fuente de signo a 5 sesiones (crítica 007)
+
+- **Qué se cierra:** comprar las acciones de menor volatilidad residual (o total) del corte transversal
+  esperando que rindan más por unidad de riesgo: la 009 con otra ventana (30/90), otro cupo (5%/20%),
+  otra frecuencia (diaria, mensual), volatilidad total en vez de residual, «solo tramos malos», su espejo
+  (vender las ruidosas) y la 009 sin más a 20 sesiones.
+- **Evidencia:** `res_005` y `contrastes/014`. Medida preregistrada: **+0,0069σ, t 0,35** (±0,020σ);
+  con β controlada +0,0055σ; residual −0,011σ; curva por deciles plana (pendiente −0,003σ, t −0,11);
+  tramos malos −0,026σ, en contra del mecanismo. Cumple dos condiciones de muerte escritas antes.
+- **Lo que la evidencia NO dice:** que la anomalía no exista. El IC95% llega a +0,046σ y contiene la
+  predicción. La prima de la literatura (cociente de información ~0,3) da un `t` esperado de ~0,8 en 8
+  años: **no se puede ver en este periodo con ningún diseño**. El veto se apoya también en el **valor**:
+  si saliera como se predijo, son ~24 €/día con 30 plazas (crítica 007, §2).
+- **No se cierra:** la baja volatilidad como **herramienta de riesgo o de tamaño** (qué acciones aguantan
+  apalancamiento, cómo repartir el riesgo entre plazas: el 3.5), ni como variable en un modelo con otra
+  fuente de signo.
+- **Lo reabriría:** (a) una muestra con **error ≤ ±0,008σ** (más años antes de 2016 o un universo
+  bastante mayor, siempre fuera del examen), donde se corre **una vez**, sin variantes; o (b) que el humano
+  adopte un libro de amplitud completa y neutral al mercado (propuesta 008 más todo el corte transversal
+  ponderado, no 30 plazas), donde una prima de ~0,03σ sobre cientos de nombres sí cuenta: entonces se
+  mide como peso en todo el corte, no como cupo.
+
+## V9 — Séptimo muestreo transversal de signo en OHLCV cuyo escenario bueno no llega al listón de amplitud (crítica 007)
+
+- **Qué se cierra:** gastar una prueba del registro en un muestreo de signo sobre precio o volumen de la
+  propia acción (sucesos o estados), en corte transversal, cuya ficha predice en su escenario bueno
+  **menos de 0,10σ por apuesta**. Es la regla de parada que la propia idea 009 dejó escrita, convertida
+  en un número.
+- **Evidencia:** seis de seis (`res_001`, `res_002`, `res_003`, `res_004`, `res_005`, y la 008 como
+  medida de riesgo). Signo siempre entre −0,011σ y +0,011σ, con precisión de ±0,011-0,020σ. Ninguna
+  predicción optimista de ninguna ficha pasó de +0,03σ. Y `contrastes/015`: con 25-60 apuestas
+  independientes (cubierto SPY), el objetivo pide ~0,19σ por apuesta a 5 sesiones, y Sharpe 2,5 pide
+  ~0,056σ. **Aunque acertara, una idea de 0,03σ no cambia nada.**
+- **No se cierra:** (1) ideas con **dato de fuera del OHLCV** (calendario real, índices, flujos, préstamo
+  de títulos); (2) piezas de **riesgo** (tope por grupo, cobertura, no dormir resultados, tamaño);
+  (3) la 007 a 20 sesiones una vez, si el humano activa la 010 (V7 b); (4) el armazón de la criba.
+- **Lo reabriría:** (a) una ficha con mecanismo cuya magnitud, **citada y no supuesta**, sea ≥ 0,10σ
+  por apuesta en su escenario bueno; (b) que el humano rebaje el objetivo: con Sharpe 2,5 el umbral de la
+  puerta 0 pasa a 0,03σ, y la familia vuelve a la cola con el listón vigente; (c) que se mida una
+  amplitud efectiva ≥ 150 (neutral por sector, causal, o con universo ampliado). El listón por apuesta
+  baja entonces a ~0,10σ para el objetivo, y este veto se reescribe con el número nuevo.

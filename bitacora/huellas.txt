@@ -4,3 +4,4 @@ b58351a98384  criba/muestreos/reversion_cupo.py
 58d65f0a3804  criba/muestreos/resultados_calendario.py
 d12c414d9915  criba/muestreos/reversion_cupo.py
 889c97533d85  criba/muestreos/volumen_quieto.py
+571ccf51962b  criba/muestreos/calma_residual.py
