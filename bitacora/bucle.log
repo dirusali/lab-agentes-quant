@@ -687,3 +687,85 @@ La crítica está en `bitacora/criticas/007_la_009_muere_por_su_regla_y_el_techo
 2026-12-06 07:58:38    calma_residual.py guardado dentro del informe
 2026-12-06 07:58:38    limpieza hecha: queda el informe y la idea
 2026-12-06 07:58:38  -- fin de la vuelta 1
+2026-12-06 07:58:38    guardado en git
+2026-12-06 07:58:39  ===================== VUELTA 2 de 4 (2 hoy) =====
+2026-12-06 07:58:39  -- 1/4  el creativo elige la siguiente pregunta
+Terminé la vuelta: una idea, su muestreo y una propuesta. No he medido nada ni he tocado `motor.py` ni `correr.py`. No he hecho commit; eso lo hace el bucle.
+
+**Autopsia: el cuello de botella no está en el muestreo.** Las seis pruebas anteriores miden lo mismo con distintos disparadores: cómo está la acción al cierre de D frente a las demás, y qué hace de cierre a cierre durante las 5 sesiones siguientes. Lo comprobé en el código: la entrada es el cierre de D (`motor.py:228`). Hay tres ejes que nadie ha tocado: la hora del día, la noche frente a la sesión y los plazos de menos de un día. La vara no puede ver ninguno de los tres. Seguí un caso con los datos diarios, FITB en marzo de 2023: hubo rastro previo en forma de caídas dentro de la sesión, pero el golpe grande (−12%) llegó en el hueco de un fin de semana. Coincide con el `contrastes/008`: el 41% de un movimiento de más de 4σ llega de noche (en mediana). Una red neuronal no lo arregla: el problema no es detectar, porque las seis pasan la puerta 1, sino que el signo sale ≤ 0,011σ en las seis.
+
+**Idea 010, «el cierre obligado»** (`bitacora/ideas/010_el_cierre_obligado.md`)
+- **La idea:** si a las 15:30 el mercado va al alza (o a la baja), los ETF apalancados e inversos tienen que rebalancear al cierre en ese mismo sentido. Los creadores de mercado cortos de gamma, en principio, también. La apuesta va sobre SPY, de las 15:30 al cierre, en la dirección del día.
+- **Magnitud citada:** Gao, Han, Li y Zhou (JFE 2018), un R² de ~1,6%, que da ~0,10σ por apuesta, justo el listón de V9 (a). La cito de memoria y el implementador tiene que comprobarla antes de correr nada.
+- **Predicción:** +0,07σ. Muere si sale por debajo de +0,03σ, si el `t` es menor que 1,89, si es negativa en los tramos malos o si no hay dosis-respuesta (días más grandes, más empuje). Con unas 1.980 sesiones esta prueba sí tiene potencia: el `t` esperado es ~4,4 si la literatura se cumple aquí.
+- **Cuánto da, honestamente:** sola, ~25-30 €/día, menos del 10% del objetivo. Lo que la justifica es que nunca duerme posiciones (ataca 3.4) y que debería pagar más justo en los días malos del mercado (ataca 3.3).
+
+**Muestreo** (`criba/muestreos/cierre_obligado.py`)
+- La función `apuestas_spy()` devuelve una fila por sesión y es todo causal.
+- Probé solo la búsqueda del precio de entrada, sin calcular ningún resultado: encuentra la vela de las 15:30 y descarta las sesiones cortas.
+- `instantes()` detiene el proceso a propósito. Si alguien lo pasara por `correr.py`, gastaría una línea del registro en un cero sin sentido. Se mide como contraste aparte y cuenta como prueba nº 6.
+
+**Propuesta 011** (`bitacora/propuestas/011_la_vara_no_ve_dentro_del_dia.md`)
+- Una vara intradía protegida (`criba/intradia.py`) con tres puertas: signo, forma (la dosis-respuesta) y efecto sobre el libro.
+- La salida se toma en el cierre oficial y los costes se restan siempre.
+- Para que no sea una vara más indulgente: una sola ventana horaria por muestreo, dos placebos de calibración (dirección al azar y dirección de ayer), y cada prueba entra en el mismo registro.
+
+Una cosa más para quien limpie los datos: la fila de HBAN del 14 de marzo de 2023 en `daily.parquet` (hueco de +17% y sesión de −15%) parece un dato roto.
+2026-12-06 08:03:02  -- 2/4  el implementador la mide
+He medido la idea 010 («el cierre obligado») y no pasa. Apostar con SPY de las 15:30 al cierre en la dirección del día ganó de media **+0,045σ por día, con un t de 1,61**, por debajo del listón de 1,89 que toca con 6 pruebas. En precio son unos +1,6 pb brutos al día en 1.981 sesiones (2016-06 a 2024-05), y σ es la desviación típica de esa última media hora. Es menos de la mitad de lo que cita la literatura (0,10σ) y menos que la predicción del creativo (+0,07σ).
+
+**No he usado `correr.py`, aunque el encargo lo pedía.** La idea dice que la criba no puede medirla, porque solo ve de cierre a cierre+5 entre acciones del mismo día. Su `instantes()` está hecho para detener el proceso, así que la corrida de 26 minutos no habría medido nada. La he medido como contraste aparte, como pide la idea, y ha tardado 19 segundos.
+
+**Había un fallo que miraba más allá de la salida, y lo he arreglado.** El muestreo decía que las medias sesiones (cierre a las 13:00) se descartaban solas por no tener vela de las 15:30. En 6 de las 15 sí la tienen: es una operación fuera de hora de unas 2.500 acciones, posterior al cierre oficial, así que la entrada iría después de la salida. He añadido el calendario de cierres anticipados de la NYSE para excluirlas y lo he anotado en el muestreo y en el informe. No he medido cómo saldría sin el arreglo, porque eso sería una segunda corrida.
+
+**Lo que dice el resto de la tabla:**
+- **Tramos malos** (finales de 2018, marzo de 2020, 2022): +0,18σ (t 2,59, 352 días). Fuera de ellos, +0,016σ, que es indistinguible de cero. Es lo más llamativo, pero sale de partir el resultado después de medir. Si alguien quiere apostar por ello, tiene que ser una prueba nueva, con su línea en el registro.
+- **Más empuje en los días más grandes (dosis-respuesta):** el tercio de días más grandes gana +0,058σ y el de los más pequeños +0,020σ, pero la diferencia tiene t 0,51. No se distingue del ruido.
+- **Por año:** ninguno pone más de la mitad del total; el que más, 2022 con el 38%. Pero 2024 va en contra: −0,24σ (t −2,56) en 105 sesiones.
+- **Tamaño de la σ:** la mediana de la última media hora es 0,19%, no el 0,25-0,30% que suponía la idea.
+
+**Lo que no he podido comprobar:** la cita de Gao et al. (R² de 1,6%), porque se denegó el acceso a la web. Además, si no recuerdo mal, ese R² es para el retorno hasta las 10:00, y aquí la señal es el retorno hasta las 15:30. Aquí el R² sale del 0,53%.
+
+**Cómo ha quedado escrito:**
+- **Informe:** `bitacora/res_006_cierre_obligado_spy_1530_al_cierre_contraste_intradia.md`. Lleva la Lectura del implementador al final y una cabecera que avisa de que no lo ha escrito el motor. Lo he escrito a mano porque el bucle toma el `res_*.md` más reciente como informe de la vuelta. Sin él, el crítico leería el `res_005` y el muestreo de esta idea acabaría pegado allí. En el informe va también una queja al crítico por esto.
+- **Registro:** apuntada como prueba nº 6 en `registro_pruebas.csv`. Las columnas propias de la criba (`rango_extra`, `t1`, `aporte`) van vacías, porque aquí no existen.
+- **Contraste:** `bitacora/contrastes/016_medida_de_la_010.py`, con su salida en `016_medida_de_la_010.salida.md`.
+
+No he tocado `motor.py` ni `correr.py`, ni he hecho commit: eso lo hace el bucle.
+2026-12-06 08:06:50  -- 3/4  el critico la juzga y pone rumbo
+He escrito la crítica 008 y el veto V10. La idea 010 (apostar con SPY, en el sentido del día, de 15:30 al cierre) queda cerrada.
+
+**Veredicto.** El hallazgo no se sostiene. Con 1.981 sesiones da un pago de +0,045σ y un `t` de 1,61, por debajo del listón de 1,89. Muere por su propia regla. Con ese error (±0,028σ) la prueba no descarta que el efecto exista, y el 0,10σ de la literatura estaba citado de memoria, sin comprobar.
+
+**Se puede cobrar, pero poco, y empeora el día malo.** Corrí un descriptivo de colas, que no cuenta como prueba del registro (`contrastes/017_cola_de_la_010.py`). Con 150.000 € expuestos:
+
+- **Ganancia:** +17 €/día neto de costes, con un Sharpe de 0,54.
+- **Días malos:** el 1,4% de los días pierde más de 1.000 € y 8 días pierden más de 2.000 €. El peor día es −5.286 € (18-mar-2020). Sola, la apuesta ya rompe el límite del objetivo, y lo hace en los mismos días en que el libro viejo tiene sus días malos.
+- **Dónde está el pago:** el 69% sale de 2020 y 2022. Sin esos dos años queda +0,43 pb por sesión (`t` ≈ 0,77), menos que el coste de 0,5 pb. Además, la ventaja medida en tramos malos queda inflada por cómo se escala el pago.
+
+**Líneas de `00_ESTADO.md` a reescribir:**
+- **§3.2:** la frase «cómo extraer dirección» pasa a «en OHLCV de acciones sueltas no se extrae dirección, seis de seis; la pregunta pendiente es qué dato, qué universo o qué objetivo».
+- **§5:** línea nueva en «Lo que está muerto» con la 010.
+
+**Rumbo para las siguientes tres pruebas:**
+1. Una pieza de riesgo («no dormir resultados» o tope por grupo), medida con la vara de mercado de la propuesta 008. Necesita un calendario real de resultados. Sin ese dato ni esa vara, no se gasta plaza.
+2. Un dato que no sea OHLCV, por ejemplo el flujo real de rebalanceo de los ETF apalancados en lugar del retorno del día como aproximación. Es la única forma de dar una segunda vida a la 010.
+3. La 007 a 20 sesiones, una sola vez, y solo si el humano activa la propuesta 010 de horizonte. Mi predicción es `t` < 1,79.
+
+**Vetos.** V10 cierra la 010 con todas sus variantes (otra hora, otra señal, QQQ, acciones sueltas, libro). Se reabre con un dato directo del flujo de rebalanceo que dé al menos +1,5 pb netos fuera de 2020 y 2022, o con un objetivo que admita una pieza de unos 20 €/día con colas de gamma corta. También refuerza V9 (a): la magnitud citada se verifica contra la fuente antes de gastar plaza.
+
+**Propuesta 011 (`intradia.py`).** No la recomiendo ahora, porque pierde su motivo principal.
+
+**Examen final.** No autorizado, porque ninguna idea ha pasado las tres puertas.
+
+**Mi propio sesgo.** Son ocho vueltas sin ningún «se sostiene». Dejé escrito qué me habría convencido: al menos +1,5 pb netos con `t` ≥ 1,89 agrupado por mes, y al menos +0,5 pb fuera de 2020 y 2022. La 010 no llegó a eso, aunque es la única que tuvo el signo en la dirección predicha.
+
+Archivos en `/opt/lab/bitacora`:
+- `criticas/008_la_010_muere_por_t_y_por_valor_aunque_el_efecto_no_este_descartado.md`
+- `VETOS.md` (V10 añadido)
+- `contrastes/017_cola_de_la_010.py`
+2026-12-06 08:09:10  -- 4/4  no ha pasado las tres puertas: el falsador no trabaja
+2026-12-06 08:09:10    informe: /opt/lab/bitacora/res_006_cierre_obligado_spy_1530_al_cierre_contraste_intradia.md
+2026-12-06 08:09:10    cierre_obligado.py guardado dentro del informe
+2026-12-06 08:09:10    limpieza hecha: queda el informe y la idea
+2026-12-06 08:09:10  -- fin de la vuelta 2

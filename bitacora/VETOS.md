@@ -228,3 +228,30 @@ secundario. No cambia ningún veredicto pasado: la 004 muere igual por su medida
   puerta 0 pasa a 0,03σ, y la familia vuelve a la cola con el listón vigente; (c) que se mida una
   amplitud efectiva ≥ 150 (neutral por sector, causal, o con universo ampliado). El listón por apuesta
   baja entonces a ~0,10σ para el objetivo, y este veto se reescribe con el número nuevo.
+
+## V10 — La apuesta al sentido del día en la última media hora de SPY, y sus variantes (crítica 008)
+
+- **Qué se cierra:** la idea 010 y todo lo que se le parezca con **retorno intradía del propio precio
+  como señal**: otra hora de entrada (15:00, 15:45), otra señal (retorno de la primera media hora,
+  retorno desde la apertura), otro instrumento (QQQ, futuros), las acciones sueltas (E2), el libro (E3) y
+  la versión «solo en tramos malos» o «solo cuando |señal|/σ es alta».
+- **Evidencia:** `res_006` / `contrastes/016`. Pago +0,0454σ, `t` 1,61 < listón 1,89 (prueba n.º 6).
+  Dosis-respuesta plana (alto − bajo +0,037σ, `t` 0,51). 2021-2024: +0,034σ, `t` 0,88; 2024: −0,24σ,
+  `t` −2,56. **Sin 2020 y 2022: +0,43 pb por sesión, `t` ≈ 0,77, menos que el coste.** Con 150.000 €:
+  +17 €/día neto, Sharpe neto 0,54, **1,4% de días peores que −1.000 €, 8 días peores que −2.000 €, peor
+  día −5.286 € (18-mar-2020)**. Sola, la pieza viola el límite de días malos en los mismos días en que el
+  libro viejo los tiene.
+- **Lo que la evidencia NO dice:** que la anomalía no exista. ±0,028σ no descarta 0,10σ. El veto se
+  apoya en el **valor** (no se acerca al objetivo; su cola empeora el libro), no en la potencia.
+- **No se cierra:** (1) usar la última media hora como **ventana de ejecución** (entrar o salir ahí con
+  otra intención, no como señal); (2) el reparto noche/día del riesgo como medida descriptiva;
+  (3) cualquier ficha con **flujo observado**, no proxy (véase abajo).
+- **Lo reabriría:** (a) un **dato directo del flujo de rebalanceo** (ETF apalancados e inversos, o
+  posicionamiento de gamma de los creadores de mercado) que sustituya al retorno del día como señal y
+  dé, en un tramo sin 2020 y 2022 y con `t` agrupado por mes sobre el listón vigente, un pago neto de
+  costes ≥ +1,5 pb por sesión; o (b) que el humano adopte un objetivo en el que una pieza de unos
+  20 €/día con colas de gamma corta sea admisible dentro de una cartera (en el objetivo actual no lo es).
+- **Nota sobre V9 (a):** la 010 entró por la puerta de «magnitud citada ≥ 0,10σ». La cita no estaba
+  comprobada, y la medida (R² 0,5%, correlación +0,07) está lejos de la que el creativo recordaba. **V9
+  (a) se refuerza con una condición: la magnitud citada debe verificarse contra la fuente antes de
+  gastar plaza**, no después.
