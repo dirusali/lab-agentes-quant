@@ -19,7 +19,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from criba.motor import (  # noqa: E402
-    COLS_X, MIN_SESIONES_EVENTO, RAIZ_DATOS, TRAMOS_MALOS,
+    COLS_X, HORIZONTE_SOLAPE, MIN_SESIONES_EVENTO, RAIZ_DATOS, TRAMOS_MALOS,
     cargar_diario, cargar_hipotesis, dentro_de_sesion, filas_de_ticker, listón,
     ols_agrupado,
 )
@@ -38,16 +38,20 @@ MIN_TEST_ANIO = 80
 _G: dict = {}
 
 
-def _init(ruta_hip, spy_pkl, tp, sl, desde, hasta):
+def _init(ruta_hip, spy_pkl, tp, sl, desde, hasta, horizonte):
     _G["hip"] = cargar_hipotesis(ruta_hip)
     _G["spy"] = pd.read_pickle(spy_pkl)
     _G["tp"], _G["sl"] = tp, sl
     _G["desde"], _G["hasta"] = pd.Timestamp(desde), pd.Timestamp(hasta)
+    _G["horizonte"] = int(horizonte)
+    # la hipotesis puede traer sus propias variables; si no define `variables`,
+    # se mide con las 20 de la casa y ya esta.
+    _G["extra"] = getattr(_G["hip"], "variables", None)
 
 
 def _uno(t):
     return filas_de_ticker(t, _G["hip"].instantes, _G["spy"], _G["tp"], _G["sl"],
-                           _G["desde"], _G["hasta"])
+                           _G["desde"], _G["hasta"], _G["horizonte"], _G["extra"])
 
 
 def es_tramo_malo(s: pd.Series) -> pd.Series:
@@ -67,7 +71,16 @@ def main() -> int:
     ap.add_argument("--hasta", default="2024-05-31")
     ap.add_argument("--tp", type=float, default=0.8)
     ap.add_argument("--sl", type=float, default=1.2)
+    ap.add_argument("--horizonte", type=int, default=5,
+                    help="sesiones que se aguanta la apuesta. Era 5 fijo y nadie lo "
+                         "habia pedido. Corre la misma hipotesis a 1, 5 y 20 para ver "
+                         "si la senal crece con el plazo o se queda plana.")
     a = ap.parse_args()
+
+    # El horizonte deja de ser un decreto de 5 sesiones. Cada corrida mide uno;
+    # correr la misma hipotesis a 1, 5 y 20 dice si la senal crece con el plazo
+    # (forma de flujo lento) o se queda plana (forma de ruido).
+    HORIZ = int(a.horizonte)
 
     t0 = time.time()
     import lightgbm as lgb
@@ -91,11 +104,15 @@ def main() -> int:
     L.append("- muestreo: `%s`" % a.muestreo)
     L.append("- periodo: %s a %s | %d acciones | barreras tp %.1f / sl %.1f"
              % (a.desde, a.hasta, len(tk), a.tp, a.sl))
+    L.append("- horizonte: **%d sesiones**%s" %
+             (HORIZ, "" if HORIZ <= HORIZONTE_SOLAPE else
+              "; como se solapan las ventanas, el error se agrupa por SEMANA, no por sesion"))
     L.append("")
 
     trozos = []
     with ProcessPoolExecutor(max_workers=a.workers, initializer=_init,
-                             initargs=(a.muestreo, spy_pkl, a.tp, a.sl, a.desde, a.hasta)) as pool:
+                             initargs=(a.muestreo, spy_pkl, a.tp, a.sl, a.desde, a.hasta,
+                                       HORIZ)) as pool:
         futs = [pool.submit(_uno, t) for t in tk]
         for i, f in enumerate(as_completed(futs), 1):
             try:
@@ -130,7 +147,13 @@ def main() -> int:
         return 0
 
     # ---------------------------------------------------- PUERTA 1 --------
-    g = D.sesion.to_numpy().astype("datetime64[D]").astype(np.int64)
+    # Con horizontes largos dos dias seguidos comparten casi toda la ventana, y
+    # agrupar por sesion deja el `t` inflado hasta la raiz del horizonte. A
+    # partir del solape se agrupa por semana.
+    if HORIZ <= HORIZONTE_SOLAPE:
+        g = D.sesion.to_numpy().astype("datetime64[D]").astype(np.int64)
+    else:
+        g = D.sesion.to_numpy().astype("datetime64[W]").astype(np.int64)
     ev_d = D.evento.to_numpy(float)
     X1 = np.column_stack([np.ones(len(D)), ev_d])
     b1_mez, t1_mez = ols_agrupado(D.rango.to_numpy(float), X1, g)
@@ -221,6 +244,18 @@ def main() -> int:
     E = ev[ev.etiqueta != 0].copy()          # pregunta direccional: cual toco antes
     E["anio"] = E.sesion.dt.year
     E["malo"] = es_tramo_malo(E.sesion)
+    # Las 20 de la casa MAS las que haya traido la hipotesis. Hasta ahora el
+    # modelo veia solo las 20 que escribi yo en septiembre: ninguna hipotesis
+    # podia construirse las suyas, por buena que fuera la razon.
+    _fijas = {"ticker", "sesion", "evento", "rango", "sube", "baja", "etiqueta",
+              "ret", "anio", "malo"}
+    COLS = list(COLS_X) + [c for c in E.columns
+                           if c not in _fijas and c not in COLS_X]
+    L.append("Variables: las %d de la casa%s." %
+             (len(COLS_X), "" if len(COLS) == len(COLS_X)
+              else " mas %d que trae la hipotesis" % (len(COLS) - len(COLS_X))))
+    L.append("")
+
     filas, aucs = [], []
     for y in sorted(E.anio.unique()):
         tr = E[E.sesion < pd.Timestamp("%d-01-01" % y) - pd.Timedelta(days=7)]
@@ -234,8 +269,8 @@ def main() -> int:
                                min_child_samples=100, subsample=0.8, subsample_freq=1,
                                colsample_bytree=0.7, reg_lambda=5.0, n_jobs=-1,
                                verbose=-1, random_state=42)
-        m.fit(tr[COLS_X], ytr)
-        p = m.predict_proba(te[COLS_X])[:, 1]
+        m.fit(tr[COLS], ytr)
+        p = m.predict_proba(te[COLS])[:, 1]
         auc = roc_auc_score(yte, p)
         d9 = te[p >= np.quantile(p, 0.8)]
         filas.append((y, len(te), auc, float((d9.etiqueta == 1).mean()),

@@ -35,9 +35,14 @@ import numpy as np
 import pandas as pd
 
 RAIZ_DATOS = os.environ.get("LAB_DATOS", "/opt/lopez_prado/src/machine_learning/data/raw_stocks")
-HORIZONTE = 5
+HORIZONTE = 5          # por defecto; se puede cambiar con --horizonte
 LOOKBACK = 20
 MIN_SESIONES_EVENTO = 30
+
+# Por encima de este plazo las ventanas de dias contiguos se solapan tanto que
+# agrupar el error por sesion deja de valer: dos dias seguidos comparten casi
+# toda la ventana. A partir de aqui se agrupa por semana (lo hace correr.py).
+HORIZONTE_SOLAPE = 5
 
 # Tramos de mercado a la baja o lateral. La regla de decisión exige que la idea
 # no se derrumbe aquí, por bueno que sea el agregado.
@@ -179,9 +184,22 @@ def listón(n_pruebas: int) -> float:
 
 # -------------------------------------------------------------- recoger ----
 def filas_de_ticker(ticker: str, instantes, spy: pd.Series, tp: float, sl: float,
-                    desde: pd.Timestamp, hasta: pd.Timestamp) -> pd.DataFrame:
+                    desde: pd.Timestamp, hasta: pd.Timestamp,
+                    horizonte: int = HORIZONTE, extra=None) -> pd.DataFrame:
     """Una fila por acción y sesión, con sus variables, lo que pasó después, y
-    si la hipótesis marcó esa sesión como evento."""
+    si la hipótesis marcó esa sesión como evento.
+
+    `horizonte` son sesiones. Era una constante de 5, y eso no lo pidió nadie:
+    cerraba por decreto cualquier cauce que pague en un día o en un mes. Ahora
+    lo elige quien mide, y el informe puede traer varios plazos de la misma
+    tabla de eventos.
+
+    `extra` es una función opcional que la hipótesis define para añadir **sus
+    propias variables** a las 20 de la casa. Las 20 se quedan, para que la
+    comparación entre hipótesis siga siendo justa; lo que añada cada una es
+    suyo. Se desplazan un día igual que las de la casa, así que no pueden mirar
+    al futuro por descuido.
+    """
     d = cargar_diario(ticker)
     if d is None:
         return pd.DataFrame()
@@ -190,6 +208,16 @@ def filas_de_ticker(ticker: str, instantes, spy: pd.Series, tp: float, sl: float
     sig = np.log(c).diff().rolling(LOOKBACK).std().shift(1)
     X = variables_baratas(d, spy)
 
+    if extra is not None:
+        try:
+            E = extra(ticker, d, cargar_minutos)
+            if E is not None and len(E):
+                E = pd.DataFrame(E).reindex(d.index).shift(1)
+                E = E.loc[:, [k for k in E.columns if k not in X.columns]]
+                X = pd.concat([X, E.astype(float)], axis=1)
+        except Exception as exc:
+            print("  %s: las variables de la hipotesis fallaron: %s" % (ticker, exc), flush=True)
+
     try:
         marcas = instantes(ticker, d, cargar_minutos)
     except Exception as exc:
@@ -197,17 +225,20 @@ def filas_de_ticker(ticker: str, instantes, spy: pd.Series, tp: float, sl: float
         return pd.DataFrame()
     marcas = {pd.Timestamp(x).normalize() for x in marcas}
 
+    # las 20 de la casa, mas las que haya traido la hipotesis
+    cols = list(COLS_X) + [k for k in X.columns if k not in COLS_X]
+
     idx = list(d.index)
     filas = []
     for i, dia in enumerate(idx):
-        if dia < desde or dia > hasta or i + HORIZONTE >= len(idx):
+        if dia < desde or dia > hasta or i + horizonte >= len(idx):
             continue
         s, px = float(sig.iloc[i]), float(c.iloc[i])
         if not (np.isfinite(s) and s > 0 and np.isfinite(px) and px > 0):
             continue
-        esc = s * np.sqrt(HORIZONTE)
-        fh = hi.iloc[i + 1:i + 1 + HORIZONTE].to_numpy()
-        fl = lo.iloc[i + 1:i + 1 + HORIZONTE].to_numpy()
+        esc = s * np.sqrt(horizonte)
+        fh = hi.iloc[i + 1:i + 1 + horizonte].to_numpy()
+        fl = lo.iloc[i + 1:i + 1 + horizonte].to_numpy()
         sube, baja = (fh.max() / px - 1) / esc, (fl.min() / px - 1) / esc
         rango = sube - baja
         if not np.isfinite(rango) or rango > 20:
@@ -216,7 +247,7 @@ def filas_de_ticker(ticker: str, instantes, spy: pd.Series, tp: float, sl: float
         # cuenta como STOP, que es el supuesto conservador.
         arriba, abajo = px * (1 + tp * esc), px * (1 - sl * esc)
         lab = 0
-        for k in range(HORIZONTE):
+        for k in range(horizonte):
             if fl[k] <= abajo:
                 lab = -1
                 break
@@ -225,8 +256,8 @@ def filas_de_ticker(ticker: str, instantes, spy: pd.Series, tp: float, sl: float
                 break
         f = {"ticker": ticker, "sesion": dia, "evento": int(dia in marcas),
              "rango": rango, "sube": sube, "baja": baja, "etiqueta": lab,
-             "ret": float(c.iloc[i + HORIZONTE] / px - 1.0)}
-        for col in COLS_X:
+             "ret": float(c.iloc[i + horizonte] / px - 1.0)}
+        for col in cols:
             f[col] = float(X[col].iloc[i]) if col in X else np.nan
         filas.append(f)
     return pd.DataFrame(filas)
