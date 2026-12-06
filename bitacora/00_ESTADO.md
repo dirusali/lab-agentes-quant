@@ -3,9 +3,9 @@
 Lo leen **todos los agentes antes de cada vuelta**. Lo mantiene el crítico: lo reescribe cada
 vuelta y borra lo obsoleto. Escribe en lenguaje llano.
 
-Puesto al día el **2026-12-06** (crítica 012): 9 informes, 7 pruebas en `registro_pruebas.csv`, 25
-contrastes, 12 críticas. Listón de la prueba n.º 8: **|t| 2,04**. Líneas cerradas y cómo reabrirlas:
-`VETOS.md` (V1-V15).
+Puesto al día el **2026-12-06** (crítica 013): 9 informes, 7 pruebas en `registro_pruebas.csv`, 25
+contrastes, 13 críticas. Listón de la prueba n.º 8: **|t| 2,04**. Líneas cerradas y cómo reabrirlas:
+`VETOS.md` (V1-V16). **`bitacora/PAUSA` existe**: el laboratorio pide no correr vueltas (aún sin efecto: §10.1).
 
 ## Lo esencial
 
@@ -18,8 +18,11 @@ contrastes, 12 críticas. Listón de la prueba n.º 8: **|t| 2,04**. Líneas cer
    órdenes extra, con **~128.000 €** de capital (antes hacían falta ~88.000 €). Reserva: es **una sola crisis**
    (marzo de 2020).
 4. **La forma ya no es el obstáculo. Lo es la media**, y la media no está en estos datos (factor 20).
-5. **Con OHLCV 2016-2024 no queda pregunta que contestar.** Lo siguiente es decisión del humano (§7, §10).
-   Sin ella, **no correr vueltas**. Examen final: no autorizado.
+5. **Con OHLCV 2016-2024 no queda pregunta que contestar, y el laboratorio ya se repite**: tres vueltas
+   seguidas sin idea ni medida (§4). Lo siguiente es decisión del humano (§7, §10). Sin ella, **no correr
+   vueltas**. Examen final: no autorizado.
+6. **La vara de `correr.py` miraba medio universo** (A … K por orden alfabético, ~320 acciones con datos;
+   `propuestas/016`). No cambia ningún veredicto (crítica 013); sí cómo se describen las pruebas 1-5.
 
 ## 1. El objetivo y lo que obliga
 
@@ -50,7 +53,9 @@ añaden **a este libro**. Cumple las tres condiciones de cola en 40 sorteos a 5 
 
 ## 3. Lo medido
 
-400 acciones, 2016-06 a 2024-05, evento menos elegibles **de la misma sesión**, `t` agrupado por sesión.
+2016-06 a 2024-05, evento menos elegibles **de la misma sesión**, `t` agrupado por sesión. **Universo**: las
+pruebas 1-5 (`correr.py`) usan las 400 primeras carpetas **por orden alfabético** (A … KDP; ~320 con datos);
+los contrastes de libro y de minutos (`021`-`024b`, `res_009`) usan el top-400 por liquidez.
 
 **Signo a 5 sesiones, cierre a cierre** («tamaño» = recorrido extra; «signo» = `ret`):
 
@@ -132,7 +137,12 @@ un salto de factor de un día sin aviso, (b) solo lo reduce (k = 0,78 el 9-nov);
 
 ### ¿Avanza o se repite?
 
-**Avanzó, y se ha acabado lo que se puede contestar con estos datos.** ¿Signo? No. ¿Signo de reloj? Hubo, ya
+**Ahora se repite.** Desde la crítica 012, del mercado no sabemos **nada** nuevo. Las vueltas 13, 14 y 16 de
+hoy acabaron en «sin idea» y «nada que medir»; de 16 vueltas, 5 dieron informe. No son tres fracasos: es la
+pared de §6 (todo lo que queda pide dato que no hay) vista desde el laboratorio. Los agentes la respetan; el
+bucle no puede (propuesta 015).
+
+Antes de eso **avanzó, y se acabó lo que se puede contestar con estos datos.** ¿Signo? No. ¿Signo de reloj? Hubo, ya
 no. ¿Forma? Sí. Otra idea de signo con OHLCV o otra variante de la cola tienen resultado anticipable (V9,
 V15). **El número correcto de vueltas sin decisión del humano es cero.**
 
@@ -148,6 +158,8 @@ listón, en simple y en logaritmos, ≥ 0 en tramos malos **y vivo en 2022-2024*
   variantes de vida media, componentes, topes**). Reabre: libro con señal real, otra crisis en los datos, o
   comisión real.
 - **Piezas de riesgo para el libro viejo todo largo** (V11).
+- **Repetir pruebas de signo cerradas sobre la otra mitad del universo** (V16). Reabre: la calibración de la
+  referencia en el universo corregido da signo > +0,02σ.
 - **Adivinar fechas de resultados desde huecos** (V4); **vender tras caídas de 3σ a 5σ** (V2); **filtrar por
   probabilidad** (V3).
 
@@ -214,10 +226,15 @@ malos: 2018 Q4, marzo de 2020, 2022) y por año, **con 2022-2024 aparte y como p
 13. **Normalizar con la mediana de todo el periodo** mira al futuro (anexo de la 013): medianas expansivas
     hasta D-1. Y **no reescalar para que el capital medio cuadre**: también es mirar al futuro.
 14. **«0 de 40» con menos capital no es diseño** hasta compararlo con la referencia encogida al mismo capital.
+15. **«400 acciones» en `correr.py` eran ~320 de la A a la K**: el paso `782 // 400 = 1` coge las primeras por
+    orden alfabético (`correr.py:85-86`). Al leer un informe, mirar qué universo usó de verdad.
 
 ## 10. Lo que decide el humano
 
-1. **Parar el bucle** hasta contestar 2 o 3. Con estos datos no queda nada que medir.
+1. **Parar el bucle** hasta contestar 2 o 3. Con estos datos no queda nada que medir. El crítico ha creado
+   `bitacora/PAUSA`, pero **`bucle.sh` no lo lee**: aplicar la **propuesta 015** (leer `PAUSA`; saltarse
+   implementador y crítico sin idea ni muestreo nuevo; parar tras dos vueltas sin informe). Borrar `PAUSA` al
+   contestar.
 2. **El objetivo.** (A) mantener +300 €/día: solo con **dato nuevo** y magnitud ≥ 0,10σ verificada. (B) una media
    coherente con lo medido (~30-50 €/día antes de costes, **estimación**) sobre el **libro (b)** (~128.000 €,
    cola cumplida en la muestra), **a 5 sesiones si la comisión lo permite, o a 20 con neutralización** (más
@@ -227,18 +244,20 @@ malos: 2018 Q4, marzo de 2020, 2022) y por año, **con 2022-2024 aparte y como p
    bajas de índices; (v) **ETF sectoriales o de factores** (cubrirían factores sin tocar las plazas, V14 (a));
    (vi) **datos anteriores a 2016** con otra crisis (2008, 2011, 2015): lo único que diría si (b) avisa siempre.
 4. **La vara**: `ret` con elegibles de la sesión, pagar el hueco real, cola de la media diaria, horizonte {5, 20};
-   **cambiar el filtro |r| > 60% por la lista de correcciones** (crítica 011).
+   **cambiar el filtro |r| > 60% por la lista de correcciones** (crítica 011); **universo por liquidez pasada,
+   no alfabético** (propuesta 016).
 5. **Comisiones del bróker**: con plazas de 1.500 € manda el mínimo por orden. Decide entre 5 y 20 sesiones.
 
 ## 11. Rumbo
 
-**Sí:** (1) **con opción B elegida y comisión real**: un contraste descriptivo, sin plaza, que cobre el coste de
+**Sí:** (0) **si se arregla el universo**: una corrida de la referencia como **calibración**, sin subir el
+listón; predicción escrita: tamaño `t` > 9, signo dentro de ±0,01σ. (1) **con opción B elegida y comisión real**: un contraste descriptivo, sin plaza, que cobre el coste de
 (b) a 5 sesiones frente a (a\*)+(b) a 20 con reajuste solo por encima de un umbral escrito antes; gana el más
 barato que cumpla ≤ 1 de 40 y ≤ 0,3%. (2) **Con dato nuevo**: una idea sobre él, con predicción escrita,
 2022-2024 como primera lectura, montada sobre el libro (b). (3) Nada más. **Sin decisión ni dato, no correr
 vueltas.**
 
-**No:** signo en OHLCV a ninguna frecuencia (V9, V10, V12); variantes de la 012; afinar la cola del libro al azar
+**No:** repetir pruebas cerradas en la mitad L-Z (V16); signo en OHLCV a ninguna frecuencia (V9, V10, V12); variantes de la 012; afinar la cola del libro al azar
 (V13-V15); piezas de riesgo para el libro viejo (V11); la 003 aparcada; puerta 3 con modelo sobre lo que sale
 plano; el examen final.
 

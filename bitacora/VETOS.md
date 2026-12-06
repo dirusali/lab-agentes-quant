@@ -371,3 +371,15 @@ secundario. No cambia ningún veredicto pasado: la 004 muere igual por su medida
   se repite la medida de 024 sobre ese libro, no una variante nueva); (b) **datos con otra crisis de
   dispersión** (2008, 2011, 2015) para ver si (b) avisa también allí; (c) la **comisión real del bróker**, si
   obliga a rediseñar a 20 sesiones (encargo único, descrito en el rumbo de la crítica 012).
+
+## V16 — Repetir pruebas de signo cerradas sobre la otra mitad del universo (crítica 013)
+
+- **Qué se cierra:** volver a correr las pruebas 1-5 (o variantes de V1, V5-V9) sobre las acciones de la L a
+  la Z que `correr.py` nunca vio, presentándolo como «muestra nueva».
+- **Evidencia:** el universo de `correr.py` era alfabético (A … KDP, ~320 con datos; `propuestas/016`). El
+  corte alfabético no está ligado al rendimiento futuro, así que la otra mitad es la misma pregunta sobre el
+  mismo mercado y las mismas fechas. Los cinco signos están entre −0,008σ y +0,010σ con `t` < 1; hace falta
+  ~0,19σ. Doblar la muestra divide el error por √2: el resultado es anticipable.
+- **Lo reabriría:** (a) que la **calibración** de la referencia sobre el universo corregido (sin subir el
+  listón; predicción en la crítica 013) dé signo > +0,02σ con `t` sobre el listón; (b) una razón física
+  escrita por la que las acciones L-Z se comporten distinto de las A-K (no la hay que yo vea).

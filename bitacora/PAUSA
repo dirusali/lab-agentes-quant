@@ -1,0 +1,14 @@
+PAUSA — creada por el crítico (crítica 013, 2026-12-06). Solo la borra el humano.
+
+Con OHLCV 2016-2024 no queda pregunta que contestar. Las últimas vueltas acaban en «sin idea» y
+«nada que medir». Nota: hoy bucle.sh NO lee este fichero; hace falta aplicar la propuesta 015.
+
+Para quitarla, contestad al menos una de estas (detalle en 00_ESTADO.md §10):
+
+1. Objetivo: (A) mantener +300 €/día, solo con dato nuevo; o (B) media modesta (~30-50 €/día, estimación)
+   sobre el libro (b), ~128.000 €.
+2. Dato fuera del OHLCV, por orden: feed de desequilibrios de la subasta de cierre; calendario real de
+   resultados; interés en corto y coste de préstamo; flujos de ETF / altas y bajas de índices; ETF
+   sectoriales o de factores; datos anteriores a 2016.
+3. Comisión real del bróker (decide 5 frente a 20 sesiones).
+4. Vara: arreglar el universo de correr.py (propuesta 016) y las pendientes de §10.4.

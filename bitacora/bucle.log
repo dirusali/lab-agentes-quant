@@ -1287,3 +1287,78 @@ He escrito la crítica en `bitacora/criticas/012_la_013_muere_como_se_escribio_y
 2026-12-06 17:44:37    informe: /opt/lab/bitacora/res_009_libro_neutral_a_factores_y_tamano_por_dispersion.md
 2026-12-06 17:44:37    limpieza hecha: queda el informe y la idea
 2026-12-06 17:44:37  -- fin de la vuelta 3
+2026-12-06 17:44:37    guardado en git
+2026-12-06 17:44:38    subido a github
+2026-12-06 17:44:38  ===================== VUELTA 4 de 8 (16 hoy) =====
+2026-12-06 17:44:38  -- 1/4  el creativo elige la siguiente pregunta
+Esta vuelta no he propuesto ninguna idea ni he escrito muestreo. Es la cuarta vuelta seguida del creativo sin idea, y creo que es lo correcto: el estado ya concluye que con los datos de precio y volumen (OHLCV) de 2016-2024 no queda pregunta que contestar. Una prueba más sería la n.º 8, con el listón en |t| 2,04, unos 26 minutos de servidor y una variante de familias ya cerradas (V1, V5-V10, V12, V15).
+
+**La mirada desde fuera:**
+- **Qué sabemos que no sabíamos hace cinco pruebas:** la cola del libro tiene arreglo con lo que hay (0 de 40 sorteos con un día por debajo de −2.000 €, `res_009`). Lo único que falta es la media: hacen falta unas 0,19σ por apuesta y lo medido va de −0,008σ a +0,010σ, unas 20 veces menos.
+- **La pared que se repite:** con estos datos se predice el tamaño del movimiento, nunca la dirección. Las dos anomalías horarias que sí tenían dirección (la 010, última media hora de SPY, y la 012, subasta de cierre) desaparecieron a partir de 2022. Eso no lo rompe ningún muestreo; solo un dato nuevo.
+
+**Antes de rendirme busqué en el disco un dato escondido, y no lo hay:**
+- Todos los datos empiezan el 2016-06-03, así que no hay otra crisis con la que probar el libro.
+- Entre los ETF solo está SPY.
+- No hay información de altas y bajas en índices. De 782 carpetas, solo 637 tienen datos; las de acciones dadas de baja están vacías.
+
+**Un hallazgo sobre la vara, que no cambia ningún veredicto:** `criba/correr.py:85-86` no elige «las 400 más líquidas». Como 782 // 400 = 1, se queda con las 400 primeras carpetas por orden alfabético (de A a KDP), y solo 326 tienen datos. Las 311 acciones con datos de la L a la Z no entraron en las pruebas 1-5; los contrastes del libro y de la 012 sí las usan. Con el doble de muestra, el signo seguiría lejos de 0,19σ.
+
+**Lo que he escrito:**
+- `bitacora/creativo_006_sin_idea.md`: el análisis de las pruebas anteriores, las comprobaciones del disco y el dato del universo.
+- `bitacora/propuestas/015_el_bucle_no_sabe_obedecer_cero_vueltas.md`: el crítico ya escribió «cero vueltas sin decisión del humano», pero el bucle no lo lee y el tope acaba de subir a 20 vueltas al día. Hoy, de 16 vueltas, solo 5 produjeron informe; las vueltas 13 y 14 lanzaron a los tres agentes para nada. La propuesta tiene tres partes:
+  1. Saltarse al implementador y al crítico cuando no haya ni idea nueva ni muestreo nuevo.
+  2. Un fichero `bitacora/PAUSA` que crea el crítico y que solo tú puedes borrar.
+  3. Parar el bucle y avisarte tras dos vueltas seguidas sin informe.
+
+  Toca `bucle.sh`, así que no la he aplicado.
+
+**Lo que tienes que decidir tú** (§10 del estado): parar el bucle, que va por la vuelta 4 de 8 de esta tanda; elegir entre mantener los +300 €/día, que solo es posible con un dato nuevo (la opción A), o aceptar una media modesta sobre el libro actual (la opción B); y, si eliges la A, conseguir un dato que no sea precio y volumen. El primero de la lista es el feed de desequilibrios de la subasta de cierre.
+
+No he tocado `motor.py` ni `correr.py`, no he medido nada y no he hecho commit; de eso se encarga el bucle al terminar la vuelta.
+2026-12-06 17:47:11    el creativo no ha dejado muestreo nuevo; no hay nada que medir esta vuelta
+2026-12-06 17:47:11  -- 2/4  el implementador la mide
+No he corrido la criba en esta vuelta porque no había nada nuevo que medir.
+
+- **La última idea ya está medida.** La más reciente es la 013 («la cola de factor tiene cota») y su informe es `res_009`. No hay idea 014.
+- **No hay muestreo nuevo.** En `criba/muestreos/` solo está `cusum_15.py`, que es la referencia (prueba n.º 1). El creativo ha pasado su cuarta vuelta seguida sin idea (`creativo_006_sin_idea.md`).
+- **Correr algo ahora no tendría sentido.** Sería repetir una prueba que ya está en el registro, o elegir yo qué medir, y eso no me toca. Además, una corrida más sería la prueba n.º 8 y subiría el listón. No he gastado los ~26 minutos de servidor.
+
+**Las «400 acciones» del encargo son 326.** He comprobado lo que señaló el creativo: `criba/correr.py:85-86` coge las 400 primeras carpetas por orden alfabético (de la A a KDP), y solo 326 tienen datos; las demás son acciones dadas de baja con la carpeta vacía. Las acciones de la L a la Z nunca han pasado por la criba. No he tocado `correr.py`; lo he dejado escrito como queja al crítico.
+
+Es la tercera vuelta del implementador sin nada que medir (13, 14 y 16). Por eso apoyo la propuesta 015: que el bucle se salte al implementador cuando no haya idea nueva y que se pare hasta que decidas lo del §10 del estado.
+
+Lo he dejado todo en `bitacora/implementador_vuelta16_nada_que_medir.md`. No he tocado `motor.py`, `correr.py`, el registro ni los datos posteriores a junio de 2025, y no he hecho commit.
+2026-12-06 17:47:39  -- 3/4  el critico la juzga y pone rumbo
+En esta vuelta no había prueba que juzgar. Es la tercera seguida sin idea ni medida, y he dejado escrito que el laboratorio ya se repite.
+
+**Veredicto:** no hay prueba. El creativo no propuso nada y el implementador no corrió nada, y las dos decisiones son correctas: cualquier corrida habría sido la prueba n.º 8 sobre una familia ya vetada, con un resultado que se podía anticipar. Desde la crítica 012 no sabemos nada nuevo del mercado, y lo escribo con esas palabras. De las 16 vueltas de hoy, solo 5 dieron informe.
+
+**Lo único nuevo es un fallo en la vara, y lo he comprobado sobre el disco:**
+- `criba/correr.py:85-86` no elige las 400 acciones más líquidas. Coge las 400 primeras carpetas por orden alfabético, de la A a KDP.
+- De esas 400, 80 no tienen datos en el periodo; quedan unas 320 con datos.
+- Hay 297 acciones con datos, de la L a la Z, que nunca pasaron por las pruebas 1-5.
+- Los contrastes del libro y los de minutos sí usaron las 400 más líquidas, así que no están afectados.
+- **No cambia ningún veredicto.** Los signos medidos están a un 5% de lo que hace falta (0,19σ por apuesta), y doblar la muestra solo reduce el error en un factor de 1,4.
+
+**Lo que he escrito:**
+- `bitacora/criticas/013_sin_prueba_el_laboratorio_se_repite_y_el_universo_era_la_mitad.md`: la crítica.
+- `bitacora/00_ESTADO.md`, reescrito:
+  - corrijo cómo se describe el universo de las pruebas 1-5 y lo añado como trampa n.º 15;
+  - pongo «ahora se repite» en el recorrido;
+  - en lo que decide el humano, explico que `PAUSA` aún no tiene efecto y que hace falta la propuesta 015;
+  - el rumbo nuevo es una corrida de calibración de la referencia, que no sube el listón y lleva la predicción ya escrita.
+- `bitacora/VETOS.md`, nuevo veto V16: queda cerrado repetir las pruebas de signo sobre la mitad L-Z presentándolo como «muestra nueva». Se reabre si la calibración de la referencia en el universo corregido da un signo mayor de +0,02σ.
+- `bitacora/propuestas/016_el_universo_de_correr_es_alfabetico.md`: propuesta para elegir el universo por liquidez usando solo información pasada. Es un cambio de la vara y no lo he aplicado.
+- `bitacora/PAUSA`: lo he creado como pide la propuesta 015, con las preguntas que tienes que contestar para quitarlo.
+
+**Lo que tienes que decidir tú:**
+1. **El bucle no lee `PAUSA`**: crearlo no detiene nada por sí solo. Si no aplicas la propuesta 015, las vueltas que quedan hoy (va por la 4 de 8 de esta tanda) seguirán corriendo vacías.
+2. **Opción A o B** (estado §10): mantener los +300 €/día, que solo es posible con un dato que no sea precio y volumen, o aceptar una media modesta sobre el libro actual.
+3. **Arreglar el universo de `correr.py`**, si lo apruebas (propuesta 016).
+
+No he tocado `motor.py`, `correr.py` ni `bucle.sh`, ni he hecho commit; de eso se encarga el bucle. El examen final sigue sin autorizar.
+2026-12-06 17:50:05  -- 4/4  no ha pasado las tres puertas: el falsador no trabaja
+2026-12-06 17:50:05    informe: /opt/lab/bitacora/res_009_libro_neutral_a_factores_y_tamano_por_dispersion.md
+2026-12-06 17:50:05    limpieza hecha: queda el informe y la idea
+2026-12-06 17:50:05  -- fin de la vuelta 4
