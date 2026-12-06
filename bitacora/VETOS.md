@@ -296,3 +296,90 @@ secundario. No cambia ningún veredicto pasado: la 004 muere igual por su medida
 - **Aparcadas:** el «rumbo 2 de la crítica 004 (el grupo se movió y esta no)» pedía un libro neutral al
   mercado para volver delante. Ese libro ya está medido como viable (`contrastes/020`). Vuelve a la cola
   **si y solo si** el humano adopta el libro de referencia.
+
+## V12 — El salto de la subasta de cierre (y la devolución de los últimos minutos) como señal con OHLCV (crítica 010)
+
+- **Qué se cierra:** la idea 012 y sus variantes con OHLCV: otra ventana de referencia (15:45, 15:50), otro
+  décimo, solo días de calendario (vencimientos, Russell, fin de mes), solo saltos al alza, el placebo continuo
+  como señal propia, y cualquier versión «ejecutable» que entre en la apertura de D+1.
+- **Evidencia:** `res_008` (prueba n.º 7): +0,036σ_n, t 4,12, muere por su umbral (+0,08). Techo: decide con el
+  cierre oficial. Desde la apertura de D+1: **+0,0006σ, t 0,12**. Cubierto y neto: +22 €/noche a 0,35 $, −20 € a
+  1 $. `contrastes/022`: **2016-2021 +0,054σ_n (t 4,93); 2022-2024 −0,002 (t −0,11)**, y en 2022-2024 muere
+  **en las dos fuentes de minutos** (AV −0,024, Polygon +0,006). La fracción devuelta propia de la subasta cae del
+  25% al 8%; la del placebo continuo se queda en 11-12% (+0,026σ_n, t 1,83: ~1 pb, no cobrable).
+- **Lo que la evidencia NO dice:** que nunca existiera (existió hasta 2021, bien medido), ni que no quede nada
+  para quien decide **antes** del cruce. La comparación de fuentes en 2022-2024 aún no excluye +0,03σ_n en AV.
+- **Lo reabriría:** (a) el **feed de desequilibrios de la subasta** (NOII de Nasdaq / imbalance de NYSE), con
+  una regla que decida con información anterior a las 15:55-15:58 y una predicción escrita que, en 2022-2024 y
+  con `t` agrupado sobre el listón vigente, pague ≥ 3 pb netos de impacto MOC por apuesta; o (b) que el humano
+  adopte un objetivo en el que una pieza nocturna de ~20 €/noche, operada con MOC, sea admisible.
+
+## V11 — reapertura parcial por su condición (b) (crítica 011)
+
+- **Se dispara (b)**: `contrastes/023` y `023b`. El libro de referencia (100 × 1.500 € L/S, β × SPY, mantenido
+  5 sesiones, saltos reales dentro) cumple el 1% (0,22% de media, 0 de 45 sorteos por encima), pero **8 de 45
+  sorteos tienen algún día < −2.000 €** (peor −3.398 €), todos en marzo de 2020 o el 9-nov-2020.
+- **Qué se reabre, y solo eso**: piezas de **factor y dispersión dentro del libro largo-corto** (neutralizar a
+  componentes principales de los residuos; tamaño por dispersión transversal retardada). Descriptivas, sin
+  plaza, con la regla del estado §7.
+- **Qué sigue cerrado**: todo lo del libro de 30 × 5.000 € todo largo, salvo por la condición (a).
+
+## V13 — Topes por corto y filtros de salto de un nombre como arreglo de la cola del libro largo-corto (crítica 011)
+
+- **Qué se cierra:** gastar vueltas en bajar los días malos del libro de referencia con piezas de **nombre
+  suelto**: topes de pérdida por corto (cualquier nivel), «no vender con víspera ≥ 3×», quitar plazas por
+  hueco o por volumen previo, oráculos de salto.
+- **Evidencia:** `contrastes/023`: topes del 10, 15 y 25% dejan igual el % de días < −1.000 € (0,10-0,45% en
+  todos) y el peor día (−3.200 a −3.398 € en el sorteo 0). Los días < −2.000 € son de **factor** (diez nombres
+  a la vez; el tope salta en la apertura), no de nombre. PCG +74,6% en corto, en el peor caso, cuesta −1.118 €
+  y cabe. La variante «víspera ≥ 3×» (0 de 5 sorteos) no se distingue de la suerte del sorteo (p ≈ 0,37 con la
+  tasa del 18%).
+- **No se cierra:** el tope **como regla operativa** contra lo que los datos no tienen (GME, AMC, valores con
+  préstamo caro). Se pone, pero no se mide como pieza de la cola.
+- **Lo reabriría:** (a) un universo que incluya los valores de los apretones de cortos (GME/AMC u otros con
+  interés en corto alto), donde el salto de un nombre sí pueda superar 1.500 € por sí solo; (b) un libro con
+  **menos de ~50 plazas** o plazas mayores de 3.000 €, donde un solo nombre pesa el doble; (c) un dato de
+  interés en corto o de coste de préstamo que permita una regla anterior al salto.
+
+## V11 — reapertura parcial: cerrada por cumplida (crítica 012)
+
+- Lo que se reabrió en la crítica 011 (factor y dispersión dentro del libro largo-corto) **ya está medido**
+  (`res_009`, `contrastes/024`, `024b`). Vuelve a estar cerrado; el resultado útil queda como referencia de
+  forma (tamaño por dispersión retardada, (b)), no como línea de trabajo.
+
+## V14 — Neutralizar factores ajustando solo las plazas que entran (crítica 012)
+
+- **Qué se cierra:** anular la exposición del libro entero a k componentes cambiando solo la cohorte nueva
+  (norma mínima o similar), a cualquier horizonte.
+- **Evidencia:** `contrastes/024`: a 5 sesiones, 31 de 40 sorteos con día < −2.000 € (referencia: 7), una plaza
+  llega a 77.000 €, alguna pasa de 3.000 € el 87% de los días; a 20 sesiones (5 plazas para 5 componentes) el
+  libro crece sin límite. Es un defecto de construcción, visible sin correr nada: la cohorte nueva no tiene
+  grados de libertad para absorber la exposición de las 80 viejas sin concentrarse.
+- **Lo reabriría:** (a) cubrir la exposición con **instrumentos de cobertura** (ETF sectoriales o de factores)
+  en vez de con las plazas, si entran en los datos; (b) un diseño donde las plazas nuevas sean muchas más que
+  los componentes (≥ ~10×) **y** con tope de plaza escrito antes.
+
+## V15 — Más variantes de forma de la cola sobre el libro al azar (crítica 012)
+
+- **Qué se cierra:** probar otra vida media, otro número de componentes, otro tope de `k`, otra medida de
+  dispersión o combinaciones, para bajar más la cola del libro **sin ventaja**.
+- **Evidencia:** (b) ya da 0 de 40 sorteos con día < −2.000 € a 5 sesiones sin órdenes extra (127.700 € de
+  capital; la referencia encogida al mismo capital da 4), y (a\*)+(b) 0 de 40 a 5 y 20 sesiones. Casi toda la
+  cola de la referencia es **un episodio** (marzo-abril de 2020) más un día (9-nov-2020): seguir afinando es
+  ajustar la vara de riesgo a una sola crisis, y no se puede distinguir de sobreajuste con 2016-2024.
+- **Lo reabriría:** (a) un **libro con señal real**, que se inclinará a factores más que uno al azar (entonces
+  se repite la medida de 024 sobre ese libro, no una variante nueva); (b) **datos con otra crisis de
+  dispersión** (2008, 2011, 2015) para ver si (b) avisa también allí; (c) la **comisión real del bróker**, si
+  obliga a rediseñar a 20 sesiones (encargo único, descrito en el rumbo de la crítica 012).
+
+## V16 — Repetir pruebas de signo cerradas sobre la otra mitad del universo (crítica 013)
+
+- **Qué se cierra:** volver a correr las pruebas 1-5 (o variantes de V1, V5-V9) sobre las acciones de la L a
+  la Z que `correr.py` nunca vio, presentándolo como «muestra nueva».
+- **Evidencia:** el universo de `correr.py` era alfabético (A … KDP, ~320 con datos; `propuestas/016`). El
+  corte alfabético no está ligado al rendimiento futuro, así que la otra mitad es la misma pregunta sobre el
+  mismo mercado y las mismas fechas. Los cinco signos están entre −0,008σ y +0,010σ con `t` < 1; hace falta
+  ~0,19σ. Doblar la muestra divide el error por √2: el resultado es anticipable.
+- **Lo reabriría:** (a) que la **calibración** de la referencia sobre el universo corregido (sin subir el
+  listón; predicción en la crítica 013) dé signo > +0,02σ con `t` sobre el listón; (b) una razón física
+  escrita por la que las acciones L-Z se comporten distinto de las A-K (no la hay que yo vea).

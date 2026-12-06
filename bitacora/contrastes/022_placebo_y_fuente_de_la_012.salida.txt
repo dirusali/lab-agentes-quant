@@ -1,0 +1,113 @@
+acciones-dia (top 400 liquidez): 796800 | acciones distintas: 575 | sesiones: 1992
+filas con |r del dia| > 60% que se quitan: 23
+filas sin noche siguiente (ultima sesion del tramo o fin de serie): 406
+noches con |simple| > 60% que se quitan (TIE, BMC, splits): 16
+noches cuya sesion siguiente no es la de SPY (huecos en la serie) que se quitan: 9
+filas sin beta de 60 noches (beta = 1): 18398 (2.31%)
+filas sin sigma_n (menos de 20 noches) que se quitan: 2
+[10s] diario listo: 796344 filas
+[82s] minutos: 100/575 acciones
+[159s] minutos: 200/575 acciones
+[231s] minutos: 300/575 acciones
+[305s] minutos: 400/575 acciones
+[384s] minutos: 500/575 acciones
+[442s] minutos leidos
+sin fichero de minutos: 39767 | ilegible: 1
+sin vela de 09:30: 18382 | con menos de 3 velas con volumen en 15:49-15:53 o 15:54-15:58 (incluye medias sesiones): 7380
+dias con |k - 1| > 2% (diario y minutos no casan) que se quitan: 98736 (13.51%)
+elegibles: 632078 de 796344 (79.4%), sesiones: 1981
+filas sin sigma diaria (solo afecta a las columnas en sigma diaria): 340
+sigma_n mediana 0.659% por noche; sigma diaria mediana 1.383%
+salto: mediana |salto| 6.7 pb; p99 43.9 pb; en el decimo superior mediana |salto| 16.9 pb, mediana |z| 0.36 sigma_n
+eventos (decimo superior): 64108, por sesion: mediana 32; al alza 32795, a la baja 31313
+
+## Medida principal (P en sigmas de la noche, decimo superior, menos la media de las elegibles de la sesion)
+
+| corte | eventos | sesiones | P | t |
+|---|---|---|---|---|
+| **todo 2016-06 a 2024-05** | 64108 | 1981 | +0.0364 | 4.12 |
+| sin restar la media de la sesion (P bruto, descriptivo) | 64108 | 1981 | +0.0495 | 4.54 |
+| en sigmas DIARIAS (descriptivo) | 64072 | 1981 | +0.0140 | 4.25 |
+| tramos malos | 10952 | 352 | +0.0269 | 1.17 |
+| resto (al alza) | 53156 | 1629 | +0.0383 | 4.02 |
+| M4 saltos al alza (se vende) | 32795 | 1854 | +0.0421 | 3.26 |
+| M4 saltos a la baja (se compra) | 31313 | 1863 | +0.0304 | 2.12 |
+| año 2016 | 3834 | 126 | +0.0640 | 1.58 |
+| año 2017 | 7689 | 249 | +0.0267 | 1.07 |
+| año 2018 | 7751 | 249 | +0.0586 | 1.93 |
+| año 2019 | 7952 | 250 | +0.0675 | 2.39 |
+| año 2020 | 8261 | 253 | +0.0693 | 3.10 |
+| año 2021 | 8428 | 252 | +0.0417 | 2.03 |
+| año 2022 | 7728 | 250 | +0.0013 | 0.06 |
+| año 2023 | 8729 | 248 | +0.0062 | 0.27 |
+| año 2024 | 3736 | 104 | -0.0260 | -0.71 |
+
+(descriptivo) dentro_de_sesion del motor, decimo superior contra el resto de elegibles: +0.0405 sigma_n, t 4.12
+liston para la prueba n.º 7: 1.97
+
+## Pendientes dentro de la sesion: residual de la noche ~ salto + placebo (todas las elegibles)
+
+fraccion devuelta del salto (subasta): +21.1% (t de la pendiente -6.46)
+fraccion devuelta del placebo (continuo): +11.2% (t -3.05)
+(descriptivo, solo decimo superior) salto +27.1% (t -4.78), placebo +9.7% (t -1.53)
+M1: subasta +21.1% frente a 1,5 x placebo = +16.9% -> CUMPLE
+(descriptivo) P del decimo superior de |placebo/sigma_n|, apostando contra el placebo: +0.0325 sigma_n, t 3.62, 64108 eventos
+
+## 022 — fuente de minutos por año (% de acciones-dia con vela >= 16:00, Polygon)
+
+anio
+2016     0.0
+2017     0.0
+2018     0.0
+2019     0.0
+2020     0.0
+2021     6.8
+2022    72.6
+2023    80.3
+2024    97.6
+
+## 022 — salto (subasta) y placebo (continuo), decimo superior, por año
+
+| año | P salto | t | P placebo | t | frac. salto | t | frac. placebo | t |
+|---|---|---|---|---|---|---|---|---|
+| 2016 | +0.0640 | 1.58 | +0.0448 | 1.23 | +29.7% | -3.01 | -9.1% | 0.68 |
+| 2017 | +0.0267 | 1.07 | +0.0622 | 2.25 | +23.3% | -3.14 | +25.1% | -3.67 |
+| 2018 | +0.0586 | 1.93 | +0.0113 | 0.40 | +41.0% | -3.30 | +9.2% | -1.05 |
+| 2019 | +0.0675 | 2.39 | +0.0396 | 1.31 | +27.5% | -2.19 | +16.2% | -2.22 |
+| 2020 | +0.0693 | 3.10 | +0.0186 | 0.70 | +20.8% | -3.37 | +9.1% | -1.17 |
+| 2021 | +0.0417 | 2.03 | +0.0428 | 2.00 | +23.7% | -3.40 | +18.5% | -2.75 |
+| 2022 | +0.0013 | 0.06 | +0.0437 | 1.84 | +15.3% | -2.07 | +12.7% | -1.80 |
+| 2023 | +0.0062 | 0.27 | +0.0054 | 0.27 | -0.5% | 0.07 | +12.2% | -1.81 |
+| 2024 | -0.0260 | -0.71 | +0.0354 | 1.06 | +10.5% | -1.11 | +3.4% | -0.39 |
+| **2016-2021** | +0.0539 | 4.93 | +0.0357 | 3.13 | +25.0% | -6.26 | +12.0% | -2.50 |
+| **2022-2024** | -0.0016 | -0.11 | +0.0256 | 1.83 | +7.8% | -1.71 | +10.6% | -2.47 |
+
+## 022 — misma sesion, distinta fuente: decimo superior partido por fuente (P ya centrado en la sesion)
+
+| tramo | fuente | eventos salto | P salto | t | eventos placebo | P placebo | t |
+|---|---|---|---|---|---|---|---|
+| 2016-2020 | AV | 35487 | +0.0568 | 4.50 | 35487 | +0.0340 | 2.58 |
+| 2016-2020 | Polygon | 0 | +nan | nan | 0 | +nan | nan |
+| 2021 | AV | 7988 | +0.0448 | 2.17 | 7909 | +0.0370 | 1.66 |
+| 2021 | Polygon | 440 | -0.0135 | -0.10 | 519 | +0.1302 | 2.04 |
+| 2022-2024 | AV | 5203 | -0.0238 | -0.90 | 4272 | +0.0238 | 0.82 |
+| 2022-2024 | Polygon | 14990 | +0.0061 | 0.34 | 15921 | +0.0261 | 1.70 |
+
+## 022 — tamaño del salto por año y fuente (mediana |salto| en pb, todas las elegibles)
+
+anio  poly
+2016  0        4.7
+2017  0        4.6
+2018  0        6.6
+2019  0        6.8
+2020  0       10.3
+2021  0        7.4
+      1        6.2
+2022  0        8.0
+      1        8.0
+2023  0        6.8
+      1        6.4
+2024  0        8.0
+      1        7.0
+
+[446s] fin 022
