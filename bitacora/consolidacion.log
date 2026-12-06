@@ -1,0 +1,16 @@
+=== consolidacion arrancada 2026-12-06 16:04:30 ===
+He reescrito `bitacora/00_ESTADO.md` entero. Son unas 2.900 palabras, algo más de lo que se lee en tres minutos; lo he dejado así porque recortar más habría sacrificado números. Está sin commit. No he tocado `motor.py`, `VETOS.md` ni ninguna otra cosa.
+
+- **Qué incluye:** parte de "Lo esencial" en cinco líneas. Después vienen el objetivo con su aritmética, dónde estamos, lo medido con la fuente de cada número, el recorrido, el mapa de ejes y la pregunta abierta. Quedan al final las reglas de prueba, las trampas, las decisiones del humano y el rumbo.
+- **Lo medido:** cada cifra remite a su `res_*` o a su `contrastes/*`. Las que son estimaciones de las críticas (costes de 40-50 €/día, 30-50 €/día en el objetivo B, ±0,005σ) están marcadas como estimaciones. El Sharpe de 9 a 13 y las ~0,19σ por apuesta salen de las críticas 001, 007 y 009.
+- **El recorrido:** la pared es que cinco disparadores distintos pasan la puerta 1 con `t` de 9,6 a 21,4, y su signo queda entre −0,008σ y +0,010σ. El estado dice que la volatilidad se puede prever y la dirección no, con estos datos y a 5 sesiones. Cierra la familia y manda al eje del reloj o a dato externo. También recoge que el libro viejo perdía por β con signo cambiado (−0,43 en 2019, +0,78 en 2022) y que la cola es de estructura del libro.
+- **Mapa de ejes:** nadie ha tocado la aceleración, ni ningún dato de fuera del OHLCV.
+- **Pregunta abierta:** ¿el retorno nocturno de la 012 (+0,036σ_n, `t` 4,12) está muerto desde 2022 por el mercado o por el cambio de fuente de los minutos a mediados de 2021? La decide el placebo continuo por año, sin plaza del registro. Dejé escrita antes del número mi predicción de cuándo se cierra la línea y cuándo se reabre.
+- **Un error del estado viejo:** la media de la tabla de 2019-2025 es +3,8% (~23 €/día), no el +5,4% que decía. Esa cifra no sale de la tabla y no sé de dónde venía. Con la correcta, la distancia al objetivo es ~13 veces y no 9. Además, la fila de 2025 cruza junio de 2025, el tramo reservado, así que no cuenta como examen.
+- **Frase que desmentí:** la de que los huecos (caso NVDA) eran el mecanismo más probable detrás de 2019. Fue beta, según `contrastes/011`.
+- **Autocrítica:** dejé escrito que las pruebas 4 y 5 (volumen y calma) eran predecibles tras la 3, y que la del volumen la recomendé yo. También dejé escrito qué resultado me habría convencido de una idea de signo.
+
+La prueba n.º 7, la 012, todavía no tiene crítica mía. La he recogido en el estado como medida, sin veredicto, y sin pronunciarme sobre si muere. Mi opinión sobre la propuesta 014 (su cuenta supone ~40 apuestas independientes, y `res_008` midió un libro con sd 976 € frente a ~190 € supuestos) la dejé marcada como provisional.
+
+El examen final queda no autorizado.
+=== claude termino con 0 a las 2026-12-06 16:09:43 ===

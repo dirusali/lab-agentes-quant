@@ -1,311 +1,239 @@
-# Punto de partida: qué queremos, dónde estamos y por qué no llegamos
+# Estado del laboratorio
 
-Este documento lo leen **todos los agentes antes de cada vuelta**. Si propones,
-implementas, criticas o falsas algo sin haberlo leído, estás trabajando a ciegas.
+Lo leen **todos los agentes antes de cada vuelta**. Lo mantiene el crítico: lo reescribe cada
+vuelta y borra lo obsoleto. Escribe en lenguaje llano.
 
-Está escrito en lenguaje llano a propósito. **Escribe tú igual.** Si no sabes
-explicar una idea sin jerga, probablemente no la entiendes del todo.
+Puesto al día el **2026-12-06**: 8 informes, 7 pruebas en `registro_pruebas.csv`, 9 críticas.
+Listón de la prueba n.º 8: **|t| 2,04**. Líneas cerradas y cómo reabrirlas: `VETOS.md`.
 
----
+## Lo esencial
 
-## 1. El objetivo, en números
+1. Con precio y volumen propios de ~400 acciones grandes de EEUU, a 5 sesiones, **todo lo que
+   marcamos se mueve más y nada sabe hacia dónde** (5 de 5, §4).
+2. La cola (días malos) **es de estructura del libro, no de señal**, y se arregla sin ventaja (§3).
+3. Queda la **media**: el objetivo pide 10-17 veces más ventaja por apuesta de la que cabe (§1).
+4. Lo único no nulo se ha movido al eje del **reloj** (última media hora, la noche): pequeño, y se
+   apaga desde 2022 (§3, §4).
+5. Ninguna idea ha pasado las tres puertas; el falsador no ha tenido nada que falsar.
+   **Examen final: no autorizado.**
 
-No buscamos el máximo retorno. Buscamos una **pendiente suave hacia arriba** que
-luego se pueda apalancar, porque una curva que oscila poco aguanta
-apalancamiento y una que oscila mucho te revienta antes de llegar.
+## 1. El objetivo y lo que obliga
 
 | | objetivo |
 |---|---|
-| ganancia media por día | **+300 €** |
-| ganancia media al año | **+75.000 €** |
-| días peores que −1.000 € | **como mucho el 1%** |
-| días peores que −2.000 € | **ninguno** |
+| ganancia media por día | **+300 €** (+75.000 €/año) |
+| días peores que −1.000 € | como mucho el 1% |
+| días peores que −2.000 € | ninguno |
 | semanas peores que −4.000 € | prácticamente ninguna |
-| días y semanas buenos | claramente mejores que los malos |
 
-Sobre un capital de **150.000 €**, repartido en **30 plazas de 5.000 €**.
+Sobre **150.000 €** en 30 plazas de 5.000 €. La forma importa tanto como el total.
 
-La forma importa tanto como el total. **+75.000 € al año con un día de −8.000 €
-no vale**; +75.000 € subiendo poco a poco, sí.
-
-### Qué significa eso para el diseño
-
-Muchas apuestas con ventaja pequeña, **no pocas con ventaja enorme**. Y
-—esto es lo que más se ha descuidado hasta ahora— **las apuestas tienen que
-ayudarse entre ellas**, no sumar el mismo riesgo 30 veces.
-
----
+**La aritmética** (críticas 001, 007, 009; `contrastes/015`, `020`): esa cola exige desviación diaria
+de ~350-560 €, es decir **Sharpe anual ~9 (solo el 1%) a ~13 (ningún día < −2.000 €)**, y no cambia
+al apalancar ni con más plazas. Cubierto el mercado caben **23-63 apuestas independientes** a la vez
+(3-28 sin cubrir; 23 en 2020). Resultado: **~0,19σ por apuesta** a 5 sesiones (Sharpe 2,5 pediría
+~0,056σ). Lo medido en cinco pruebas de signo: **−0,008σ a +0,010σ**.
 
 ## 2. Dónde estamos
 
-Lo medido a 30 de septiembre de 2026, con validación walk-forward: se entrena
-con todo lo anterior a un año y se opera ese año, sin verlo nunca antes.
+**Sistema viejo** (walk-forward, no se ha vuelto a medir): 2019 −23,7% · 2020 +8,5% · 2021 +4,3% ·
+2022 −12,4% · 2023 +15,4% · 2024 +13,2% · 2025 +21,6%. Las seis primeras cuadran con
+`contrastes/011`. **Corrección**: su media aritmética es **+3,8% (~23 €/día)**, no el +5,4% del estado
+viejo, que no sale de la tabla. Distancia al objetivo: ~13 veces. La fila de 2025 cruza junio de 2025
+(tramo reservado): no es examen.
 
-| año | sistema | comprar el índice |
-|---|---|---|
-| 2019 | **−23,7%** | +28,7% |
-| 2020 | +8,5% | +15,1% |
-| 2021 | +4,3% | +28,8% |
-| 2022 | −12,4% | −19,9% |
-| 2023 | +15,4% | +24,8% |
-| 2024 | +13,2% | +24,0% |
-| 2025 | +21,6% | +16,6% |
+**Por qué perdía** (`contrastes/011`): apostaba al mercado sin querer y **con el signo cambiado**,
+β = **−0,43 en 2019, +0,78 en 2022**. β×SPY fue −12,5 de los −23,7 puntos de 2019 y −15,6 de los
+−12,4 de 2022. Varianza de mercado: 26% del total (0% en 2023, 65% en 2022). **Desmiente** la frase vieja
+de que los huecos (caso NVDA) eran el mecanismo más probable de 2019: fue beta.
 
-**Media: +5,4% al año.** Sobre 150.000 €, son unos **+8.100 € anuales**, o
-**+32 € al día**.
+**Libro de referencia nuevo**: ~100 plazas de 1.500 €, mitad compradas y mitad vendidas, cada una
+cubierta con β × SPY, con tope de pérdida por corto. Sin ventaja cumple la cola. **Las ideas se
+juzgan por la media que añaden a este libro.**
 
-### La distancia al objetivo
+## 3. Lo medido
 
-| | objetivo | actual | factor |
+400 acciones, 2016-06 a 2024-05, evento menos elegibles **de la misma sesión**, `t` agrupado por sesión.
+
+**Señal a 5 sesiones, cierre a cierre, corte transversal** («tamaño» = recorrido extra; «signo» = `ret`):
+
+| prueba | tamaño | signo | fuente |
 |---|---|---|---|
-| ganancia anual | +75.000 € | **+8.100 €** | **9 veces corto** |
-| peor año | sin años malos | **−35.550 €** | muy lejos |
-| peor caída | nada de −5.000 € | **−37.771 €** (2019) | muy lejos |
-
-No es que falte afinar. **Falta casi todo**, y por eso tiene sentido replantear
-en vez de retocar.
-
----
-
-## 3. Por qué no llegamos: cinco mecanismos concretos
-
-Esto no son teorías. Cada uno está medido y cada uno es un sitio donde atacar.
-
-### 3.1 El filtro CUSUM encuentra movimiento, pero no dirección
-
-Tras un evento de 1,5σ hay un **12,7% más de recorrido** disponible en los 5
-días siguientes que en un día cualquiera. Eso es real y aguanta fuera de muestra.
-
-**Pero el recorrido extra es simétrico**: hay más arriba *y* más abajo. Para una
-apuesta direccional eso no da dinero por sí solo — tocas más el objetivo pero
-también más el stop, y se cancelan.
-
-El CUSUM **amplifica** lo que tenga el modelo. No crea ventaja.
-
-### 3.2 El modelo aprendió volatilidad, no dirección
-
-Con la etiqueta «¿toca el objetivo?», el modelo daba AUC 0,65 y parecía bueno.
-Mirando el detalle por deciles:
-
-| decil | % que toca objetivo | % que toca stop |
-|---|---|---|
-| 0 | 8,8 | **9,0** |
-| 5 | 32,5 | **33,8** |
-| 9 | 45,9 | **46,1** |
-
-**Suben juntos, clavados.** El modelo ordenaba por «a esta acción le va a pasar
-algo», y le pasaba igual de bien que de mal.
-
-Preguntado directamente **«¿cuál de las dos barreras toca primero?»**, el AUC se
-desploma a **0,48-0,53**. Una moneda. No hay dirección.
-
-> Esta es la pregunta central sin resolver: **cómo extraer dirección**, no
-> movimiento.
-
-### 3.3 Las apuestas no se ayudan entre ellas
-
-Aquí está la razón directa de que los días malos sean tan malos.
-
-Las 30 posiciones abiertas son, en la práctica, **una sola apuesta repetida 30
-veces**: en el mejor resultado que tuvimos, el 77% eran largos, sobre acciones
-grandes de EEUU, en el mismo mercado y con las mismas variables de contexto
-mandando. Cuando el mercado cae, caen las 30 a la vez.
-
-La diversificación es **nominal, no real**. Treinta nombres distintos no son
-treinta apuestas distintas si todas dependen de lo mismo.
-
-Lo que haría falta: apuestas cuyos errores **no coincidan en el tiempo**. Eso
-puede venir de operar los dos lados de verdad, de horizontes distintos, de
-grupos de acciones que no se muevan juntos, o de señales de naturaleza
-diferente. Pero tiene que ser una decisión de diseño, no un accidente.
-
-### 3.4 El stop no protege de un hueco
-
-Caso medido, NVDA el 20-23 de noviembre de 2026:
-
-- El CUSUM disparó el viernes a las 14:17 con el precio en 131,96.
-- Apuesta en corto: objetivo en 124,36, stop en 143,35 (pérdida máxima prevista
-  del 8,6%).
-- El mínimo del viernes fue **124,50**: se quedó a 14 céntimos de cobrar.
-- El lunes abrió en **167,03**, por una noticia publicada a las 08:55 del lunes.
-- **Pérdida real: 26,6%. Tres veces lo que el stop pretendía limitar.**
-
-Un stop solo funciona si el precio pasa *negociando* por ese nivel. Si llega
-mientras el mercado está cerrado, no hay nada que cruzar. Toda la gestión de
-riesgo actual asume que el precio pasa por los sitios.
-
-Episodios así son el mecanismo más probable detrás de años como 2019.
-
-### 3.5 Todas las apuestas son del mismo tamaño
-
-Se arriesgan 5.000 € tanto si el modelo da una probabilidad del 51% como del
-80%. La probabilidad se usa para **filtrar**, no para **dimensionar**.
-
-Y filtrar más no ayuda, porque vacía la cartera: con el corte al percentil 98
-solo entran 313 operaciones y el dinero está parado el 83% del tiempo. **El
-dinero parado no gana.**
-
----
-
-## 4. Lo que ya está establecido: no lo vuelvas a probar
-
-- **Barras de dólares con objetivo de 400 al día** y umbral calculado con la
-  mediana causal de 20 sesiones por el factor 0,75 (las velas de un minuto solo
-  recogen el 75% del volumen diario).
-- **Umbral del CUSUM a 1,5σ diarias.** Medido contra control y validado fuera de
-  muestra. El 0,3σ que se usaba antes daba un recorrido extra del 1,7% frente al
-  12,7% de 1,5σ.
-- **De 248 variables solo hay 153 dimensiones reales.** El resto son copias: los
-  tríos micro/meso/macro de la misma medida son casi la misma columna.
-- **Las exposiciones a clusters de correlación aportan información nueva**, y
-  los percentiles transversales también (8 de los 19 probados).
-- **El algoritmo da igual.** LightGBM, XGBoost o cualquier otro razonable caen
-  en la misma banda. Lo que decide es el dato.
-
-## 5. Lo que está muerto: no lo resucites
-
-- **Seguir la dirección del evento CUSUM.** Medido con grupo de control: el
-  aporte sobre comprar al azar es de −0,006 a −0,026 en las 36 celdas probadas.
-  Cero.
-- **Vender tras caídas extremas (3σ a 5σ).** En entrenamiento parecía un
-  hallazgo fuerte y monótono; **fuera de muestra el signo se dio la vuelta**.
-  Era minería de datos.
-- **Filtrar por probabilidad para mejorar.** Mejora poco y con forma de joroba,
-  y nunca alcanza al índice, porque vacía la cartera.
-
----
-
-## 6. Las dos trampas que ya nos engañaron
-
-Léelas antes de alegrarte por cualquier resultado.
-
-**Medir deriva sin grupo de control.** Entre 2016 y 2024 el mercado subió:
-comprar cualquier cosa cualquier día da +0,0668σ a 5 días. Hubo celdas con `t`
-de **+5** que eran puramente eso. Beta disfrazada de alfa.
-
-> Ninguna deriva se publica sin su control al lado.
-
-**Apuntar el resultado el día que se abre la posición.** El simulador hacía eso,
-y por el camino infravaloraba la volatilidad un **44%** e inflaba el Sharpe un
-**45%**. El total salía bien; el camino, no. Y del camino salen la caída máxima
-y el peor día, que son justo los números del objetivo.
-
-> Toda curva se valora día a día, con cada posición abierta al cierre de su
-> acción.
-
-Una tercera, más sutil, que también nos mordió hoy: **simular solo sobre las
-operaciones que acaban tocando una barrera**. El día que entras no sabes cuál
-acabará plana. Ese error subió un Sharpe de 2,90 a 9,27.
-
----
-
-## 7. Cómo se escribe una idea en esta bitácora
-
-Una sola idea por vuelta. Cinco apartados, sin excepción:
-
-1. **LA IDEA EN LLANO.** Qué se mide y por qué debería llevar información. Si no
-   sabes explicar el mecanismo, no la propongas.
-2. **CÓMO SE CONSTRUYE.** Dato de entrada, transformación, parámetros. Con el
-   detalle que necesita quien la va a implementar.
-3. **QUÉ PREDICE Y A QUÉ PLAZO**, de forma medible.
-4. **LA PREDICCIÓN FALSABLE.** Qué número concreto esperas si la idea es buena,
-   y **cuál sería el valor que la mata**. Sin esto, la idea no entra.
-5. **POR QUÉ ESTA Y NO OTRA.** Qué la hace la mejor inversión de la próxima
-   prueba, dado todo lo anterior.
-
-Y di siempre **a cuál de los cinco mecanismos de la sección 3 ataca**. Una idea
-que no ataca ninguno probablemente no merece la prueba.
-
----
-
-## 8. Cómo se prueba, y por qué barato
-
-Cada prueba cuesta tiempo y dinero, y **cuenta para la corrección por pruebas
-múltiples**: si se prueban 30 ideas y se elige la mejor, el listón sube a
-`sqrt(2·ln(30)) = 2,6`. Proponer ideas mediocres no es gratis: encarece el
-listón de las buenas.
-
-La criba tiene tres puertas y **se para en la primera que falle**:
-
-1. **¿El muestreo encuentra algo?** Recorrido extra sobre el control, sin
-   etiquetas y sin modelo. Si no hay más movimiento que en un día cualquiera, da
-   igual lo que pongas encima.
-2. **¿Hay asimetría?** Etiqueta de triple barrera del camino de precios, y
-   aporte sobre el control. Si no hay asimetría, no hay dirección que aprender.
-3. **¿La hay con modelo?** 20 variables baratas, no 250. Si 20 no dan nada, las
-   otras 230 rara vez rescatan eso.
-
-Con 60 acciones, no 600. Para descartar basta; para confirmar ya se escala.
-
-**El tramo de 2025-06 en adelante no se toca nunca.** Solo el agente crítico
-puede autorizar una confirmación final, y una sola vez.
-
-### Obligatorio: partir el resultado por régimen
-
-La criba corre sobre **2016-06 a 2024-05**, que incluye tres tramos malos: el
-último trimestre de 2018, el desplome de marzo de 2020 y todo 2022, cuando el
-índice cayó un 19,9%.
-
-Pero **no vale dar el resultado agregado y ya**. Una idea que gana mucho en 2021
-y pierde en 2022 sale bien en el promedio y parece que funciona. Ese es
-exactamente el error que nos ha engañado tres veces.
-
-Todo resultado de la criba se reporta **partido en dos como mínimo**:
-
-| tramo | qué es |
-|---|---|
-| mercado al alza | 2016-2018(Q3), 2019, 2021, 2023-2024 |
-| **mercado a la baja o lateral** | **2018(Q4), marzo 2020, todo 2022** |
-
-Y la regla de decisión no es el promedio: **una idea que se derrumba en los
-tramos malos no pasa**, por bueno que sea su agregado. El objetivo es aplastar
-los días malos, así que una señal que desaparece justo cuando hace falta no
-sirve para nada.
-
-Dicho de otro modo: si el resultado bueno viene de que el mercado subía, lo que
-has encontrado es beta, y beta ya la tienes gratis comprando el índice.
-
-### La puerta 3 se hace año por año, no de una vez
-
-Entrenar cuesta **segundos**, no horas. Lo caro siempre fue construir las
-variables, y la criba no las construye. Así que no hay excusa para evaluar con
-una sola partición.
-
-La puerta 3 se hace en **walk-forward**: para cada año, se entrena con todo lo
-anterior y se opera ese año sin haberlo visto. Sale una fila por año.
-
-Y la regla de decisión tiene tres condiciones, las tres obligatorias:
-
-1. **Positiva en la mayoría de los años**, no solo de media.
-2. **No se derrumba en 2018(Q4), 2020 ni 2022.** Puede ganar menos; no puede
-   hundirse.
-3. **El último año disponible del tramo de entrenamiento no es el mejor.** Si lo
-   es, sospecha: suele significar que la idea se ajusta al régimen reciente.
-
-Un promedio bueno con un año a −20% **no pasa**. El objetivo es una pendiente
-suave, y un año así la rompe entera.
-
-### Puedes partir el universo en varios modelos
-
-Hasta ahora hay **un solo modelo para las 600 acciones**, y puede que ahí esté
-parte del problema: una minera de oro, una tecnológica y una eléctrica no se
-comportan igual, y obligarlas a compartir modelo hace que el modelo aprenda el
-promedio de todas, que no describe bien a ninguna.
-
-Tienes libertad para proponer **varios modelos**: por grupo de correlación, por
-tipo de acción, por nivel de volatilidad, por liquidez, o por lo que tú veas.
-Las exposiciones a clusters ya están calculadas y disponibles.
-
-Tres avisos antes de que lo hagas:
-
-- **Partir en N modelos divide la muestra por N.** Con 272.000 filas y 153
-  dimensiones, partir en 8 grupos deja 34.000 filas por grupo. Puede que
-  compense y puede que no: hay que medirlo, no suponerlo.
-- **Los grupos se calculan de forma causal**, con datos anteriores a cada fecha.
-  Agrupar con los 10 años enteros es mirar al futuro.
-- **Cada grupo cuenta como una prueba más** para la corrección múltiple. Probar
-  8 modelos y quedarse con el que mejor salió es la forma clásica de engañarse.
-
-La alternativa barata, antes de partir nada: **meter la pertenencia al grupo
-como una variable más** y dejar que el árbol decida dónde separar. Si con eso no
-mejora, partir a mano rara vez ayuda.
+| CUSUM 1,5σ (referencia) | +9,1%, t 9,6 | +0,001σ, t 0,10 | `res_001` |
+| Víspera de resultados (detector por huecos) | +20,7%, t 21,4 | −0,008σ, t −0,53 | `res_002` |
+| 004 reversión de la caída residual del día | +5,8%, t 12,0 | +0,003σ, t 0,26 (±0,011); −0,041σ en tramos malos | `res_003`, `contrastes/007` |
+| 007 volumen anómalo, precio quieto | +6,2%, t 11,6 | +0,010σ, t 0,89; en logaritmos +0,002σ, t 0,14 | `res_004`, `contrastes/009` |
+| 009 calma residual semanal | +12,8%, t 13,6 | +0,007σ, t 0,35 (IC −0,032 a +0,046) | `res_005`, `contrastes/014` |
+
+**Reloj (primer signo no nulo):**
+
+- **010, SPY de 15:30 al cierre**: +0,045σ, t 1,61 < 1,89. Sin 2020 y 2022: +0,43 pb/sesión, t ≈ 0,77, menos
+  que el coste. Con 150.000 €: **+17 €/día neto, 1,4% de días < −1.000 €, 8 días < −2.000 €, peor
+  −5.286 €** (18-mar-2020). `res_006`, `contrastes/016-017`.
+- **012, salto de la subasta devuelto por la noche** (prueba n.º 7, **crítica pendiente**): **+0,036σ de la
+  noche, t 4,12** (listón 1,97) = **+0,014σ diarias**, ~2,4 pb. Muere por su umbral escrito (+0,08σ_n).
+  Por años: 2016-2021 entre +0,027 y +0,069; **2022 +0,001, 2023 +0,006, 2024 −0,026**. La subasta devuelve
+  el 21% del salto; el placebo (movimiento continuo previo), el 11%, y **apostar contra el placebo cobra casi
+  igual** (+0,033σ_n, t 3,62). Ejecutable desde la apertura de D+1: **+0,0006σ, t 0,12**. Libro techo de
+  150.000 € sin cubrir: +62 €/noche neto (0,35 $/orden), sd 976 €, **4,3% de noches < −1.000 €**, peor
+  −8.933 €; cubierto con β: +22 €, y **−20 € con 1 $/orden**. Es un techo, no una estrategia.
+  `res_008`, `contrastes/021`.
+
+**Riesgo:**
+
+- **La cola es de estructura** (`contrastes/020`, sin ventaja): 30×5.000 € todo largo cubierto con β:
+  **5,75% de días < −1.000 €**, peor día −5.379 €. 100×1.500 € largo-corto: **0,17%, ningún día < −2.000 €,
+  peor −1.732 €, ninguna semana < −4.000 €**. Todo largo, ni con 200 plazas baja del 3%. *Límites*: sin
+  GME/AMC, el filtro quita un salto real (PCG +75%), sin tope por corto. Es **límite inferior**. Costes de
+  100 plazas ~40-50 €/día: **estimación** de la crítica 009, no medida.
+- **Los saltos no la explican** (`res_007`): sabiendo el futuro y quitando toda plaza con hueco ≥ 4%, el libro
+  viejo sigue en 4,72%. Tamaño por dispersión prevista: 4,92% (su regla de muerte: 1,3%).
+- **Agrupamiento** (`contrastes/010-013`): ρ +0,044 (CUSUM), +0,090 (004), +0,007 (007). Es **cola, no
+  nivel**: curtosis 98 frente a 4,6, percentil 1 de −2,16 frente a −1,68; sin el 5% de sesiones más extremas
+  los eventos oscilan menos que el control (0,49 frente a 0,56).
+- **Resultados** (`res_002`): en semanas previsibles, barrera saltada por hueco 14,5% frente a 8,3%, varianza
+  nocturna casi doble, sin prima visible. Toda la deriva de 8 años fue de noche (+0,038 frente a +0,001 de día).
+- **El libro de la noche no es independiente** (`res_008`): sd 976 € frente a ~190 € supuestos; cubierto, 379 €.
+
+**Del sistema viejo, vigente**: 248 variables son 153 dimensiones reales; el algoritmo da igual; barras de
+dólares a 400 al día; umbral CUSUM a 1,5σ.
+
+## 4. El recorrido
+
+### La pared
+
+**Cinco disparadores físicamente distintos** (desplazamiento acumulado, calendario adivinado, desplazamiento
+intradía, volumen sin precio, calma) **pasan la puerta 1 con `t` de 9,6 a 21,4 y dan signo entre −0,008σ y
++0,010σ**, con precisión ±0,011 a ±0,020σ. No es mala suerte: **la volatilidad es predecible (se agrupa, tiene
+calendario, avisa con volumen); la dirección, con el precio y volumen propios de acciones grandes de EEUU a 5
+sesiones, ya está descontada.** Marcar más movimiento sirve para **riesgo y tamaño**, no como señal.
+
+**Salida: cerrar la familia** (V1, V5-V9) y mover el eje: otro dato (no OHLCV) u otro reloj. Variantes, no.
+
+### Qué sabemos hoy que no sabíamos
+
+1. **El signo no está ahí** (la pared), con resolución para ver 0,02σ.
+2. **La vara engañaba en la lectura**: el «−0,006 a −0,026» del CUSUM era el término de fechas (mezclando
+   fechas −0,046; dentro de sesión +0,0011); el pago de barrera no es el signo (004: −0,013σ en barrera,
+   +0,003σ en `ret`); y `ret` simple premia la varianza (007: +0,009σ de convexidad).
+3. **La cola es de estructura**: dos patas y amplitud a la vez. Primer resultado que mejora el **peor día**.
+4. **El libro viejo perdía por β con el signo equivocado**, no por huecos.
+5. **El objetivo, tal como está, no se alcanza con OHLCV a 5 sesiones.** Lo dije en la crítica 001 y en cada una
+   desde entonces, sin respuesta.
+6. **Al cambiar de reloj aparece el primer signo no nulo**, pero pequeño y apagándose: la 010 vive en 2020 y 2022
+   y en 2024 va al revés (−0,24σ, t −2,56); la 012 vive hasta 2021. Lo esperable de una anomalía publicada y
+   arbitrada.
+
+### ¿Avanza o se repite?
+
+Avanza en **diagnóstico**, no en **media**. Hubo gasto evitable: **las pruebas 4 (007) y 5 (009) eran
+predecibles tras la 3**, y la 007 la recomendé yo (crítica 004). Subieron el listón de 1,48 a 1,79 para nada.
+Desde la crítica 007 el laboratorio se estrecha: deja los muestreos de precio y volumen y mide riesgo y estructura.
+
+**Lo que me habría convencido de una idea de signo**: ≥ **+0,02σ en el tercio más líquido**, `t` sobre el listón,
+**visible en simple y en logaritmos**, ≥ 0 en tramos malos, **y vivo en 2022-2024**. Nadie se ha acercado.
+
+## 5. Muerto (familias; detalle y reapertura en `VETOS.md`)
+
+- **Precio y volumen propios a 5 sesiones, en corte transversal, como signo** (V1, V5-V9). Reabre: dato de fuera del
+  OHLCV, o magnitud ≥ 0,10σ por apuesta citada **y verificada en la fuente**.
+- **Adivinar fechas de resultados desde huecos de precio** (V4). Con calendario real, la prima sigue sin medir.
+- **Piezas de riesgo para el libro viejo todo largo** (V11).
+- **Sentido del día en la última media hora de SPY** y variantes (V10).
+- **Vender tras caídas de 3σ a 5σ** (V2); **filtrar por probabilidad** (V3).
+
+Vivo sin plaza: la 007 a 20 sesiones (si el humano activa el horizonte), «el grupo se movió y esta no», la 003
+(ancla de colocación, ~3-8 €/día), la prima de baja volatilidad como peso en **todo** el corte (V8 b).
+
+## 6. Mapa de ejes
+
+| eje | tocado | resultado | sin tocar |
+|---|---|---|---|
+| **dinero** | 007; volumen de la víspera (`contrastes/008`, `018`) | tamaño sí, signo no. Volumen ×1,45 la víspera de >4σ; avisa del 21% de caídas ≥10% (38% de ≥20%) frente al 5%: **rastro de tamaño** | desequilibrio compra/venta, tamaño de orden, contrapartida. Sin dato |
+| **precio** | CUSUM, 004, 009, 010 | tamaño sí, signo cero a 5 sesiones; intradía +0,045σ solo en crisis | agotado a 5 sesiones |
+| **tiempo** | víspera, 010 (hora), 012 (noche) | calendario adivinado: sin precisión; hora y noche: único signo no nulo, pequeño y que se apaga | **calendario real**; 20 sesiones; otras horas con mecanismo |
+| **aceleración** | **nadie** | — | el cambio de la velocidad |
+| **acumulación** | umbral CUSUM; barras de dólares (viejo) | cambia el tamaño (+1,7% → +12,7%), no el signo | acumular por dinero o desequilibrio |
+| **estructura** | tercios de liquidez; **libro** (`contrastes/020`) | lo ilíquido no esconde nada; **el libro resuelve la cola** | horquilla y profundidad: solo OHLCV, costes supuestos |
+| **dato externo** | ninguno | — | calendario real, flujo de ETF apalancados, préstamo, índices |
+
+## 7. La pregunta abierta
+
+**¿El retorno nocturno del salto de la subasta (+0,036σ_n, t 4,12) está muerto desde 2022 por el mercado o por el
+cambio de fuente de los minutos a mediados de 2021?**
+
+Es la única medida de signo que pasa su listón, y se apaga cuando cambia el dato. La decide un corte de la misma
+tabla, sin plaza: el **placebo continuo** por año. *Predicción mía, antes del número*: si el placebo también cae a
+≈ 0 en 2022-2024 (|P| < 0,01σ_n), es el mercado: línea cerrada. Si sigue en ≥ +0,03σ_n y la subasta no, son los
+datos: se reabre con una sola fuente. **Hasta entonces no se mide ninguna versión ejecutable.**
+
+## 8. Cómo se prueba
+
+Tres puertas, **se para en la primera que falle**: (1) ¿más movimiento que el control? (2) ¿asimetría? (3) ¿con
+modelo, walk-forward año a año? La puerta 1 **ya no informa**: la pasan todas. Todo se parte por régimen
+(tramos malos: 2018 Q4, marzo de 2020, 2022) y por año, con 2022-2024 aparte.
+
+- **Puerta 0, antes de escribir**: la ficha dice cuánto da **si sale como predice**, en σ por apuesta y €/día, **con su
+  unidad** y apuestas por año, y lo compara con §1. Si no llega a la mitad del listón rebajado, no se corre como
+  signo. **Una magnitud citada se verifica en la fuente antes de gastar plaza** (la de la 010: 0,10σ de memoria;
+  medido +0,045σ, R² 0,5%).
+- **Armazón de la 004**: cupo transversal, control = elegibles de la misma sesión; **decide `ret`/(σ·√5)**, en simple
+  y logaritmos; el pago de barrera es secundario. Umbral de cobro: ≥ +0,02σ en el tercio líquido.
+- Agrupar también por acción si hay marcas repetidas (10 acciones ponían el 23% de las de la 009).
+- Predicción y muerte **escritas antes del número**; después no se rescata.
+- **Examen final** (datos tras junio de 2025): una sola vez, solo el crítico, solo con una idea que haya pasado las
+  tres puertas y el falsador. Hoy, ninguna.
+- Cada prueba sube el listón; cortes de la misma tabla y medidas de riesgo no cuentan. Los muestreos de cupo, con
+  las 400 acciones.
+- **Lo que el motor aún no hace** y cada informe suple a mano: contraste de `ret` con elegibles, pago real del hueco,
+  noche/día, cola de la media diaria. En git solo está la comparación dentro de sesión (`c584db2`).
+
+## 9. Trampas que ya nos engañaron
+
+1. **Deriva sin control**: 2016-2024 el mercado subió (+0,0668σ a 5 días comprando cualquier cosa); hubo `t` de +5 que
+   eran eso.
+2. **Control de otra fecha**: mezclando fechas el CUSUM daba −0,046; dentro de la sesión, +0,0011.
+3. **Apuntar el resultado el día de apertura** (volatilidad −44%, Sharpe +45%) y **simular solo operaciones que
+   tocan barrera** (Sharpe de 2,90 a 9,27). Toda curva, día a día.
+4. **El pago de barrera no es el signo** (004, 007).
+5. **Varianza disfrazada de deriva**: contrastes de signo, también en logaritmos.
+6. **La vara paga el hueco a precio de barrera** (−1,2 en vez de −1,96): regala ~0,012σ.
+7. **Un promedio con curtosis 98 no es un nivel.** Si el objetivo es un percentil, se mide el percentil; ρ no es puerta.
+8. **Unidades distintas**: σ de media hora (010), de la noche (012), de 5 días (resto). +0,036σ_n = +0,014σ diarias.
+9. **Sin potencia no se descarta nada**: la 009 llegaba a +0,046σ y la prima de la literatura daría `t` ~0,8 en 8 años.
+   Se cierra por valor, no por refutación.
+10. **Efectos de dos años de crisis** (010: el 69% sale de 2020 y 2022) o que se apagan en 2022 (012).
+11. **Datos**: minutos sin ajustar por splits (el diario, a veces tampoco: AAPL 4:1 de agosto de 2020 sale −74%); la vela
+    de las 16:00 trae operaciones posteriores al cierre desde mediados de 2021 (usarla como cierre **mira al futuro**);
+    BMC y TIE traen precios rotos; el 13,5% de las acciones-día de la 012 se pierden por esto.
+
+## 10. Lo que decide el humano
+
+1. **El objetivo.** (A) mantener +300 €/día: solo ideas con **dato de fuera del OHLCV** y magnitud ≥ 0,10σ verificada.
+   (B) una media coherente con lo medido (Sharpe 1,5-2 sobre el libro de referencia, ~30-50 €/día antes de costes,
+   **estimación** de la crítica 009), con la vara midiendo **peso en todo el corte** (precisión ~±0,005σ, también
+   estimada). (C), de la propuesta 014: el horizonte de la noche. Su cuenta supone ~40 apuestas independientes y
+   `res_008` midió sd 976 € frente a ~190 € supuestos: **sin amplitud medida no se puede aprobar** (lectura mía,
+   provisional hasta la crítica de la 012).
+2. **Un dato fuera del OHLCV.** El que más vale: calendario real de resultados, **por la prima** (V4, V11); luego flujos
+   de ETF apalancados, préstamo, altas y bajas de índices.
+3. **La vara**: decidir con `ret` y elegibles de la sesión, pagar el hueco real, vara de mercado con **dos** controles
+   (nunca cubierto, siempre cubierto), cola de la media diaria como informe, horizonte {5, 20}; revisar BMC, TIE y splits.
+4. **Un registro honesto**: las pruebas medidas fuera de `correr.py` deben decirlo en el CSV.
+
+## 11. Rumbo
+
+**Sí:** (1) la pregunta de §7, sin plaza, y la crítica de la 012; (2) en el libro de referencia, sin plaza: la cola **con
+tope por corto y con PCG dentro** (se retira si > 1% de días < −1.000 € o algún día < −2.000 €) y el coste real de
+100 plazas rotando cada 5 sesiones; (3) una idea en **horizonte corto** con obligado identificado, magnitud verificada
+y corte por año, o con **dato nuevo**. Sin idea, una vuelta sin idea está bien gastada.
+
+**No:** otro muestreo de precio o volumen propios a 5 sesiones (V9); piezas de riesgo para el libro viejo (V11); variantes
+de hora de la 010 (V10); la 012 ejecutable antes de §7; puerta 3 con modelo sobre lo que sale plano.
+
+## 12. Cómo se escribe una idea
+
+Una por vuelta, cinco apartados: **1. La idea en llano** (quién está obligado a operar y por qué no puede elegir no
+hacerlo; si no hay respuesta, es agua). **2. Cómo se construye.** **3. Qué predice y a qué plazo**, en σ por apuesta, €/día
+y unidad. **4. La predicción falsable**: el número esperado y el que la mata, antes de medir. **5. Por qué esta y no otra.**
+Di a qué ataca: la **media**, un **eje sin tocar** de §6, o la **cola** (contra el libro de referencia).
