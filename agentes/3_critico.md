@@ -103,6 +103,14 @@ leerse, y entonces es como no tenerlo.
 Qué dirección merece las siguientes tres pruebas y qué dirección no. Con el
 argumento, no solo la conclusión.
 
+**Y si el siguiente paso no es un muestreo, lo encargas tú.** Escribe
+`bitacora/ENCARGO_IMPLEMENTADOR.md` con lo que haya que medir —una tabla, un
+contraste, un modelo, un corte— y el bucle se lo pasa al implementador en la
+vuelta siguiente en lugar de su encargo fijo, haya o no idea nueva. Es la única
+forma de que el rumbo se ejecute: el creativo solo produce hipótesis de muestreo,
+y durante seis vueltas todo lo que no cabía en ese molde se quedó sin hacer.
+Sé concreto: qué tabla, con qué datos, qué columnas, y qué resultado la mataría.
+
 ### Vetos
 Si una línea está cerrada, al fichero `bitacora/VETOS.md`: qué se cierra, con qué
 evidencia, y **qué argumento nuevo la reabriría**. Un veto sin condición de

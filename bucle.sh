@@ -100,8 +100,17 @@ vueltas_hoy() {
 ya_medido() {
   local h; h="$(md5sum "$1" 2>/dev/null | cut -c1-12)"
   [ -z "$h" ] && return 1
-  if grep -qs "$h" "$BITACORA/huellas.txt"; then return 0; fi
-  echo "$h  $1" >> "$BITACORA/huellas.txt"; return 1
+  grep -qs "$h" "$BITACORA/huellas.txt"
+}
+
+# La huella se apunta cuando la prueba se ha medido DE VERDAD, no al mirarla.
+# Antes se apuntaba dentro de `ya_medido`, asi que un muestreo que no llegaba a
+# correr quedaba marcado como medido y no se podia volver a intentar nunca. Lo
+# encontro el critico con la 015.
+apuntar_huella() {
+  local h; h="$(md5sum "$1" 2>/dev/null | cut -c1-12)"
+  [ -z "$h" ] && return 0
+  grep -qs "$h" "$BITACORA/huellas.txt" || echo "$h  $1" >> "$BITACORA/huellas.txt"
 }
 
 # --------------------------------------------------------------------------
@@ -156,14 +165,24 @@ limpiar() {
   for m in criba/muestreos/*.py; do
     [ -e "$m" ] || continue
     case "$m" in */cusum_15.py) continue ;; esac
-    if [ -n "$informe" ] && [ -f "$informe" ] && ! grep -q "^## El muestreo que se midio" "$informe"; then
-      { echo; echo "## El muestreo que se midio"; echo;
-        echo "Pegado aqui al terminar la vuelta: el fichero se borra para no acumular,";
-        echo "y con esto el informe se basta solo para reproducir la prueba.";
-        echo; echo '```python'; cat "$m"; echo '```'; } >> "$informe"
-      log "  $(basename "$m") guardado dentro del informe"
+    if [ -n "$informe" ] && [ -f "$informe" ]; then
+      if ! grep -q "^## El muestreo que se midio" "$informe"; then
+        { echo; echo "## El muestreo que se midio"; echo;
+          echo "Pegado aqui al terminar la vuelta: el fichero se borra para no acumular,";
+          echo "y con esto el informe se basta solo para reproducir la prueba.";
+          echo; echo '```python'; cat "$m"; echo '```'; } >> "$informe"
+        log "  $(basename "$m") guardado dentro del informe"
+      fi
+      apuntar_huella "$m"
+      rm -f "$m"
+    else
+      # Sin informe, la prueba NO se ha hecho: el muestreo se guarda en vez de
+      # borrarse, y no se apunta su huella. Antes se perdia el trabajo del
+      # creativo y ademas quedaba marcado como medido.
+      mkdir -p "$BITACORA/muestreos_sin_medir"
+      mv -f "$m" "$BITACORA/muestreos_sin_medir/" 2>/dev/null \
+        && log "  $(basename "$m") no se ha medido: guardado en muestreos_sin_medir/"
     fi
-    rm -f "$m"
   done
   rm -rf criba/__pycache__ criba/muestreos/__pycache__ 2>/dev/null
   rm -f /tmp/criba*.txt /tmp/u*.txt /tmp/q*.txt /tmp/r.txt /tmp/res*.txt 2>/dev/null
@@ -217,12 +236,30 @@ la midas tu."
     continue
   fi
 
-  log "-- 2/4  el implementador la mide"
-  agente "$TOPE_MINUTOS_CRIBA" 2_implementador.md \
-    "Coge la idea mas reciente de bitacora/ideas/ que no tenga informe. Comprueba
+  # El encargo del paso 2 estaba fijo en "corre esto por la criba", asi que todo
+  # lo que no fuera un muestreo -una tabla, un modelo, un contraste del rumbo- no
+  # se podia ejecutar y la vuelta salia en blanco: cuatro de seis seguidas. Ahora
+  # el critico puede dejar escrito el encargo del dia y manda sobre el fijo.
+  # Lo diagnostico el, en la propuesta 018.
+  ENCARGO="$BITACORA/ENCARGO_IMPLEMENTADOR.md"
+  if [ -s "$ENCARGO" ]; then
+    log "-- 2/4  el implementador ejecuta el encargo que dejo el critico"
+    agente "$TOPE_MINUTOS_CRIBA" 2_implementador.md "$(cat "$ENCARGO")
+
+Cuando acabes, deja lo que hayas medido en fichero (un res_*.md si es una prueba
+de la criba, o un contraste en bitacora/contrastes/ si es una tabla o un modelo)."
+    mv -f "$ENCARGO" "$BITACORA/encargos_hechos_$(date '+%Y%m%d_%H%M').md" 2>/dev/null
+  elif [ -z "$nuevo" ]; then
+    log "-- 2/4  no hay muestreo nuevo ni encargo del critico: el implementador no trabaja"
+  else
+    log "-- 2/4  el implementador la mide"
+    agente "$TOPE_MINUTOS_CRIBA" 2_implementador.md \
+      "Coge la idea mas reciente de bitacora/ideas/ que no tenga informe. Comprueba
 que no mira al futuro y que no esta ya en el registro. Correla con la criba a 400
 acciones, que es lo que hace que la puerta 3 tenga muestra: con 60 no corria nunca.
-Tarda unos 26 minutos. Añade tu Lectura del implementador al final del informe."
+El plazo ya no es fijo: usa --horizonte con el que pida la idea. Tarda unos 26
+minutos. Añade tu Lectura del implementador al final del informe."
+  fi
 
   verificar_vara
 
