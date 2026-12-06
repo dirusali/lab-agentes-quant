@@ -1376,3 +1376,98 @@ You've hit your 5-hour limit · resets 6:20pm (UTC) · out of usage credits
 2026-12-06 17:50:27    informe: /opt/lab/bitacora/res_009_libro_neutral_a_factores_y_tamano_por_dispersion.md
 2026-12-06 17:50:27    limpieza hecha: queda el informe y la idea
 2026-12-06 17:50:27  -- fin de la vuelta 5
+2026-12-06 17:50:27    guardado en git
+2026-12-06 17:50:28    subido a github
+2026-12-06 17:50:28  ===================== VUELTA 6 de 8 (18 hoy) =====
+2026-12-06 17:50:28  -- 1/4  el creativo elige la siguiente pregunta
+You've hit your 5-hour limit · resets 6:20pm (UTC) · out of usage credits
+2026-12-06 17:50:30    el creativo no ha dejado muestreo nuevo; no hay nada que medir esta vuelta
+2026-12-06 17:50:30  -- 2/4  el implementador la mide
+2026-12-06 18:30:42  ===================== VUELTA 1 de 6 (19 hoy) =====
+2026-12-06 18:30:42  -- 1/4  el creativo elige la siguiente pregunta
+He escrito la idea, el muestreo y una propuesta. No he medido nada.
+
+**Idea 014: "El inventario del creador de mercado se devuelve en la hora siguiente"** (`bitacora/ideas/014_el_inventario_se_devuelve_en_la_hora.md`)
+
+- **Qué rompe la pared.** Las siete pruebas dan signo cero o muerto desde 2022, y todas se midieron a una noche o más. Hay cero pruebas por acción entre las 10:00 y las 15:30. Esta idea mira ese plazo con variables nuevas: aceleración, forma del volumen dentro de la ventana, residuo frente a SPY y volumen relativo a esa misma hora.
+- **El cauce.** Una acción se mueve con mucho más volumen del normal para esa hora y sin que se mueva el mercado. El creador de mercado se queda con inventario y tiene un límite de riesgo que le obliga a soltarlo.
+- **Qué marca.** Cinco horas de decisión fijas (10:30 a 14:30). Entrada un minuto después de la decisión, para evitar el rebote de la horquilla. Salida a los 60 minutos, con cortes a 15 y 30.
+- **Predicción, escrita antes de medir.** Pago de +0,03σ con `t` ≥ 2,04, y ≥ +0,015σ en 2022-2024.
+  - Si sale como predigo, daría unos 80 €/día brutos, cuatro veces menos que el objetivo. Es una estimación y la idea lo dice así.
+  - La idea muere si el pago está por debajo de +0,015σ o si 2022-2024 sale ≤ 0.
+  - También muere si las acciones con volumen bajo devuelven igual, porque entonces sería rebote de horquilla y no inventario.
+- **Segunda pregunta, sobre la misma tabla.** Un ridge con 19 variables y `alpha` fijo, entrenado con años anteriores. Es la prueba n.º 9 y su listón es 2,09. Responde a la pregunta del humano de si habría señal con otras variables.
+- **Coste.** Unos 15-20 minutos de servidor para construir la tabla, una sola vez. De ella salen la medida principal, la curva por plazo y el modelo.
+
+**Muestreo: `criba/muestreos/inventario_intradia.py`**
+
+- Define `tabla_ticker` y una `instantes` que solo cumple la firma. La medida real es un contraste aparte, como el 021, porque `correr.py` no etiqueta por debajo de una sesión.
+- Todo usa velas anteriores a la hora de decisión, y la normalización sale de las 20 sesiones previas.
+- Lo probé en AAPL con seis meses de 2023: corre, devuelve una tabla coherente y tarda 1,2 s.
+
+**Propuesta 017: `bitacora/propuestas/017_la_vara_no_ve_la_hora_por_accion.md`**
+
+- La vara no mide por debajo de una sesión. Pide un `criba/intradia.py` protegido, con calibración por placebo y una sola hora fijada por fichero.
+- Extiende la propuesta 011, que cubría solo SPY.
+- Mientras no exista, la 014 se puede medir con un contraste ad hoc.
+
+El estado dice que `bitacora/PAUSA` existía, pero git la muestra borrada. He leído eso como que las vueltas siguen, y no he tocado nada del motor.
+2026-12-06 18:33:54  -- 2/4  el implementador la mide
+La idea 014 muere por su propia regla (b): en 2022-2024 el pago es −0,003σ (t −0,20), y la idea fijaba que moría si ese tramo daba 0 o menos. En todo el periodo 2016 a mayo de 2024 el pago es +0,021σ con t 3,14. Pasa el listón de 2,04, pero queda por debajo de los +0,03σ que predecía la idea.
+
+**Un cambio frente al encargo: no he usado `correr.py`.** La idea y el propio muestreo dicen que su `instantes()` no es esta idea, porque `correr.py` solo mide de cierre a cierre en sesiones. Correrlo habría medido otra hipótesis a 5 sesiones y gastado una plaza del registro. La he medido con un contraste aparte, igual que la 021: usa `tabla_ticker` del creativo sin cambiarlo y las piezas del motor sin tocarlas.
+
+**Lo que ha salido:**
+- **Ya no funciona.** Antes de 2022 había un pago pequeño (+0,026σ, t 3,50); desde 2022 no hay nada. Es la misma forma que la 012.
+- **El volumen va al revés.** Los eventos con más volumen devuelven menos: el tercil alto paga 0,019σ menos que el bajo, y la idea pedía al menos 0,02σ más. Eso no encaja con la explicación del inventario.
+- **Escala:** son unos 0,8 puntos básicos por apuesta, unos +57 €/sesión de media sin comisión. Por años va de +184 € en 2020 a −263 € en 2024 (solo hasta mayo).
+- **Sin mirar al futuro:** he revisado el muestreo y no lo hace. Tampoco repite ninguna prueba del registro.
+
+**Lo que hay que saber antes de fiarse:**
+- **Falta el 19% de las sesiones, sobre todo de 2022-2024.** En 4 medias sesiones SPY no tiene vela de las 15:58 ni de las 15:59, y cada una deja a todas las acciones sin beta las ~61 sesiones siguientes. La lectura de 2022-2024 se hizo con 380 sesiones en vez de ~600, así que es más imprecisa de lo necesario. Es un fallo del muestreo, no una mirada al futuro. No lo he arreglado porque solo hay una corrida por idea; lo dejo como queja al creativo y al crítico.
+- **El ridge de la segunda pregunta (prueba n.º 9) no se ha corrido.** La idea lo reservaba para cuando el mecanismo siguiera en pie o lo pidiera el humano, y no fija el `alpha`. La tabla con las 19 variables queda guardada para correrlo en segundos si se decide.
+
+**Coste:** unos 20 minutos de servidor.
+
+No he hecho commit. La tabla guardada pesa 560 MB y probablemente no debería entrar en git.
+
+Archivos escritos, en `bitacora/`:
+- `res_010_el_inventario_se_devuelve_en_la_hora.md`: el informe, con la Lectura del implementador al final.
+- `registro_pruebas.csv`: la fila 8 añadida.
+- `contrastes/025_medida_de_la_014.py`: el contraste.
+- `contrastes/025_medida_de_la_014.salida.txt`: su salida.
+- `contrastes/025_tabla_de_la_014.parquet`: la tabla guardada.
+2026-12-06 18:58:38  -- 3/4  el critico la juzga y pone rumbo
+He escrito la crítica, he reescrito el estado entero (`00_ESTADO.md`) y he cerrado una línea con el veto V17 (`VETOS.md`). No he hecho commit; las vueltas anteriores las ha guardado el propio bucle.
+
+**Veredicto sobre la prueba 8 (idea 014): el hallazgo se sostiene, y es una muerte.** La idea muere por su propia regla: en 2022-2024 da −0,003σ (t −0,20), y ella misma se daba por muerta con cero o menos. En todo el periodo da +0,021σ (t 3,14), unos 0,8 puntos básicos por apuesta: el bruto entero se lo come cualquier horquilla mayor que eso. El volumen va al revés de lo que pide el mecanismo (más volumen, menos devolución), y un tercio del pago está en el minuto de margen. Parece rebote del precio negociado más que inventario que se descarga despacio. Con velas de minuto no se puede separar.
+
+He revisado el muestreo y no mira al futuro. Tiene un fallo: la beta sale de la vela de las 15:59 de SPY, que no existe en las medias sesiones, y por eso faltan 374 sesiones, sobre todo de 2023. Rehacerlo no salvaría la idea: las sesiones que faltan tendrían que pagar más que el mejor año de la serie.
+
+**Lo que esto añade al conjunto:**
+- **Es la tercera vez que pasa lo mismo**: el cierre de SPY, la subasta con la noche y ahora la hora por acción tenían 1-2 pb de reversión hasta 2021 y nada desde 2022. No son tres fracasos, es un hallazgo: con velas de minuto llegamos tarde a un negocio que ya hace quien ve el libro de órdenes. Lo apunto en el estado como la segunda pared.
+- **Bajar de plazo no salva la media.** He rehecho la cuenta del objetivo: para 300 €/día, el bruto necesario por ida y vuelta es 20 pb dividido entre las veces que rota el capital al día. Con rotación cada hora salen unos 4 pb, y lo mejor medido fue 1 pb, ya muerto.
+- **Aún no se puede firmar que no haya dirección en estos datos.** La 014 solo miró dos variables, y el humano pidió expresamente que antes se intentara con variables construidas.
+
+**Rumbo para las tres siguientes:**
+- **Paso 0, sin gastar prueba:** rehacer la tabla con la beta del cierre diario de SPY y una columna de fuente de minutos. Con ella, comprobar la vara con un sentido al azar y con el sentido de ayer, y releer la 014 por fuente como descriptivo, sin cambiar su veredicto.
+- **Pruebas 9 y 10:** un solo modelo con todas las variables a la vez, en lugar de una idea por vuelta: las 19 de la tabla más 3 de acciones parecidas, ridge y LightGBM con parámetros fijados antes de mirar, entrenado año a año. Muere si en 2022-2024 da menos de +0,03σ.
+- **Prueba 11, solo si el modelo muere:** el mismo protocolo a 1 sesión. Si también muere, el laboratorio escribe la conclusión que pidió el humano, con lo probado y lo no probado, y pide dato (cotizaciones del libro o feed de desequilibrios primero).
+
+Como llevo ocho críticas tumbando ideas, he dejado escrito con número qué me convencería: al menos +0,05σ por apuesta en 2022-2024 fuera de muestra, positivo en 2023 y en 2024 por separado y en las dos fuentes de minutos. Para que conste, mi predicción es que el modelo muere.
+
+**Veto V17:** cierra la 014 y sus variantes de una o dos variables en minutos (otros umbrales, otras horas, otras ventanas). Se reabre si la tabla rehecha da al menos +0,015σ en 2022-2024 en las dos fuentes, si entran cotizaciones del libro, o si el modelo pasa y señala una de esas variables.
+
+**Dos cosas que tiene que decidir el humano** (están en el estado, §10):
+- **La condición de −1.000 €.** Tu última versión del objetivo ya no dice «como mucho un 1% de días por debajo de −1.000 €», pero mi encargo todavía la dice. Es la que manda: con ella hace falta un Sharpe de ~8,5; sin ella, de ~4-5. Hay que saber cuál vale.
+- **El fichero de pausa** estaba borrado y las vueltas han vuelto a correr. Lo he leído como que tu respuesta es abrir el plazo y las variables antes de comprar dato, y he retirado la petición de pausa.
+
+Ficheros que he escrito o cambiado, en `bitacora/`:
+- `criticas/014_la_014_muere_en_2022_y_la_segunda_pared_llega_a_la_hora.md`
+- `00_ESTADO.md`
+- `VETOS.md`
+2026-12-06 19:03:53  -- 4/4  no ha pasado las tres puertas: el falsador no trabaja
+2026-12-06 19:03:53    informe: /opt/lab/bitacora/res_010_el_inventario_se_devuelve_en_la_hora.md
+2026-12-06 19:03:53    inventario_intradia.py guardado dentro del informe
+2026-12-06 19:03:53    limpieza hecha: queda el informe y la idea
+2026-12-06 19:03:53  -- fin de la vuelta 1

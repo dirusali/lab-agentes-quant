@@ -383,3 +383,32 @@ secundario. No cambia ningún veredicto pasado: la 004 muere igual por su medida
 - **Lo reabriría:** (a) que la **calibración** de la referencia sobre el universo corregido (sin subir el
   listón; predicción en la crítica 013) dé signo > +0,02σ con `t` sobre el listón; (b) una razón física
   escrita por la que las acciones L-Z se comporten distinto de las A-K (no la hay que yo vea).
+
+## V17 — Reversión o continuación intradía por acción con una o dos variables de OHLCV de minutos (crítica 014)
+
+- **Qué se cierra:** la idea 014 y sus variantes de un solo cauce: otros umbrales de |z| o de volumen relativo,
+  otras horas de decisión (o «solo las 12:30-14:30», que salió mejor y se elegiría con el resultado delante),
+  otra ventana (15, 30, 120 minutos), otra salida, solo al alza o solo a la baja, la aceleración, la distancia al
+  VWAP o la posición en el rango del día **como señal suelta**, y la «continuación» con las mismas variables.
+- **Evidencia:** `res_010` / `contrastes/025` (prueba n.º 8). +0,021σ de la ventana (t 3,14) en 2016-2024, ≈ 0,8
+  pb por apuesta. **2016-2021 +0,026σ (t 3,50); 2022-2024 −0,003σ (t −0,20)**, años en escalera (2022 +0,005,
+  2023 −0,007, 2024 −0,027). Dosis al revés (tercil alto − bajo −0,019σ). Un tercio del pago está en el minuto de
+  margen. Es la **tercera vez** que una reversión de corto plazo con OHLCV de minutos vive hasta 2021 y muere en
+  2022 (010, 012, 014; V10, V12). Aunque viviera, con rotación horaria el objetivo pide ~4 pb (0,10σ) por apuesta,
+  y en su mejor época dio 1 pb.
+- **Lo que la evidencia NO dice:** (1) que no haya dirección intradía con **muchas variables a la vez**, que es la
+  prueba n.º 9-10 del rumbo de la crítica 014 y **no** está cerrada; (2) que la muerte sea del mercado y no del
+  cambio de fuente AV → Polygon. Con la 014 eso no se ha comprobado; con la 012 sí (murió en las dos).
+- **No se cierra:** un modelo walk-forward con todas las variables de la tabla y las de semejantes (rumbo 1 de la
+  crítica 014); usar la tabla como descriptivo; ideas intradía con **dato de fuera del OHLCV**.
+- **Lo reabriría:** (a) que la tabla rehecha (beta diaria, columna de fuente) dé para la 014 en 2022-2024 un pago
+  ≥ +0,015σ con `t` ≥ 2 **en las dos fuentes**; (b) datos de **cotizaciones (NBBO)** o del libro, que separen
+  inventario de rebote y permitan decidir con el desequilibrio de órdenes y no con la vela; (c) que el modelo de
+  la prueba n.º 9-10 pase y señale una de estas variables como la que manda. Entonces se mide esa variable
+  **dentro del modelo**, no suelta.
+
+## Anotación de la crítica 014 en V10 y V12 (sin reabrir ninguno)
+
+- La segunda pared («lo que se ve en OHLCV de minutos tiene dueño desde 2022») se confirma a un tercer reloj: la
+  hora por acción (V17). Las condiciones de reapertura de V10 y V12 siguen igual. **Toda idea intradía nueva con
+  OHLCV se lee primero en 2022-2024 y partida por fuente de minutos.**
