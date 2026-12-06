@@ -255,3 +255,44 @@ secundario. No cambia ningún veredicto pasado: la 004 muere igual por su medida
   comprobada, y la medida (R² 0,5%, correlación +0,07) está lejos de la que el creativo recordaba. **V9
   (a) se refuerza con una condición: la magnitud citada debe verificarse contra la fuente antes de
   gastar plaza**, no después.
+
+## V11 — Piezas de riesgo para arreglar la cola del libro de 30 × 5.000 € todo largo (crítica 009)
+
+- **Qué se cierra:** gastar vueltas en bajar los días malos del libro **todo largo, 30 plazas, cubierto con
+  SPY** con piezas añadidas: (1) un **calendario de resultados como pieza de riesgo** («no dormir
+  resultados» para la cola; retira el rumbo 1 de la crítica 008); (2) quitar plazas por un salto previsto
+  (volumen de la víspera, hueco, tamaño del movimiento); (3) **dimensionar por la dispersión prevista**
+  (la E2 de la 011) con otra ventana, otra vida media, otra escala u otro predictor de dispersión.
+- **Evidencia:** `res_007` / `contrastes/019`: con cobertura negociable, el libro sin ventaja da un 5,75% de
+  días < −1.000 €. El **oráculo** (fuera toda plaza con |hueco| ≥ 4%) da un 4,72%, y E2 un 4,92% (muere por
+  su regla: > 1,3%). `contrastes/020`: la cola la pone la **estructura**. Con el mismo capital en 100 plazas
+  largo-corto, cada una cubierta con beta × SPY, un libro sin ventaja da un 0,17%, ningún día < −2.000 € y
+  un peor día de −1.732 €. Todo largo con 200 plazas sigue en el 2,99% (el componente «acción media contra
+  SPY», 509 €/día, no se diversifica).
+- **No se cierra:** (1) el calendario **por la prima** (V4); (2) un **tope de pérdida por corto** y la
+  regla «no vender con la víspera ≥ 3×» dentro del libro largo-corto: son parte del diseño y hay que medirlos
+  (crítica 009, trabajo descriptivo); (3) dimensionar por volatilidad **dentro** del libro de referencia,
+  como refinamiento de segundo orden y no como arreglo de la cola.
+- **Lo reabriría:** (a) que el humano **decida mantener** el libro todo largo de 30 plazas por una razón
+  operativa (por ejemplo, que no se pueda vender en corto). Entonces la cola vuelve a ser el problema y se
+  aceptan piezas de riesgo con una predicción escrita, siempre que el oráculo de la pieza baje del 1,5% antes
+  de gastar plaza; o (b) que el libro de referencia largo-corto, **con tope por corto y con los saltos
+  reales dentro** (PCG +75% el 24-ene-2019, que el filtro de |r| > 60% quita), pase del 1% de días
+  < −1.000 € o tenga un día < −2.000 €. Entonces la cola no es solo de estructura y hay que volver a buscar
+  piezas.
+
+## Anotaciones de la crítica 009 en vetos anteriores (sin reabrir ninguno)
+
+- **V4:** el calendario real ya **solo** vale por la prima. Como pieza de riesgo para la cola queda cerrado por
+  V11 (su techo con oráculo es del 4,72% en el libro viejo, y en el libro L/S la cola ya cumple sin él).
+- **V8, condición (b):** deja de ser hipotética. `contrastes/020` muestra que un libro amplio largo-corto
+  cumple la cola sin ventaja. Se activa **solo si el humano adopta ese libro y rebaja el objetivo de media**
+  (propuesta 013). Entonces se mide **una** prima como peso en todo el corte, no como cupo, y sin variantes.
+- **V9, condición (c):** con 100 plazas largo-corto la amplitud efectiva se acerca a las plazas (sd 267
+  €/día frente a ~266 si fueran independientes), pero **el umbral no baja lo bastante**. El objetivo exige un
+  Sharpe de ~13 (ningún día < −2.000 €) sea cual sea el capital, es decir, ~0,19σ por apuesta con 100 plazas a
+  5 sesiones y ~0,09σ con 400 (y con 400 mandan las comisiones). **El umbral de 0,10σ se queda.** Lo único
+  que lo cambia es la condición (b): un objetivo más bajo.
+- **Aparcadas:** el «rumbo 2 de la crítica 004 (el grupo se movió y esta no)» pedía un libro neutral al
+  mercado para volver delante. Ese libro ya está medido como viable (`contrastes/020`). Vuelve a la cola
+  **si y solo si** el humano adopta el libro de referencia.
