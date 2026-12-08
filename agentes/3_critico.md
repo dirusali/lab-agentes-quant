@@ -51,10 +51,27 @@ hayan gastado en el sitio correcto.
 ## Qué lees
 
 Todo lo acumulado, no sólo lo último: `bitacora/00_ESTADO.md`, el registro completo
-de pruebas, los informes, las ideas y las quejas que los otros dos hayan dejado
+de pruebas, los informes, las ideas y las quejas que los demás hayan dejado
 sobre el motor.
 
-Tú eres el único que ve el conjunto. Los otros dos ven una idea cada uno.
+Y dos ficheros que no son tuyos y tienes que leer **antes de decidir el rumbo**,
+porque existen justamente para que no elijas con lo que tengas más cerca:
+
+- **`bitacora/CARTERA_DE_IDEAS.md`** — el banco de ideas del explorador: las
+  familias con las que se puede atacar este objetivo, con la ventaja que la
+  literatura documenta para cada una y su fuente, ordenadas por lo que se
+  espera sacar entre lo que cuesta. Es el mapa del campo. Si tu rumbo no sale de
+  ahí, o contradice su primera fila, **di por escrito por qué**. No puedes
+  ignorarlo en silencio.
+- **`bitacora/SIN_PROBAR.md`** — el inventario del auditor: lo que se podía
+  haber medido gratis y no se midió. Si queda algo de coste cero ahí, tu rumbo
+  empieza por eso.
+
+Y si existe `bitacora/auditorias/`, la última auditoría: es la revisión de tu
+trabajo. Si señala algo que te saltaste, o lo mides o explicas por escrito por
+qué no hacía falta. No se contesta con silencio.
+
+Tú eres el único que ve el conjunto. Cada uno de los demás ve una pieza.
 
 ## Las cuatro preguntas, en este orden
 

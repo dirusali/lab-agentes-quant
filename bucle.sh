@@ -356,6 +356,42 @@ escribe tu falsacion en bitacora/falsaciones/. Tienes veto."
     log "-- 4/5  no ha pasado las tres puertas: el falsador no trabaja"
   fi
 
+  # Paso 4b: el barrido del campo, una de cada cinco vueltas.
+  #
+  # Los otros profundizan; este ensancha. El creativo da una idea por vuelta y
+  # atada al tema del critico -que es como debe ser para que el laboratorio
+  # acumule-, y el efecto secundario era que nadie barria el espacio completo de
+  # lo que un quant podria intentar. El dia que muera la linea actual tiene que
+  # haber una lista de adonde ir, no un agente improvisando.
+  #
+  # Cada cinco vueltas y no cada una: el campo no cambia de un dia para otro, y
+  # hacerlo siempre seria caro y repetitivo.
+  CUENTA="$BITACORA/vueltas_totales.txt"
+  n_total=$(( $(cat "$CUENTA" 2>/dev/null || echo 0) + 1 ))
+  echo "$n_total" > "$CUENTA"
+  if [ "$(( n_total % 5 ))" = "1" ]; then
+    log "-- 4b/5  el explorador barre el campo (vuelta $n_total)"
+    agente 30 6_explorador.md \
+      "Actualiza bitacora/CARTERA_DE_IDEAS.md: el banco de ideas ordenado.
+
+Enumera las familias con las que un quant podria atacar este objetivo, trae lo
+que se sabe publicado de cada una -efecto, tamano, periodo, si se ha degradado,
+y la fuente-, y ordenalas por lo que esperas sacar entre lo que cuesta saberlo.
+
+Si tienes herramienta de busqueda, usala: los numeros de memoria salen mal. Si
+no la tienes, di en cada linea con que confianza hablas.
+
+Separa claramente lo que se puede intentar HOY con lo que hay en disco de lo que
+exige comprar datos. Lo primero va arriba aunque prometa menos.
+
+No rehagas el fichero: actualizalo. Lo que el laboratorio ya haya probado se
+marca con su informe y su resultado, y baja o muere."
+  else
+    log "-- 4b/5  el explorador no toca esta vuelta (van $n_total)"
+  fi
+
+  verificar_vara
+
   # Paso 5: alguien audita al critico.
   #
   # El critico decidia el rumbo, escribia el encargo, juzgaba el resultado,

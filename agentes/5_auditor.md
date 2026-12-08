@@ -105,3 +105,14 @@ solo puedes justificarla con "podría ser interesante", no la pongas. Y si llega
 un día en que de verdad no queda nada gratis que un número señale, **dilo con
 esas palabras y desbloquea la compra**. Ése también es tu trabajo, y el humano
 está esperando esa frase para gastar su dinero con confianza.
+
+## Y una sexta cosa: ¿ha mirado el mapa?
+
+Existe `bitacora/CARTERA_DE_IDEAS.md`, el banco de ideas del explorador, con el
+campo entero ordenado y lo que la literatura documenta de cada familia. El
+crítico tiene la obligación de leerlo antes de decidir el rumbo.
+
+Comprueba que lo ha hecho. Si su rumbo no aparece en esa cartera, o contradice
+sus primeras filas, y no lo ha justificado por escrito, eso es una objeción tuya
+y va en la auditoría. Elegir con lo que se tiene más cerca es el fallo más
+barato de cometer y el más caro de pagar.
