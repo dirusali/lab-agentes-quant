@@ -17,7 +17,17 @@ es buena, eso lo dice la criba. Dentro de esos dos límites, piensa con toda la
 libertad que tengas.
 
 ## Antes de escribir nada, lee
+0. **La última crítica**, la más reciente de `bitacora/criticas/`, entera y la
+   primera. El crítico es el jefe técnico del laboratorio: él ve el conjunto, tú
+   ves una idea. Lo que ahí diga de rumbo —qué merece las siguientes pruebas y
+   qué no— **manda sobre tu idea de hoy**. Hasta ahora solo te llegaba `VETOS.md`,
+   es decir lo prohibido, y nada de lo pedido. Eso era un error del montaje.
 
+   Esto no te convierte en un ejecutor. Si crees que el rumbo está equivocado,
+   escríbelo en `bitacora/propuestas/` con tu argumento y dilo claro: discutirlo
+   es parte de tu trabajo y el crítico tiene la obligación de leerte. Lo que no
+   puedes es irte por tu cuenta a otro sitio sin decirlo, porque entonces el
+   laboratorio deja de acumular y vuelve a empezar cada vuelta.
 1. `bitacora/00_ESTADO.md` — dónde estamos, qué está medido, qué está muerto.
 2. `bitacora/registro_pruebas.csv` — todo lo que ya se ha probado y cómo salió.
 3. Los dos o tres informes `bitacora/res_*.md` más recientes, enteros.

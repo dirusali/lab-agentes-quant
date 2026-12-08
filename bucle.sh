@@ -239,9 +239,24 @@ for ((v = 1; v <= VUELTAS; v++)); do
   log "===================== VUELTA $v de $VUELTAS ($((hoy + 1)) hoy) ====="
   verificar_vara
 
+  # El creativo tiene que trabajar DENTRO del rumbo que marco el critico, no al
+  # lado. Hasta ahora solo se le pasaba VETOS.md, o sea lo prohibido, y nada de
+  # lo pedido: el enlace entre los dos agentes era negativo y de una direccion.
+  ULTIMA_CRITICA="$(ls -1t "$BITACORA"/criticas/*.md 2>/dev/null | head -1)"
+  SI_HAY_CRITICA=""
+  [ -n "$ULTIMA_CRITICA" ] && SI_HAY_CRITICA="
+Lo primero que lees, antes que nada, es la ultima critica: $ULTIMA_CRITICA
+El critico es el jefe tecnico y ahi esta el rumbo. Tu idea de esta vuelta tiene
+que caer dentro de ese rumbo. Si crees que el rumbo esta equivocado, puedes
+decirlo por escrito en bitacora/propuestas/ con tu argumento -y eso es parte de
+tu trabajo, no una falta de respeto-, pero no puedes irte por tu cuenta a otro
+sitio sin decirlo."
+
   log "-- 1/4  el creativo elige la siguiente pregunta"
   agente 20 1_creativo.md \
-    "Lee el estado, el registro y los informes. Haz la autopsia y escribe tu idea en
+    "Lee el estado, el registro y los informes.$SI_HAY_CRITICA
+
+Haz la autopsia y escribe tu idea en
 bitacora/ideas/, y el muestreo que la mide en criba/muestreos/. Si la
 autopsia te dice que el cuello de botella no esta en el muestreo -la tecnica de
 deteccion, las etiquetas, el modelo, los datos-, escribe ademas una propuesta en
