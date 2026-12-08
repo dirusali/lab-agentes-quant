@@ -163,8 +163,18 @@ def llamar(modelo: str, prompt: str, clave: str, pensar: str = "high", reintento
                 ultimo = "respuesta vacia (motivo: %s)" % cands[0].get("finishReason")
         except urllib.error.HTTPError as e:
             ultimo = "HTTP %s: %s" % (e.code, e.read().decode("utf-8", "replace")[:800])
+            if e.code == 402:
+                # Sin saldo. Reintentar es tirar el tiempo y, peor, deja al
+                # bucle dando vueltas en vacio: una vuelta de 33 segundos que
+                # parece que ha trabajado. Se para y se dice con claridad.
+                raise SystemExit(
+                    "SIN SALDO en la cuenta de Google (HTTP 402). El laboratorio "
+                    "no puede razonar sin credito. Recarga en Google AI Studio y "
+                    "la siguiente tanda arrancara sola.")
             if e.code in (400, 401, 403, 404):
                 break   # mal la clave o mal el nombre del modelo: reintentar no arregla
+            if e.code == 429:
+                time.sleep(60)   # limite de ritmo: esperar de verdad, no 10 s
         except Exception as exc:
             ultimo = "%s: %s" % (type(exc).__name__, exc)
         print("  intento %d fallido: %s" % (intento, ultimo), flush=True)

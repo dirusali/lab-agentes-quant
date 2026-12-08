@@ -22,7 +22,7 @@ ExecStartPre=/bin/bash -c 'cd /opt/lab && git pull --rebase -q origin "$(git bra
 
 # 6 vueltas por disparo. El tope duro de 20 al dia vive dentro de bucle.sh y
 # manda sobre esto: si ya se han dado 20, el bucle sale solo sin gastar nada.
-ExecStart=/opt/lab/bucle.sh 6
+ExecStart=/opt/lab/bucle.sh 3
 TimeoutStartSec=14400
 StandardOutput=append:/opt/lab/bitacora/servicio.log
 StandardError=append:/opt/lab/bitacora/servicio.log
