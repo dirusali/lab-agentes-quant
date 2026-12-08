@@ -184,9 +184,9 @@ def main():
     ap.add_argument("--encargo", default="",
                     help="el encargo de esta vuelta que le pasa el bucle.")
     ap.add_argument("--destino", default="criticas_gemini",
-                    help="carpeta dentro de bitacora donde deja su critica. En el
-                         bucle de verdad es 'criticas'; 'criticas_gemini' es para
-                         probar sin ensuciar la bitacora.")
+                    help="carpeta dentro de bitacora donde deja su critica. En "
+                         "el bucle de verdad es 'criticas'; 'criticas_gemini' es "
+                         "para probar a mano sin ensuciar la bitacora.")
     ap.add_argument("--manda", action="store_true",
                     help="ademas de escribir su critica, reescribe 00_ESTADO.md. "
                          "Sin esto solo deja su version al lado, para comparar.")
