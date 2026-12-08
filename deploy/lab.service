@@ -14,11 +14,21 @@ EnvironmentFile=/opt/lab/.env
 # "2/5" y tres lineas despues "3/4"- y el implementador salio en 33 segundos sin
 # medir nada.
 #
-# Primero guarda lo que la vuelta anterior dejara suelto, para que el rebase no
-# se niegue. Los || true son a proposito: quedarse con codigo viejo es molesto,
+# PRIMERO se limpia cualquier rebase o merge a medias de un arranque anterior.
+# Esto va antes que el commit y no es negociable: commitear encima de un rebase
+# a medias es como se perdieron CARTERA_DE_IDEAS.md, SIN_PROBAR.md y la primera
+# auditoria el 8-dic-2026. El || true de la linea del pull dejaba el rebase
+# colgado y la vuelta siguiente escribia encima.
+ExecStartPre=/bin/bash -c 'cd /opt/lab && { git rebase --abort 2>/dev/null; git merge --abort 2>/dev/null; true; }'
+
+# Luego guarda lo que la vuelta anterior dejara suelto, para que el rebase no
+# se niegue. El || true es a proposito: quedarse con codigo viejo es molesto,
 # pero no arrancar es peor.
 ExecStartPre=/bin/bash -c 'cd /opt/lab && git add -A && git -c user.email=lab@local -c user.name=lab commit -q -m "lo que dejo suelto la vuelta anterior" || true'
-ExecStartPre=/bin/bash -c 'cd /opt/lab && git pull --rebase -q origin "$(git branch --show-current)" || true'
+
+# Y se trae la rama. Si el rebase no sale, se ABORTA aqui mismo: nunca se entra
+# al bucle con un rebase a medias.
+ExecStartPre=/bin/bash -c 'cd /opt/lab && { git pull --rebase -q origin "$(git branch --show-current)" || git rebase --abort 2>/dev/null; true; }'
 
 # 6 vueltas por disparo. El tope duro de 20 al dia vive dentro de bucle.sh y
 # manda sobre esto: si ya se han dado 20, el bucle sale solo sin gastar nada.

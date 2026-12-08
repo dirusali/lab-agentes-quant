@@ -437,16 +437,45 @@ desbloquea la compra: el humano esta esperando esa frase para gastar su dinero."
   limpiar "$ult"
 
   log "-- fin de la vuelta $v"
+
+  # Copia de la bitacora FUERA del repo, antes de tocar git. Si git vuelve a
+  # comerse algo, esto lo tiene. Cuesta un segundo y pesa unos megas.
+  if cp -a "$BITACORA" /opt/respaldo_bitacora.nuevo 2>/dev/null; then
+    rm -rf /opt/respaldo_bitacora.viejo 2>/dev/null
+    mv /opt/respaldo_bitacora /opt/respaldo_bitacora.viejo 2>/dev/null
+    mv /opt/respaldo_bitacora.nuevo /opt/respaldo_bitacora
+    log "  copia de seguridad en /opt/respaldo_bitacora"
+  fi
+
   git add -A
   if git -c user.name="laboratorio" -c user.email="dirusali@gmail.com" \
        commit -q -m "bucle: vuelta del $(date '+%F %H:%M')" 2>/dev/null; then
     log "  guardado en git"
     # Y subido, que es lo que faltaba: el trabajo de una noche vivia solo en el
     # disco de este servidor, y un `git reset --hard` mal dado casi se lo llevo.
-    if git push -q origin "$(git branch --show-current)" 2>/dev/null; then
+    rama="$(git branch --show-current)"
+    if git push -q origin "$rama" 2>/dev/null; then
       log "  subido a github"
     else
-      log "  no se ha podido subir a github; el trabajo se queda solo en este disco"
+      # Un push rechazado no es un detalle. Si se deja asi, los commits se
+      # apilan en el disco, el arranque siguiente intenta rebasar sobre una
+      # rama divergida, y un rebase a medias se come el trabajo de la vuelta.
+      # Paso de verdad el 8-dic-2026: se perdieron CARTERA_DE_IDEAS.md,
+      # SIN_PROBAR.md y la primera auditoria. Asi que aqui se reintenta, y si
+      # el rebase falla se aborta en el sitio y NUNCA se queda a medias.
+      log "  push rechazado; me traigo la rama y reintento"
+      if git -c user.name="laboratorio" -c user.email="dirusali@gmail.com" \
+           pull --rebase -q origin "$rama" 2>/dev/null; then
+        if git push -q origin "$rama" 2>/dev/null; then
+          log "  subido a github al segundo intento"
+        else
+          log "  sigue sin subir; el trabajo esta commiteado en este disco"
+        fi
+      else
+        git rebase --abort 2>/dev/null
+        log "  el rebase no ha salido y lo he abortado; el trabajo esta"
+        log "  commiteado en este disco, sin subir. Nada se ha perdido."
+      fi
     fi
   fi
 done
