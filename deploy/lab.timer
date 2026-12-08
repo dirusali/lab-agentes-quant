@@ -1,0 +1,13 @@
+[Unit]
+Description=Dispara el laboratorio cada cuatro horas
+
+[Timer]
+# Cada cuatro horas, y tambien al arrancar la maquina. Con 6 vueltas por
+# disparo y el tope de 20 al dia, el laboratorio no para pero tampoco se
+# desboca.
+OnBootSec=10min
+OnUnitActiveSec=4h
+Persistent=true
+
+[Install]
+WantedBy=timers.target
