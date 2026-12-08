@@ -60,7 +60,7 @@ def recientes(carpeta: Path, cuantos: int):
     return fs[-cuantos:]
 
 
-def montar_prompt(encargo: str = "") -> str:
+def montar_prompt(encargo: str = "", papel: str = "3_critico.md") -> str:
     piezas = []
 
     def bloque(titulo, ruta, tope=TOPE_FICHERO):
@@ -89,7 +89,7 @@ def montar_prompt(encargo: str = "") -> str:
     if len(cuerpo) > TOPE_TOTAL:
         cuerpo = cuerpo[:TOPE_TOTAL] + "\n\n[...cortado: la bitacora no cabia entera...]"
 
-    doc = leer(RAIZ / "agentes" / "3_critico.md", 60_000)
+    doc = leer(RAIZ / "agentes" / papel, 60_000)
     hoy = ""
     if encargo.strip():
         hoy = ("\n\nY esto es lo que el bucle te encarga en esta vuelta concreta:"
@@ -181,6 +181,12 @@ def main():
                          "fabrica; para el critico el razonamiento es el producto.")
     ap.add_argument("--encargo", default="",
                     help="el encargo de esta vuelta que le pasa el bucle.")
+    ap.add_argument("--papel", default="3_critico.md",
+                    help="que encargo de agentes/ se usa. El auditor corre con "
+                         "el mismo motor que el critico: los dos leen y "
+                         "escriben, y ninguno necesita herramientas.")
+    ap.add_argument("--nombre", default="critica",
+                    help="como se llama el fichero que deja.")
     ap.add_argument("--destino", default="criticas_gemini",
                     help="carpeta dentro de bitacora donde deja su critica. En "
                          "el bucle de verdad es 'criticas'; 'criticas_gemini' es "
@@ -204,7 +210,7 @@ def main():
         print("RESPUESTA:", llamar(a.modelo, "Contesta solo: OK", clave, a.pensar)[:200])
         return
 
-    prompt = montar_prompt(a.encargo)
+    prompt = montar_prompt(a.encargo, a.papel)
     print("prompt montado: %d caracteres (~%d mil tokens)"
           % (len(prompt), len(prompt) // 4000), flush=True)
     if a.solo_prompt:
@@ -231,13 +237,15 @@ def main():
     # escribia "he reescrito el estado". Dos llamadas siempre, y se acabo.
     critica, estado = txt, ""
 
-    f_crit = destino / ("critica_%s_%s.md" % (a.modelo, sello))
+    f_crit = destino / ("%s_%s_%s.md" % (a.nombre, a.modelo, sello))
     f_crit.write_text(
         "<!-- razonado por %s, %s -->\n\n" % (a.modelo, sello) + critica.strip() + "\n",
         encoding="utf-8")
     print("escrita %s" % f_crit, flush=True)
 
-    if not estado.strip():
+    # El auditor no escribe el estado del laboratorio: eso es del critico. El
+    # auditor escribe su auditoria y SIN_PROBAR.md, y se lo lleva --manda.
+    if not estado.strip() and a.papel == "3_critico.md":
         # Pedir critica y estado en una sola respuesta no funciona: aunque le
         # sobren tokens de salida, el modelo entrega la critica y se olvida del
         # separador. Y como ademas suele escribir "he reescrito el estado", lo

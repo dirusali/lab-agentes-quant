@@ -30,7 +30,7 @@ DIARIO="$BITACORA/bucle.log"
 TOPE_VUELTAS_DIA=20          # tope duro de vueltas en 24 h
 TOPE_MINUTOS_CRIBA=60        # la criba a 400 acciones tarda ~26 min; a los 60 se mata
 
-mkdir -p "$BITACORA"/{ideas,criticas,falsaciones,referencias,preguntas,propuestas}
+mkdir -p "$BITACORA"/{ideas,criticas,falsaciones,referencias,preguntas,propuestas,auditorias}
 
 # Sin token no hay agentes, y una vuelta sin agentes consume el tope del dia sin
 # medir nada. Mejor no arrancar.
@@ -253,7 +253,7 @@ Lo primero que lees, antes que nada, es la ultima critica: $ULTIMA_CRITICA
 El critico es el jefe tecnico y ahi esta el rumbo."
 
   if [ -s "$ENCARGO" ]; then
-    log "-- 1/4  el creativo afila el encargo del critico"
+    log "-- 1/5  el creativo afila el encargo del critico"
     agente 20 1_creativo.md \
       "Lee el estado, el registro y los informes.$SI_HAY_CRITICA
 
@@ -277,7 +277,7 @@ esta y escribe tu objecion en bitacora/propuestas/ con el argumento.
 
 No lo midas tu."
   else
-    log "-- 1/4  el creativo da forma a la pregunta abierta del critico"
+    log "-- 1/5  el creativo da forma a la pregunta abierta del critico"
     agente 20 1_creativo.md \
       "Lee el estado, el registro y los informes.$SI_HAY_CRITICA
 
@@ -319,16 +319,16 @@ Una sola linea de trabajo por vuelta. No la midas tu."
   # el critico puede dejar escrito el encargo del dia y manda sobre el fijo.
   # Lo diagnostico el, en la propuesta 018.
   if [ -s "$ENCARGO" ]; then
-    log "-- 2/4  el implementador ejecuta el encargo, ya afilado por el creativo"
+    log "-- 2/5  el implementador ejecuta el encargo, ya afilado por el creativo"
     agente "$TOPE_MINUTOS_CRIBA" 2_implementador.md "$(cat "$ENCARGO")
 
 Cuando acabes, deja lo que hayas medido en fichero (un res_*.md si es una prueba
 de la criba, o un contraste en bitacora/contrastes/ si es una tabla o un modelo)."
     mv -f "$ENCARGO" "$BITACORA/encargos_hechos_$(date '+%Y%m%d_%H%M').md" 2>/dev/null
   elif [ -z "$nuevo" ]; then
-    log "-- 2/4  no hay muestreo nuevo ni encargo del critico: el implementador no trabaja"
+    log "-- 2/5  no hay muestreo nuevo ni encargo del critico: el implementador no trabaja"
   else
-    log "-- 2/4  el implementador la mide"
+    log "-- 2/5  el implementador la mide"
     agente "$TOPE_MINUTOS_CRIBA" 2_implementador.md \
       "Coge la idea mas reciente de bitacora/ideas/ que no tenga informe. Comprueba
 que no mira al futuro y que no esta ya en el registro. Correla con la criba a 400
@@ -339,7 +339,7 @@ minutos. Añade tu Lectura del implementador al final del informe."
 
   verificar_vara
 
-  log "-- 3/4  el critico la juzga y pone rumbo"
+  log "-- 3/5  el critico la juzga y pone rumbo"
   agente 25 3_critico.md \
     "Lee el informe que acaba de salir y TODO lo acumulado. Escribe tu critica en
 bitacora/criticas/, REESCRIBE TU MISMO 00_ESTADO.md (nadie mas lo hace, y sin eso
@@ -348,14 +348,45 @@ para las siguientes tres pruebas. Si hay que cerrar una linea, a bitacora/VETOS.
 con su condicion de reapertura."
 
   if paso_la_criba; then
-    log "-- 4/4  ha pasado las tres puertas: entra el falsador"
+    log "-- 4/5  ha pasado las tres puertas: entra el falsador"
     agente 40 4_falsador.md \
       "El ultimo informe ha pasado las tres puertas. Correle las cinco pruebas y
 escribe tu falsacion en bitacora/falsaciones/. Tienes veto."
   else
-    log "-- 4/4  no ha pasado las tres puertas: el falsador no trabaja"
+    log "-- 4/5  no ha pasado las tres puertas: el falsador no trabaja"
   fi
 
+  # Paso 5: alguien audita al critico.
+  #
+  # El critico decidia el rumbo, escribia el encargo, juzgaba el resultado,
+  # escribia la memoria y declaraba agotado un dato. Nadie encima. Y se noto:
+  # pidio comprar datos teniendo cuatro medidas gratis sin hacer, tres de ellas
+  # senaladas por sus propios numeros. Lo cazo el humano a mano. Esto es para
+  # que no haga falta.
+  #
+  # Va con Neon y no con Carbon a proposito: si el que audita piensa con el
+  # mismo modelo que el auditado, se dan la razon. Y asi tiene herramientas para
+  # escribir sus dos ficheros.
+  log "-- 5/5  el auditor revisa al critico"
+  agente 25 5_auditor.md \
+    "Audita la ultima critica de bitacora/criticas/. Tu unica pregunta es que se
+podia haber medido gratis y no se midio.
+
+Actualiza bitacora/SIN_PROBAR.md -el inventario de lo que falta, ordenado por lo
+que esperas sacar entre lo que cuesta, lo de coste cero arriba- y escribe tu
+veredicto en bitacora/auditorias/.
+
+Cada cosa que pongas en SIN_PROBAR.md tiene que apuntar a un numero concreto que
+ya este medido en algun informe. Si solo puedes justificarla con que podria ser
+interesante, no la pongas.
+
+Y si el critico pide comprar datos mientras quede algo de coste cero en
+SIN_PROBAR.md, lo bloqueas: reescribes bitacora/ENCARGO_IMPLEMENTADOR.md tu
+mismo con esas medidas por delante, y lo dices en tu auditoria con esa palabra.
+Si de verdad no queda nada gratis que un numero senale, dilo con esas palabras y
+desbloquea la compra: el humano esta esperando esa frase para gastar su dinero."
+
+  verificar_vara
   verificar_vara
 
   ult="$(ls -1t "$BITACORA"/res_*.md 2>/dev/null | head -1)"
