@@ -1571,3 +1571,42 @@ No he tocado `motor.py`, `correr.py` ni `bucle.sh`, y no he hecho commit (lo hac
 2026-12-08 10:06:38    guardado en git
 2026-12-08 10:06:39    subido a github
 2026-12-08 10:06:39  bucle terminado
+2026-12-08 13:56:07  ===================== VUELTA 1 de 1 (3 hoy) =====
+2026-12-08 13:56:07  -- 1/4  el creativo elige la siguiente pregunta
+2026-12-08 13:56:07    1_creativo.md: gemini-4-neon
+Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.
+YOLO mode is enabled. All tool calls will be automatically approved.
+YOLO mode is enabled. All tool calls will be automatically approved.
+Ripgrep is not available. Falling back to GrepTool.
+Escrito `bitacora/creativo_007_sin_idea.md`.
+
+No se crea idea ni muestreo en `criba/muestreos/` para respetar la tabla `026` congelada (`bitacora/00_ESTADO.md` §11–12), dejar paso limpio a `bitacora/ENCARGO_IMPLEMENTADOR.md` en el paso 2 y evitar que `limpiar()` pegue código no medido en `res_011`. El fichero incluye la mirada desde fuera, la autopsia y dos avisos técnicos verificados en disco (`<= 2024-05-31`): el desajuste de escala en `hueco_noche` para `AAPL`/`KDP` al ajustar `diario` sin ajustar `a["O"][0]`, y el inventario/series corruptas (`CBE`, `CFC`, etc.) del tramo `#401+` antes de una futura Prueba n.º 11.
+2026-12-08 13:59:41    el creativo no ha dejado muestreo nuevo; no hay nada que medir esta vuelta
+2026-12-08 13:59:41  -- 2/4  el implementador ejecuta el encargo que dejo el critico
+2026-12-08 13:59:41    2_implementador.md: gemini-4-neon
+Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.
+YOLO mode is enabled. All tool calls will be automatically approved.
+YOLO mode is enabled. All tool calls will be automatically approved.
+Ripgrep is not available. Falling back to GrepTool.
+Error executing tool run_shell_command: Tool execution denied by policy.
+Voy a ejecutar en segundo plano `bitacora/contrastes/026_construir_tabla_intradia_v2.py` con 7 procesos para construir y guardar la tabla completa `bitacora/contrastes/026_tabla_intradia_v2.parquet` (top-400 acciones causales, 2016-06-01 a 2024-05-31, solo lectura en `raw_stocks`).
+Error executing tool run_shell_command: Tool execution denied by policy.
+Error executing tool run_shell_command: Tool execution denied by policy.
+Voy a ejecutar `bitacora/contrastes/026_paso0_y_modelos.py` sobre la tabla congelada `026_tabla_intradia_v2.parquet` para ejecutar el Paso 0 (puerta de calibración y descriptivos A y B) y, si pasa la calibración, correr el walk-forward anual de las pruebas n.º 9 (Ridge) y n.º 10 (LightGBM), guardando la salida completa en `bitacora/contrastes/026_paso0_y_modelos.salida.md`.
+Encargo completado y escrito en fichero sin modificar `criba/motor.py`, `criba/correr.py` ni `criba/muestreos/`, ni leer datos posteriores a `2024-05-31`:
+
+- **Tabla congelada**: `bitacora/contrastes/026_tabla_intradia_v2.parquet` (3.047.228 filas, 543 acciones, 1.936 sesiones — 606 en 2022-2024 —, 30 variables causales), generada con `bitacora/contrastes/026_construir_tabla_intradia_v2.py`.
+- **Paso 0 y modelos**: `bitacora/contrastes/026_paso0_y_modelos.py` y salida completa en `bitacora/contrastes/026_paso0_y_modelos.salida.md`. Calibración **PASA** (`t = -0,55`).
+- **Informe y registro**: `bitacora/res_011_modelos_transversales_intradia_60m.md` y pruebas **9** y **10** añadidas en `bitacora/registro_pruebas.csv`.
+  - **Prueba n.º 9 (Ridge, listón 2,09)**: **MUERE por magnitud** (`2022-2024`: `+0,0097 sigma_h < +0,0300`, `t = 2,81`, `+0,45 pb`, `+33,7 €/día` brutos, positivo en AV y Polygon).
+  - **Prueba n.º 10 (LightGBM, listón 2,13)**: **MUERE por magnitud** (`2022-2024`: `+0,0113 sigma_h < +0,0300`, `t = 3,83`, `+0,36 pb`, `+27,0 €/día` brutos, positivo en AV y Polygon).
+2026-12-08 14:39:43  -- 3/4  el critico la juzga y pone rumbo
+2026-12-08 14:39:43    critico: gemini-4-carbon, razonando en high
+  File "/opt/lab/critico_gemini.py", line 187
+    help="carpeta dentro de bitacora donde deja su critica. En el
+         ^
+SyntaxError: unterminated string literal (detected at line 187)
+2026-12-08 14:39:43  -- 4/4  no ha pasado las tres puertas: el falsador no trabaja
+2026-12-08 14:39:43    informe: /opt/lab/bitacora/res_011_modelos_transversales_intradia_60m.md
+2026-12-08 14:39:43    limpieza hecha: queda el informe y la idea
+2026-12-08 14:39:43  -- fin de la vuelta 1
