@@ -1,12 +1,14 @@
 [Unit]
-Description=Dispara el laboratorio cada cuatro horas
+Description=Dispara el laboratorio cada media hora y lo resucita si se murio
 
 [Timer]
-# Cada cuatro horas, y tambien al arrancar la maquina. Con 6 vueltas por
-# disparo y el tope de 20 al dia, el laboratorio no para pero tampoco se
-# desboca.
+# Cada media hora, y tambien al arrancar la maquina. Esto es tambien el
+# vigilante: si una tanda se murio -ssh que se cae, un agente que revienta-,
+# como mucho pasa media hora hasta que arranca otra. systemd no dispara si la
+# anterior sigue viva, y el tope de 20 vueltas al dia dentro de bucle.sh evita
+# que se desboque: alcanzado el tope, cada disparo sale solo sin gastar nada.
 OnBootSec=10min
-OnUnitActiveSec=4h
+OnUnitActiveSec=30min
 Persistent=true
 
 [Install]
