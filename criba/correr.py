@@ -19,26 +19,39 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from criba.motor import (  # noqa: E402
-    COLS_X, MIN_SESIONES_EVENTO, RAIZ_DATOS, TRAMOS_MALOS,
-    cargar_diario, cargar_hipotesis, filas_de_ticker, listón, ols_agrupado,
+    COLS_X, HORIZONTE_SOLAPE, MIN_SESIONES_EVENTO, RAIZ_DATOS, TRAMOS_MALOS,
+    cargar_diario, cargar_hipotesis, dentro_de_sesion, filas_de_ticker, listón,
+    ols_agrupado,
 )
 
 RAIZ = Path(__file__).resolve().parent.parent
 BITACORA = RAIZ / "bitacora"
 REGISTRO = BITACORA / "registro_pruebas.csv"
+
+# Minimos de muestra para que la puerta 3 pueda correr un año. Calibrados a la
+# muestra que existe de verdad: con 400 acciones el CUSUM de referencia deja
+# unas 10.000 operaciones etiquetadas en 8 años, asi que un año de prueba y el
+# acumulado previo caben. Pedir mas dejaba la puerta 3 sin correr NUNCA.
+MIN_TRAIN_ANIO = 1200
+MIN_TEST_ANIO = 80
+
 _G: dict = {}
 
 
-def _init(ruta_hip, spy_pkl, tp, sl, desde, hasta):
+def _init(ruta_hip, spy_pkl, tp, sl, desde, hasta, horizonte):
     _G["hip"] = cargar_hipotesis(ruta_hip)
     _G["spy"] = pd.read_pickle(spy_pkl)
     _G["tp"], _G["sl"] = tp, sl
     _G["desde"], _G["hasta"] = pd.Timestamp(desde), pd.Timestamp(hasta)
+    _G["horizonte"] = int(horizonte)
+    # la hipotesis puede traer sus propias variables; si no define `variables`,
+    # se mide con las 20 de la casa y ya esta.
+    _G["extra"] = getattr(_G["hip"], "variables", None)
 
 
 def _uno(t):
     return filas_de_ticker(t, _G["hip"].instantes, _G["spy"], _G["tp"], _G["sl"],
-                           _G["desde"], _G["hasta"])
+                           _G["desde"], _G["hasta"], _G["horizonte"], _G["extra"])
 
 
 def es_tramo_malo(s: pd.Series) -> pd.Series:
@@ -52,13 +65,22 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Criba barata de una hipotesis de muestreo")
     ap.add_argument("--muestreo", required=True)
     ap.add_argument("--nombre", required=True)
-    ap.add_argument("--tickers", type=int, default=60)
+    ap.add_argument("--tickers", type=int, default=400)
     ap.add_argument("--workers", type=int, default=7)
     ap.add_argument("--desde", default="2016-06-01")
     ap.add_argument("--hasta", default="2024-05-31")
     ap.add_argument("--tp", type=float, default=0.8)
     ap.add_argument("--sl", type=float, default=1.2)
+    ap.add_argument("--horizonte", type=int, default=5,
+                    help="sesiones que se aguanta la apuesta. Era 5 fijo y nadie lo "
+                         "habia pedido. Corre la misma hipotesis a 1, 5 y 20 para ver "
+                         "si la senal crece con el plazo o se queda plana.")
     a = ap.parse_args()
+
+    # El horizonte deja de ser un decreto de 5 sesiones. Cada corrida mide uno;
+    # correr la misma hipotesis a 1, 5 y 20 dice si la senal crece con el plazo
+    # (forma de flujo lento) o se queda plana (forma de ruido).
+    HORIZ = int(a.horizonte)
 
     t0 = time.time()
     import lightgbm as lgb
@@ -82,11 +104,15 @@ def main() -> int:
     L.append("- muestreo: `%s`" % a.muestreo)
     L.append("- periodo: %s a %s | %d acciones | barreras tp %.1f / sl %.1f"
              % (a.desde, a.hasta, len(tk), a.tp, a.sl))
+    L.append("- horizonte: **%d sesiones**%s" %
+             (HORIZ, "" if HORIZ <= HORIZONTE_SOLAPE else
+              "; como se solapan las ventanas, el error se agrupa por SEMANA, no por sesion"))
     L.append("")
 
     trozos = []
     with ProcessPoolExecutor(max_workers=a.workers, initializer=_init,
-                             initargs=(a.muestreo, spy_pkl, a.tp, a.sl, a.desde, a.hasta)) as pool:
+                             initargs=(a.muestreo, spy_pkl, a.tp, a.sl, a.desde, a.hasta,
+                                       HORIZ)) as pool:
         futs = [pool.submit(_uno, t) for t in tk]
         for i, f in enumerate(as_completed(futs), 1):
             try:
@@ -121,22 +147,36 @@ def main() -> int:
         return 0
 
     # ---------------------------------------------------- PUERTA 1 --------
-    g = D.sesion.to_numpy().astype("datetime64[D]").astype(np.int64)
-    X1 = np.column_stack([np.ones(len(D)), D.evento.to_numpy(float)])
-    b1, t1 = ols_agrupado(D.rango.to_numpy(float), X1, g)
+    # Con horizontes largos dos dias seguidos comparten casi toda la ventana, y
+    # agrupar por sesion deja el `t` inflado hasta la raiz del horizonte. A
+    # partir del solape se agrupa por semana.
+    if HORIZ <= HORIZONTE_SOLAPE:
+        g = D.sesion.to_numpy().astype("datetime64[D]").astype(np.int64)
+    else:
+        g = D.sesion.to_numpy().astype("datetime64[W]").astype(np.int64)
+    ev_d = D.evento.to_numpy(float)
+    X1 = np.column_stack([np.ones(len(D)), ev_d])
+    b1_mez, t1_mez = ols_agrupado(D.rango.to_numpy(float), X1, g)
+    b1d, t1d, n_ses_utiles = dentro_de_sesion(D.rango.to_numpy(float), ev_d, g)
     base_rango = float(ctrl.rango.mean())
     L.append("## Puerta 1 — ¿encuentra movimiento?")
     L.append("")
     L.append("Recorrido total (de maximo a minimo) en las 5 sesiones siguientes, en sigmas.")
+    L.append("Lo que decide es la comparacion **dentro de cada sesion**: evento contra")
+    L.append("control el mismo dia, con el mercado ya descontado. La fila mezclada esta")
+    L.append("solo para ver cuanto del resultado venia de en que dias dispara el filtro.")
     L.append("")
     L.append("| | |")
     L.append("|---|---|")
     L.append("| control (dias sin evento) | %.4f |" % base_rango)
-    L.append("| **recorrido extra del evento** | **%+.4f** (%+.1f%%) |"
-             % (b1[1], 100 * b1[1] / base_rango))
-    L.append("| t agrupado por sesion | %+.2f |" % t1[1])
+    L.append("| **recorrido extra, dentro del dia** | **%+.4f** (%+.1f%%) |"
+             % (b1d, 100 * b1d / base_rango))
+    L.append("| t agrupado por sesion | %+.2f |" % t1d)
+    L.append("| sesiones que comparan de verdad | %d |" % n_ses_utiles)
+    L.append("| _mezclando fechas (no decide)_ | _%+.4f, t %+.2f_ |" % (b1_mez[1], t1_mez[1]))
     L.append("")
-    p1 = bool(np.isfinite(t1[1]) and t1[1] > 2.0 and b1[1] > 0)
+    b1, t1 = [np.nan, b1d], [np.nan, t1d]
+    p1 = bool(np.isfinite(t1d) and t1d > 2.0 and b1d > 0)
     L.append("**%s**" % ("PASA" if p1 else "NO PASA: el muestreo no encuentra momentos especiales"))
     L.append("")
     if not p1:
@@ -148,22 +188,50 @@ def main() -> int:
         v = s.etiqueta.value_counts(normalize=True)
         return float(v.get(1, 0)) * a.tp - float(v.get(-1, 0)) * a.sl
     e_ev, e_ct = esperanza(ev), esperanza(ctrl)
-    aporte = e_ev - e_ct
+    aporte_mez = e_ev - e_ct
+    # El pago de cada fila: +tp si toco el objetivo, -sl si toco el stop, 0 si no
+    # toco ninguno. Asi el aporte es el efecto del evento sobre el pago, y puede
+    # medirse dentro de la sesion igual que el recorrido -y con su t, que antes
+    # no tenia: la puerta 2 decidia sobre una diferencia de medias sin ninguna
+    # prueba de significacion.
+    pago = np.where(D.etiqueta.to_numpy() == 1, a.tp,
+                    np.where(D.etiqueta.to_numpy() == -1, -a.sl, 0.0))
+    aporte, t2, n_ses2 = dentro_de_sesion(pago, ev_d, g)
     L.append("## Puerta 2 — ¿hay asimetria?")
     L.append("")
     L.append("| | esperanza (sigmas) |")
     L.append("|---|---|")
     L.append("| comprando tras el evento | %+.4f |" % e_ev)
     L.append("| comprando un dia cualquiera | %+.4f |" % e_ct)
-    L.append("| **aporte** | **%+.4f** |" % aporte)
+    L.append("| **aporte dentro del dia** | **%+.4f** (t %+.2f, %d sesiones) |"
+             % (aporte, t2, n_ses2))
+    L.append("| _aporte mezclando fechas (no decide)_ | _%+.4f_ |" % aporte_mez)
     L.append("")
     rep = ev.etiqueta.value_counts(normalize=True)
     L.append("Reparto de clases del evento: objetivo %.1f%% · en medio %.1f%% · stop %.1f%%"
              % (100 * rep.get(1, 0), 100 * rep.get(0, 0), 100 * rep.get(-1, 0)))
     L.append("")
-    p2 = abs(aporte) > 0.005 and min(rep.get(1, 0), rep.get(-1, 0)) > 0.08
-    L.append("**%s**" % ("PASA" if p2 else
-                         "NO PASA: sin asimetria aprovechable o una clase casi vacia"))
+    # El aporte tiene SIGNO y el signo manda. Un aporte negativo significa que
+    # comprar tras el evento sale PEOR que comprar un dia cualquiera: solo seria
+    # explotable yendo corto, y los cortos ya estan medidos y descartados (v15).
+    # Aprobarlo por valor absoluto seria dar por buena una idea inservible.
+    clase_flaca = min(rep.get(1, 0), rep.get(-1, 0))
+    if aporte < 0:
+        motivo = ("NO PASA: el aporte es NEGATIVO; comprar tras el evento sale peor que "
+                  "comprar un dia cualquiera. Solo valdria en corto, y los cortos estan "
+                  "descartados")
+    elif aporte <= 0.005:
+        motivo = "NO PASA: el aporte es practicamente cero"
+    elif not (np.isfinite(t2) and t2 > 2.0):
+        motivo = ("NO PASA: el aporte no se distingue del azar (t %+.2f). Una diferencia "
+                  "de medias sin prueba de significacion no es un hallazgo" % t2)
+    elif clase_flaca <= 0.08:
+        motivo = ("NO PASA: una de las dos clases esta casi vacia (%.1f%%), asi que la "
+                  "pregunta direccional no tiene sustancia" % (100 * clase_flaca))
+    else:
+        motivo = None
+    p2 = motivo is None
+    L.append("**%s**" % ("PASA" if p2 else motivo))
     L.append("")
     if not p2:
         _escribir(L, a, "FALLA EN LA PUERTA 2",
@@ -176,11 +244,23 @@ def main() -> int:
     E = ev[ev.etiqueta != 0].copy()          # pregunta direccional: cual toco antes
     E["anio"] = E.sesion.dt.year
     E["malo"] = es_tramo_malo(E.sesion)
+    # Las 20 de la casa MAS las que haya traido la hipotesis. Hasta ahora el
+    # modelo veia solo las 20 que escribi yo en septiembre: ninguna hipotesis
+    # podia construirse las suyas, por buena que fuera la razon.
+    _fijas = {"ticker", "sesion", "evento", "rango", "sube", "baja", "etiqueta",
+              "ret", "anio", "malo"}
+    COLS = list(COLS_X) + [c for c in E.columns
+                           if c not in _fijas and c not in COLS_X]
+    L.append("Variables: las %d de la casa%s." %
+             (len(COLS_X), "" if len(COLS) == len(COLS_X)
+              else " mas %d que trae la hipotesis" % (len(COLS) - len(COLS_X))))
+    L.append("")
+
     filas, aucs = [], []
     for y in sorted(E.anio.unique()):
         tr = E[E.sesion < pd.Timestamp("%d-01-01" % y) - pd.Timedelta(days=7)]
         te = E[E.anio == y]
-        if len(tr) < 3000 or len(te) < 200:
+        if len(tr) < MIN_TRAIN_ANIO or len(te) < MIN_TEST_ANIO:
             continue
         ytr, yte = (tr.etiqueta == 1).astype(int), (te.etiqueta == 1).astype(int)
         if ytr.nunique() < 2 or yte.nunique() < 2:
@@ -189,15 +269,17 @@ def main() -> int:
                                min_child_samples=100, subsample=0.8, subsample_freq=1,
                                colsample_bytree=0.7, reg_lambda=5.0, n_jobs=-1,
                                verbose=-1, random_state=42)
-        m.fit(tr[COLS_X], ytr)
-        p = m.predict_proba(te[COLS_X])[:, 1]
+        m.fit(tr[COLS], ytr)
+        p = m.predict_proba(te[COLS])[:, 1]
         auc = roc_auc_score(yte, p)
         d9 = te[p >= np.quantile(p, 0.8)]
         filas.append((y, len(te), auc, float((d9.etiqueta == 1).mean()),
                       float(yte.mean()), float(d9.ret.mean()), bool(te.malo.any())))
         aucs.append(auc)
     if not filas:
-        L.append("Sin años suficientes para el walk-forward.")
+        L.append("Sin años suficientes para el walk-forward: hacen falta %d operaciones "
+                 "etiquetadas para entrenar y %d en el año que se predice, y la muestra "
+                 "entera da %d. Sube --tickers." % (MIN_TRAIN_ANIO, MIN_TEST_ANIO, len(E)))
         _escribir(L, a, "SIN WALK-FORWARD", {"aporte": aporte}, t0)
         return 0
 

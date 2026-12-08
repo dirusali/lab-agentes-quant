@@ -1,311 +1,108 @@
-# Punto de partida: qué queremos, dónde estamos y por qué no llegamos
+# Estado del laboratorio
 
-Este documento lo leen **todos los agentes antes de cada vuelta**. Si propones,
-implementas, criticas o falsas algo sin haberlo leído, estás trabajando a ciegas.
+Lo leen **todos los agentes antes de cada vuelta**. Lo mantiene el crítico: lo reescribe cada vuelta y borra lo obsoleto.
 
-Está escrito en lenguaje llano a propósito. **Escribe tú igual.** Si no sabes
-explicar una idea sin jerga, probablemente no la entiendes del todo.
+Puesto al día el **2026-12-08** (crítica 017): **12 informes** (`res_001`–`res_012`), **11 pruebas** en `registro_pruebas.csv`, **27 contrastes**, **17 críticas**. Listón vigente para la Prueba n.º 12: **`|t| = 2,22`** (`motor.listón(12)`). Líneas cerradas: `VETOS.md` (`V1–V19`).
 
----
-
-## 1. El objetivo, en números
-
-No buscamos el máximo retorno. Buscamos una **pendiente suave hacia arriba** que
-luego se pueda apalancar, porque una curva que oscila poco aguanta
-apalancamiento y una que oscila mucho te revienta antes de llegar.
-
-| | objetivo |
-|---|---|
-| ganancia media por día | **+300 €** |
-| ganancia media al año | **+75.000 €** |
-| días peores que −1.000 € | **como mucho el 1%** |
-| días peores que −2.000 € | **ninguno** |
-| semanas peores que −4.000 € | prácticamente ninguna |
-| días y semanas buenos | claramente mejores que los malos |
-
-Sobre un capital de **150.000 €**, repartido en **30 plazas de 5.000 €**.
-
-La forma importa tanto como el total. **+75.000 € al año con un día de −8.000 €
-no vale**; +75.000 € subiendo poco a poco, sí.
-
-### Qué significa eso para el diseño
-
-Muchas apuestas con ventaja pequeña, **no pocas con ventaja enorme**. Y
-—esto es lo que más se ha descuidado hasta ahora— **las apuestas tienen que
-ayudarse entre ellas**, no sumar el mismo riesgo 30 veces.
+> **RECTIFICACIÓN DE RUMBO (lo primero que se lee).** Prohibido pedir datos externos mientras medio disco y tres palancas gratis sigan sin tocar. En `raw_stocks` hay **~623 acciones válidas** y solo hemos medido `top-400`, justo cuando el pago se triplica al bajar en liquidez (`0,19 → 0,59 pb`). Además, matamos piezas con `t = 3,83` exigiéndoles que pagaran solas `+300 €/día` en 5 horas. **Regla vigente**: cada manga debe superar el listón estadístico (`|t| ≥ motor.listón(N)` en `2022–2024`, fuera de muestra y en ambas fuentes); el objetivo económico (`+300 €/día`, `≤ 150.000 €` simultáneos y cola controlada) juzga a la **cartera combinada de 24 horas** tras las Pruebas 12, 13 y 14.
 
 ---
 
-## 2. Dónde estamos
+## 0. Mandato del humano y aritmética
 
-Lo medido a 30 de septiembre de 2026, con validación walk-forward: se entrena
-con todo lo anterior a un año y se opera ese año, sin verlo nunca antes.
+1. **Objetivo**: **+300 €/día** (o lo más cerca posible) con **≤ 150.000 € en riesgo simultáneo**, pendiente suave, muchas apuestas que se contrarresten y pocos días `< −2.000 €` (*«algunos, vale; muchos, no»*; pendiente confirmar si sigue aplicando `≤ 1%` de días `< −1.000 €`).
+2. **Plazo y variables libres**. **Cero costes ni comisiones en la decisión**: se reportan solo hechos operativos (órdenes/día, euros/orden, tramo de liquidez, bruto en pb y sensibilidad a 1 minuto de margen).
+3. **Honestidad de cierre**: solo se pide comprar dato externo cuando podamos afirmar con rigor qué hay y qué no hay en lo que ya está pagado en disco.
+4. **Aritmética**: `+300 €/día` sobre `150.000 €` exige **+20 pb/día sobre el capital**. Un solo giro diario requiere `~20 pb`/apuesta; 6 giros intradía (`10:01→15:31`) + 1 giro nocturno (`16:00→09:30`) reciclan los mismos `150.000 €` sin solape y requieren **~2,8 pb brutos de media por giro**.
 
-| año | sistema | comprar el índice |
-|---|---|---|
-| 2019 | **−23,7%** | +28,7% |
-| 2020 | +8,5% | +15,1% |
-| 2021 | +4,3% | +28,8% |
-| 2022 | −12,4% | −19,9% |
-| 2023 | +15,4% | +24,8% |
-| 2024 | +13,2% | +24,0% |
-| 2025 | +21,6% | +16,6% |
+---
 
-**Media: +5,4% al año.** Sobre 150.000 €, son unos **+8.100 € anuales**, o
-**+32 € al día**.
+## 1. Qué está medido y con qué número
 
-### La distancia al objetivo
+Periodo `2016-06` a `2024-05`, evento menos control de la misma sesión (y hora), `t` agrupado por sesión.
 
-| | objetivo | actual | factor |
+**A. Signo a 5 sesiones con precio y volumen propios (`top ~320 A–K`, Pruebas 1–5)**
+
+| prueba | tamaño (recorrido extra) | signo (`ret` a 5 sesiones) | fuente |
 |---|---|---|---|
-| ganancia anual | +75.000 € | **+8.100 €** | **9 veces corto** |
-| peor año | sin años malos | **−35.550 €** | muy lejos |
-| peor caída | nada de −5.000 € | **−37.771 €** (2019) | muy lejos |
+| 1. CUSUM 1,5σ | `+9,1%` (`t = 9,6`) | `+0,001σ` (`t = 0,10`) | `res_001` |
+| 2. Víspera de resultados (huecos) | `+20,7%` (`t = 21,4`) | `−0,008σ` (`t = −0,53`) | `res_002` |
+| 3. Caída residual | `+5,8%` (`t = 12,0`) | `+0,003σ` (`t = 0,26`) | `res_003` |
+| 4. Volumen anómalo, precio quieto | `+6,2%` (`t = 11,6`) | `+0,010σ` (log `+0,002`) | `res_004` |
+| 5. Calma residual semanal | `+12,8%` (`t = 13,6`) | `+0,007σ` (`t = 0,35`) | `res_005` |
 
-No es que falte afinar. **Falta casi todo**, y por eso tiene sentido replantear
-en vez de retocar.
+**B. Reloj intradía de un solo cauce (`top-400`, Pruebas 6–8)**
+
+| prueba | 2016–2021 | 2022–2024 | bruto / hecho operativo | fuente |
+|---|---|---|---|---|
+| 6. SPY 15:30 → cierre | vive en 2020 (`+0,045σ` total, `t = 1,61`) | `−0,24σ` en 2024 | — | `res_006` |
+| 7. Subasta → noche | `+0,054σ_n` (`t = 4,93`) | `−0,002σ_n` (`t = −0,11`, 2 fuentes) | `~1–2 pb` antes de 2022; `0` hoy | `res_008`, `022` |
+| 8. Hora → hora siguiente | `+0,026σ` (`t = 3,50`) | `−0,003σ` (`t = −0,20`) | `0,8 pb`; `~84` órd./día de `~19.000 €` | `res_010`, `025` |
+
+**C. Modelos multivariantes y semejantes (`top-400`, fuera de muestra, Pruebas 9–11)**
+
+- **Descriptivo base (`026`)**: la divergencia intradía frente a 10 semejantes (`-z_menos_sem`) da **`t = 6,77`** (`2016–2024`) y sobrevive en **`2022–2024` con `t = 3,37`**.
+
+| prueba | OOS 2022–2024 | anatomía interna y hechos operativos | fuente |
+|---|---|---|---|
+| 9. Ridge global 60m (`10:31→15:31`) | **`t = 2,81`** | Correlación OOS con LightGBM de solo `+0,469` (*ensemble* sin explotar). | `res_011` |
+| 10. LightGBM global 60m (`10:31→15:31`) | **`t = 3,83`** (ambas fuentes) | `0` días `< −2.000 €`. Pago ×3,1 al bajar en liquidez en `top-400`: puestos 1–133 **`+0,19 pb`** (`t = 2,03`), 134–266 **`+0,30 pb`** (`t = 1,21`), 267–400 **`+0,59 pb`** (`t = 3,86`). Cambia ×4 por hora. | `res_011` |
+| 11. LightGBM global 1d (`MOC D → MOC D+1`) | `+0,0118σ_d`, **`+1,83 pb`**, `+27,4 €/día` (**`t = 1,03`**, muere) | `2018–2024`: `−0,0005σ_d` (`t = −0,07`); `2024`: `−3,67 pb` (`t = −0,63`). `121,7` órd./día neteadas (`1.983 €`). Cola rota: `sd = 740 €/día`, `14` días `< −2.000 €`, peor `−8.150 €`. **Noche (`Close→Open`)**: **`+0,0125σ_d` (`~+0,026σ_n`, `+1,67 pb`, `t = 2,37`)** vs **Día `D+1`**: `−0,0007σ_d` (`t = −0,08`). Reciclado a 5d (`t = 0,04`) y 20d (`t = −0,34`): cero. | `res_012` |
+
+**D. Control de cola (Libro de referencia = «libro (b)»)**: 100 plazas (50 L / 50 S) cubiertas con `β × SPY` (`sd` base `267 €/día`) y escaladas por dispersión residual retardada: **`0/40` sorteos** con día `< −2.000 €`, peor día **`−1.628 €`**, capital medio **`127.700 €`** y **`39` órdenes/día** (`res_009`, `023b–024b`).
 
 ---
 
-## 3. Por qué no llegamos: cinco mecanismos concretos
+## 2. Qué está muerto y por qué (por familias enteras)
 
-Esto no son teorías. Cada uno está medido y cada uno es un sitio donde atacar.
+1. **Signo a 5 sesiones con precio y volumen del activo aislado (`V1–V9`)**: cinco disparadores ortogonales predicen volatilidad futura (`t` de 9,6 a 21,4) y dan cero en dirección. A una semana, el movimiento propio aislado ya está descontado.
+2. **Reversión o continuación intradía de un solo cauce sobre el activo aislado (`V10, V12, V17`)**: restar solo `β × SPY` deja vivo el choque sectorial (que no revierte), y la provisión bruta de liquidez sobre velas de 1 minuto la arbitra desde 2022 quien ve el libro de órdenes.
+3. **Modelos globales únicos sobre `top-400` que mezclan escalones de liquidez y horas (`V18`)**: meter en el mismo árbol o regresión a `AAPL` (`10.000 M$/día`) con el puesto 400 (`15 M$/día`) y las `10:30` con las `14:30` promedia regímenes cuyo pago difiere por factores de 3 y de 4.
+4. **Etiquetas de 24h (`Close_D → Close_{D+1}`) para señales de tarde y variables escalares de régimen en árboles transversales (`V19`)**: comprobado en la autopsia de `res_012`. Las 5 variables constantes por sesión (Bloque D) acapararon el `33–40%` de la ganancia actuando como identificador de fechas y lanzando apuestas a factores puros (`sd` saltó de `267 €` a `740 €/día`); y el `78%` de varianza diurna de `D+1` enterró la señal nocturna (`t = 2,37`).
+5. **Parches al sistema viejo solo-largo, sobrediseño de cola al azar y re-muestreos estériles (`V11, V13–V16`)**: el sistema viejo perdía por beta mal estimada y la arquitectura de cola ya quedó resuelta con el libro (b).
 
-### 3.1 El filtro CUSUM encuentra movimiento, pero no dirección
+---
 
-Tras un evento de 1,5σ hay un **12,7% más de recorrido** disponible en los 5
-días siguientes que en un día cualquiera. Eso es real y aguanta fuera de muestra.
+## 3. El recorrido: qué sabemos hoy que no sabíamos hace diez pruebas
 
-**Pero el recorrido extra es simétrico**: hay más arriba *y* más abajo. Para una
-apuesta direccional eso no da dinero por sí solo — tocas más el objetivo pero
-también más el stop, y se cancelan.
+Hace diez pruebas buscábamos una regla mágica a 5 días sobre el precio aislado de 320 grandes acciones (`A–K`). Hoy sabemos cuatro cosas que cambian toda la ingeniería:
 
-El CUSUM **amplifica** lo que tenga el modelo. No crea ventaja.
+1. **El precio propio aislado predice tamaño; la divergencia frente a pares predice dirección.** Restar `β × SPY` murió en 2022 (`res_010`) porque los choques sectoriales son fundamentales y continúan. Restar los semejantes (`z_menos_sem`, `res_011`) aísla el choque idiosincrático de inventario y vive en `2022–2024` (`t = 3,37` solo; `t = 3,83` en modelo).
+2. **El borde crece donde los grandes no caben y los HFT cobran más prima.** Dentro de `top-400`, el bruto salta de `+0,19 pb` (puestos 1–133) a `+0,59 pb` (puestos 267–400). Nuestras órdenes (`1.500–2.500 €`) son `< 0,25%` del volumen diario en cualquier acción con `ADV ≥ 1 M$/día`, y teníamos **~220 acciones medianas (`puestos 401 a ~623`) dormidas en disco** por un recorte arbitrario.
+3. **Dónde se gana y dónde se arruina la relación señal/ruido.** Una señal medida a última hora de la tarde cobra en la **Noche (`Close → Open`, `t = 2,37`)** y entrega **cero en la sesión diurna siguiente (`t = −0,08`)** a cambio de multiplicar casi por cuatro la varianza. Y un árbol transversal jamás debe ver constantes diarias sin ranquear.
+4. **El tope de `150.000 €` es simultáneo, no diario.** Matar mangas individuales contra `+300 €/día` fue un error: el capital que opera de día (`10:01→15:31`) está 100% líquido de noche (`16:00→09:30`), permitiendo sumar medias independientes sin violar el límite de riesgo.
 
-### 3.2 El modelo aprendió volatilidad, no dirección
+---
 
-Con la etiqueta «¿toca el objetivo?», el modelo daba AUC 0,65 y parecía bueno.
-Mirando el detalle por deciles:
+## 4. Mapa de ejes (y el eje que nadie había nombrado)
 
-| decil | % que toca objetivo | % que toca stop |
+| eje | tocado y resultado | sin tocar en disco (coste 0 €) |
 |---|---|---|
-| 0 | 8,8 | **9,0** |
-| 5 | 32,5 | **33,8** |
-| 9 | 45,9 | **46,1** |
-
-**Suben juntos, clavados.** El modelo ordenaba por «a esta acción le va a pasar
-algo», y le pasaba igual de bien que de mal.
-
-Preguntado directamente **«¿cuál de las dos barreras toca primero?»**, el AUC se
-desploma a **0,48-0,53**. Una moneda. No hay dirección.
-
-> Esta es la pregunta central sin resolver: **cómo extraer dirección**, no
-> movimiento.
-
-### 3.3 Las apuestas no se ayudan entre ellas
-
-Aquí está la razón directa de que los días malos sean tan malos.
-
-Las 30 posiciones abiertas son, en la práctica, **una sola apuesta repetida 30
-veces**: en el mejor resultado que tuvimos, el 77% eran largos, sobre acciones
-grandes de EEUU, en el mismo mercado y con las mismas variables de contexto
-mandando. Cuando el mercado cae, caen las 30 a la vez.
-
-La diversificación es **nominal, no real**. Treinta nombres distintos no son
-treinta apuestas distintas si todas dependen de lo mismo.
-
-Lo que haría falta: apuestas cuyos errores **no coincidan en el tiempo**. Eso
-puede venir de operar los dos lados de verdad, de horizontes distintos, de
-grupos de acciones que no se muevan juntos, o de señales de naturaleza
-diferente. Pero tiene que ser una decisión de diseño, no un accidente.
-
-### 3.4 El stop no protege de un hueco
-
-Caso medido, NVDA el 20-23 de noviembre de 2026:
-
-- El CUSUM disparó el viernes a las 14:17 con el precio en 131,96.
-- Apuesta en corto: objetivo en 124,36, stop en 143,35 (pérdida máxima prevista
-  del 8,6%).
-- El mínimo del viernes fue **124,50**: se quedó a 14 céntimos de cobrar.
-- El lunes abrió en **167,03**, por una noticia publicada a las 08:55 del lunes.
-- **Pérdida real: 26,6%. Tres veces lo que el stop pretendía limitar.**
-
-Un stop solo funciona si el precio pasa *negociando* por ese nivel. Si llega
-mientras el mercado está cerrado, no hay nada que cruzar. Toda la gestión de
-riesgo actual asume que el precio pasa por los sitios.
-
-Episodios así son el mecanismo más probable detrás de años como 2019.
-
-### 3.5 Todas las apuestas son del mismo tamaño
-
-Se arriesgan 5.000 € tanto si el modelo da una probabilidad del 51% como del
-80%. La probabilidad se usa para **filtrar**, no para **dimensionar**.
-
-Y filtrar más no ayuda, porque vacía la cartera: con el corte al percentil 98
-solo entran 313 operaciones y el dinero está parado el 83% del tiempo. **El
-dinero parado no gana.**
+| **Universo y liquidez** | `A–K` (~320) y `top-400`: el pago sube ×3,1 hacia el puesto 400 (`res_011`). | **Puestos 401 a ~623 (`ADV ≥ 1 M$`)** ya descargados en `raw_stocks`. |
+| **Semejantes y factores** | Media de 10 pares (`t = 3,37` en 22–24); cobertura simple `β × SPY`. | **Residuos limpios con `PCA (k = 5)` + clústeres causales (`K = 10`)** sobre ~623 acciones. |
+| **Reloj (24 horas)** | 5h intradía (`10:31→15:31`, `t = 3,83`); 24h mezcladas (`t = 1,03`). | **Ventana tras apertura (`09:30–10:00` → cobro `10:01–10:31`)**, **Noche limpia (`MOC→Open`)** y **5d/20d entrenados directo**. |
+| **Dinero y acumulación** | Volumen anómalo, BVC y periodicidad de 20 días integrados en tabla `026`. | Interacción de presión de volumen por escalón de liquidez (`L2`/`L3`). |
+| **Arquitectura de modelos** | Un único modelo global para todo el universo y todas las horas. | **Modelos separados por escalón de liquidez (`L1, L2, L3`) y bloque horario**, más *ensemble* Ridge + LGBM. |
+| **Combinación de cartera** | Cero: cada pieza se juzgó y mató aislada. | **Reciclaje 24h del mismo capital (`150.000 €`)** entre manga diurna, nocturna y lenta sobre el libro (b). |
+| **Dato externo** | Ninguno. | **Bloqueado** hasta cerrar las Pruebas 12–14 sobre el disco entero. |
+| **Propagación líder → rezagado** *(el eje que falta y nadie ha nombrado)* | **Nunca.** Tratamos a los 10 semejantes como un promedio plano y simétrico, como si el puesto 30 y el 520 movieran el precio a la vez. | **Jerarquía direccional entre escalones**: los choques fundamentales reprician primero en los líderes líquidos (`L1`) y se transmiten con retraso a sus pares medianos (`L2/L3`, continuación), mientras un salto en `L3` con su líder `L1` quieto es puro inventario y revierte. |
 
 ---
 
-## 4. Lo que ya está establecido: no lo vuelvas a probar
+## 5. La única pregunta abierta
 
-- **Barras de dólares con objetivo de 400 al día** y umbral calculado con la
-  mediana causal de 20 sesiones por el factor 0,75 (las velas de un minuto solo
-  recogen el 75% del volumen diario).
-- **Umbral del CUSUM a 1,5σ diarias.** Medido contra control y validado fuera de
-  muestra. El 0,3σ que se usaba antes daba un recorrido extra del 1,7% frente al
-  12,7% de 1,5σ.
-- **De 248 variables solo hay 153 dimensiones reales.** El resto son copias: los
-  tríos micro/meso/macro de la misma medida son casi la misma columna.
-- **Las exposiciones a clusters de correlación aportan información nueva**, y
-  los percentiles transversales también (8 de los 19 probados).
-- **El algoritmo da igual.** LightGBM, XGBoost o cualquier otro razonable caen
-  en la misma banda. Lo que decide es el dato.
-
-## 5. Lo que está muerto: no lo resucites
-
-- **Seguir la dirección del evento CUSUM.** Medido con grupo de control: el
-  aporte sobre comprar al azar es de −0,006 a −0,026 en las 36 celdas probadas.
-  Cero.
-- **Vender tras caídas extremas (3σ a 5σ).** En entrenamiento parecía un
-  hallazgo fuerte y monótono; **fuera de muestra el signo se dio la vuelta**.
-  Era minería de datos.
-- **Filtrar por probabilidad para mejorar.** Mejora poco y con forma de joroba,
-  y nunca alcanza al índice, porque vacía la cartera.
+**¿Cuánto paga en `2022–2024` fuera de muestra (en `€/día`, pendiente y días `< −2.000 €`), con un máximo de `150.000 €` simultáneos y `0 €` en datos nuevos, una cartera de 24 horas que recicle el capital entre mangas intradía (incluida la apertura), nocturna limpia (`MOC → Open`) y lenta, entrenadas por escalón de liquidez sobre las ~623 acciones del disco con neutralización causal `PCA (k = 5)` + clústeres (`K = 10`) y señales líder → rezagado?**
 
 ---
 
-## 6. Las dos trampas que ya nos engañaron
+## 6. Reglas vivas, trampas que no se repiten y rumbo (Pruebas 12–14)
 
-Léelas antes de alegrarte por cualquier resultado.
+**Higiene innegociable y trampas aprendidas**:
+- **Primera lectura siempre en `2022–2024`** fuera de muestra, `t` agrupado por sesión, puerta de calibración con signo aleatorio (`|t| < 2,00`), partido por fuente de minutos (`AV` vs `Polygon`), sin usar la vela de las `16:00` de Polygon como cierre causal y con `β` diaria sacada de `SPY/daily.parquet`.
+- **Prohibidas las constantes de sesión sin ranquear en árboles transversales** (memorizan fechas y apuestan a factores, `res_012`) y **prohibido mezclar noche y día siguiente en una misma etiqueta** cuando la señal es de tarde (`res_012`).
+- Toda normalización, ranking de liquidez (`ADV ≥ 1 M$`), `PCA (k = 5)` y clúster (`K = 10`) se calcula **estrictamente hasta `D−1` (o mes `< M`)**, con embargo al final de cada ventana anual *walk-forward*.
 
-**Medir deriva sin grupo de control.** Entre 2016 y 2024 el mercado subió:
-comprar cualquier cosa cualquier día da +0,0668σ a 5 días. Hubo celdas con `t`
-de **+5** que eran puramente eso. Beta disfrazada de alfa.
-
-> Ninguna deriva se publica sin su control al lado.
-
-**Apuntar el resultado el día que se abre la posición.** El simulador hacía eso,
-y por el camino infravaloraba la volatilidad un **44%** e inflaba el Sharpe un
-**45%**. El total salía bien; el camino, no. Y del camino salen la caída máxima
-y el peor día, que son justo los números del objetivo.
-
-> Toda curva se valora día a día, con cada posición abierta al cierre de su
-> acción.
-
-Una tercera, más sutil, que también nos mordió hoy: **simular solo sobre las
-operaciones que acaban tocando una barrera**. El día que entras no sabes cuál
-acabará plana. Ese error subió un Sharpe de 2,90 a 9,27.
-
----
-
-## 7. Cómo se escribe una idea en esta bitácora
-
-Una sola idea por vuelta. Cinco apartados, sin excepción:
-
-1. **LA IDEA EN LLANO.** Qué se mide y por qué debería llevar información. Si no
-   sabes explicar el mecanismo, no la propongas.
-2. **CÓMO SE CONSTRUYE.** Dato de entrada, transformación, parámetros. Con el
-   detalle que necesita quien la va a implementar.
-3. **QUÉ PREDICE Y A QUÉ PLAZO**, de forma medible.
-4. **LA PREDICCIÓN FALSABLE.** Qué número concreto esperas si la idea es buena,
-   y **cuál sería el valor que la mata**. Sin esto, la idea no entra.
-5. **POR QUÉ ESTA Y NO OTRA.** Qué la hace la mejor inversión de la próxima
-   prueba, dado todo lo anterior.
-
-Y di siempre **a cuál de los cinco mecanismos de la sección 3 ataca**. Una idea
-que no ataca ninguno probablemente no merece la prueba.
-
----
-
-## 8. Cómo se prueba, y por qué barato
-
-Cada prueba cuesta tiempo y dinero, y **cuenta para la corrección por pruebas
-múltiples**: si se prueban 30 ideas y se elige la mejor, el listón sube a
-`sqrt(2·ln(30)) = 2,6`. Proponer ideas mediocres no es gratis: encarece el
-listón de las buenas.
-
-La criba tiene tres puertas y **se para en la primera que falle**:
-
-1. **¿El muestreo encuentra algo?** Recorrido extra sobre el control, sin
-   etiquetas y sin modelo. Si no hay más movimiento que en un día cualquiera, da
-   igual lo que pongas encima.
-2. **¿Hay asimetría?** Etiqueta de triple barrera del camino de precios, y
-   aporte sobre el control. Si no hay asimetría, no hay dirección que aprender.
-3. **¿La hay con modelo?** 20 variables baratas, no 250. Si 20 no dan nada, las
-   otras 230 rara vez rescatan eso.
-
-Con 60 acciones, no 600. Para descartar basta; para confirmar ya se escala.
-
-**El tramo de 2025-06 en adelante no se toca nunca.** Solo el agente crítico
-puede autorizar una confirmación final, y una sola vez.
-
-### Obligatorio: partir el resultado por régimen
-
-La criba corre sobre **2016-06 a 2024-05**, que incluye tres tramos malos: el
-último trimestre de 2018, el desplome de marzo de 2020 y todo 2022, cuando el
-índice cayó un 19,9%.
-
-Pero **no vale dar el resultado agregado y ya**. Una idea que gana mucho en 2021
-y pierde en 2022 sale bien en el promedio y parece que funciona. Ese es
-exactamente el error que nos ha engañado tres veces.
-
-Todo resultado de la criba se reporta **partido en dos como mínimo**:
-
-| tramo | qué es |
-|---|---|
-| mercado al alza | 2016-2018(Q3), 2019, 2021, 2023-2024 |
-| **mercado a la baja o lateral** | **2018(Q4), marzo 2020, todo 2022** |
-
-Y la regla de decisión no es el promedio: **una idea que se derrumba en los
-tramos malos no pasa**, por bueno que sea su agregado. El objetivo es aplastar
-los días malos, así que una señal que desaparece justo cuando hace falta no
-sirve para nada.
-
-Dicho de otro modo: si el resultado bueno viene de que el mercado subía, lo que
-has encontrado es beta, y beta ya la tienes gratis comprando el índice.
-
-### La puerta 3 se hace año por año, no de una vez
-
-Entrenar cuesta **segundos**, no horas. Lo caro siempre fue construir las
-variables, y la criba no las construye. Así que no hay excusa para evaluar con
-una sola partición.
-
-La puerta 3 se hace en **walk-forward**: para cada año, se entrena con todo lo
-anterior y se opera ese año sin haberlo visto. Sale una fila por año.
-
-Y la regla de decisión tiene tres condiciones, las tres obligatorias:
-
-1. **Positiva en la mayoría de los años**, no solo de media.
-2. **No se derrumba en 2018(Q4), 2020 ni 2022.** Puede ganar menos; no puede
-   hundirse.
-3. **El último año disponible del tramo de entrenamiento no es el mejor.** Si lo
-   es, sospecha: suele significar que la idea se ajusta al régimen reciente.
-
-Un promedio bueno con un año a −20% **no pasa**. El objetivo es una pendiente
-suave, y un año así la rompe entera.
-
-### Puedes partir el universo en varios modelos
-
-Hasta ahora hay **un solo modelo para las 600 acciones**, y puede que ahí esté
-parte del problema: una minera de oro, una tecnológica y una eléctrica no se
-comportan igual, y obligarlas a compartir modelo hace que el modelo aprenda el
-promedio de todas, que no describe bien a ninguna.
-
-Tienes libertad para proponer **varios modelos**: por grupo de correlación, por
-tipo de acción, por nivel de volatilidad, por liquidez, o por lo que tú veas.
-Las exposiciones a clusters ya están calculadas y disponibles.
-
-Tres avisos antes de que lo hagas:
-
-- **Partir en N modelos divide la muestra por N.** Con 272.000 filas y 153
-  dimensiones, partir en 8 grupos deja 34.000 filas por grupo. Puede que
-  compense y puede que no: hay que medirlo, no suponerlo.
-- **Los grupos se calculan de forma causal**, con datos anteriores a cada fecha.
-  Agrupar con los 10 años enteros es mirar al futuro.
-- **Cada grupo cuenta como una prueba más** para la corrección múltiple. Probar
-  8 modelos y quedarse con el que mejor salió es la forma clásica de engañarse.
-
-La alternativa barata, antes de partir nada: **meter la pertenencia al grupo
-como una variable más** y dejar que el árbol decida dónde separar. Si con eso no
-mejora, partir a mano rara vez ayuda.
+**Secuencia cerrada en disco (coste 0 €; examen post-junio 2025 NO autorizado)**:
+1. **Prueba n.º 12 (listón `|t| ≥ 2,22`) — Manga intradía completa (`10:01 → 15:31`, 6 ventanas sin solape incluyendo post-apertura `09:30–10:00`) sobre las ~623 acciones (`ADV ≥ 1 M$`)**: residuos limpios `PCA (k = 5)` + clúster `K = 10`, variables de propagación líder `L1` → rezagado `L2/L3`, modelos separados por escalón de liquidez (`L1`, `L2`, `L3`) y bloque horario, *ensemble* 50/50 Ridge + LightGBM, cero variables escalares constantes.
+2. **Prueba n.º 13 (listón `|t| ≥ 2,26`) — Manga nocturna limpia (`15:45 → MOC D → Open D+1`) sobre las ~623 acciones**: etiqueta exclusivamente nocturna, sin Bloque D escalar, modelos por escalón `L1/L2/L3`, neutralizada por `PCA (k = 5)` + clúster `K = 10` y divergencia de cierre frente a líderes `L1`.
+3. **Prueba n.º 14 (listón `|t| ≥ 2,30`) — Manga lenta entrenada directamente a 5/20 sesiones (sin Bloque D) y Cartera combinada 24h**: integración sobre el libro (b) de todas las mangas que hayan superado su listón estadístico en `2022–2024`, reciclando los `150.000 €` entre día y noche. Solo al leer esa cartera combinada se juzga el objetivo de `+300 €/día` y se decide si el disco da para operar o si se firma el cierre y se pide dato externo.

@@ -1,0 +1,7 @@
+prompt montado: 383323 caracteres (~95 mil tokens)
+llamando a gemini-4-carbon (pensando: high) ...
+  tokens: entrada 134277, salida 6501
+  tardo 369 s
+escrita /opt/lab/bitacora/criticas/critica_gemini-4-carbon_20261208_1726.md
+  OJO: no devolvio seccion de estado. Mira el final de la critica:
+  si acaba cortada, subio el tope de salida y vuelve a correrla.

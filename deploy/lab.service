@@ -1,0 +1,38 @@
+[Unit]
+Description=Laboratorio de agentes quant: da vueltas hasta que encuentre dinero
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/lab
+EnvironmentFile=/opt/lab/.env
+
+# El laboratorio se trae su rama ANTES de arrancar, no desde dentro de
+# bucle.sh. Esto no es un detalle de estilo: bash lee el script por trozos
+# mientras lo ejecuta, asi que un git pull dentro del propio bucle le cambia el
+# fichero debajo de los pies y se descoloca. Paso de verdad -una vuelta imprimio
+# "2/5" y tres lineas despues "3/4"- y el implementador salio en 33 segundos sin
+# medir nada.
+#
+# PRIMERO se limpia cualquier rebase o merge a medias de un arranque anterior.
+# Esto va antes que el commit y no es negociable: commitear encima de un rebase
+# a medias es como se perdieron CARTERA_DE_IDEAS.md, SIN_PROBAR.md y la primera
+# auditoria el 8-dic-2026. El || true de la linea del pull dejaba el rebase
+# colgado y la vuelta siguiente escribia encima.
+ExecStartPre=/bin/bash -c 'cd /opt/lab && { git rebase --abort 2>/dev/null; git merge --abort 2>/dev/null; true; }'
+
+# Luego guarda lo que la vuelta anterior dejara suelto, para que el rebase no
+# se niegue. El || true es a proposito: quedarse con codigo viejo es molesto,
+# pero no arrancar es peor.
+ExecStartPre=/bin/bash -c 'cd /opt/lab && git add -A && git -c user.email=lab@local -c user.name=lab commit -q -m "lo que dejo suelto la vuelta anterior" || true'
+
+# Y se trae la rama. Si el rebase no sale, se ABORTA aqui mismo: nunca se entra
+# al bucle con un rebase a medias.
+ExecStartPre=/bin/bash -c 'cd /opt/lab && { git pull --rebase -q origin "$(git branch --show-current)" || git rebase --abort 2>/dev/null; true; }'
+
+# 6 vueltas por disparo. El tope duro de 20 al dia vive dentro de bucle.sh y
+# manda sobre esto: si ya se han dado 20, el bucle sale solo sin gastar nada.
+ExecStart=/opt/lab/bucle.sh 6
+TimeoutStartSec=14400
+StandardOutput=append:/opt/lab/bitacora/servicio.log
+StandardError=append:/opt/lab/bitacora/servicio.log
