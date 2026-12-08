@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+El critico, pero razonado por un modelo de Google en vez de por Claude.
+
+Por que un script y no el CLI de un agente: el critico es el unico de los cuatro
+que no necesita herramientas. No lanza cribas ni toca datos. Su trabajo es leer
+todo lo acumulado y escribir su juicio. Eso es una llamada, no un bucle de
+agente, y asi no hay que darle permisos de bash a un modelo nuevo.
+
+Por defecto escribe en bitacora/criticas_gemini/ y NO toca 00_ESTADO.md. Eso es
+deliberado: la primera vez esto es una prueba con grupo de control, no un
+relevo. Para que mande de verdad hay que pasarle --manda, y eso lo decide el
+humano despues de leer las dos criticas en paralelo.
+
+  python3 critico_gemini.py --modelo gemini-4-carbon
+  python3 critico_gemini.py --modelo gemini-4-carbon --solo-prompt   (no llama, solo mide)
+
+La clave sale de GEMINI_API_KEY, que vive en /opt/lab/.env y no va a git.
+"""
+
+import argparse
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent
+BITACORA = RAIZ / "bitacora"
+URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
+
+# Cuanto de la bitacora se le da. El critico tiene que ver el conjunto, pero
+# 1,5 MB de registro es casi todo ruido repetido: el log del bucle y los
+# contrastes en bruto no le dicen nada que no este ya en los informes.
+TOPE_TOTAL = 600_000      # caracteres, con margen de sobra para la ventana
+TOPE_FICHERO = 40_000     # ninguna pieza suelta se come el presupuesto
+
+
+def leer(p: Path, tope: int = TOPE_FICHERO) -> str:
+    try:
+        t = p.read_text(encoding="utf-8", errors="replace")
+    except Exception as exc:
+        return "[no se pudo leer %s: %s]" % (p.name, exc)
+    if len(t) > tope:
+        # Se corta por el medio, no por el final: el final de un informe suele
+        # llevar el veredicto, que es justo lo que no se puede perder.
+        mitad = tope // 2
+        t = t[:mitad] + "\n\n[...recortado por tamano...]\n\n" + t[-mitad:]
+    return t
+
+
+def recientes(carpeta: Path, cuantos: int):
+    if not carpeta.is_dir():
+        return []
+    fs = sorted([p for p in carpeta.glob("*.md") if p.is_file()])
+    return fs[-cuantos:]
+
+
+def montar_prompt() -> str:
+    piezas = []
+
+    def bloque(titulo, ruta, tope=TOPE_FICHERO):
+        if ruta.exists():
+            piezas.append("\n\n===== %s =====\n%s" % (titulo, leer(ruta, tope)))
+
+    bloque("ESTADO ACTUAL DEL LABORATORIO (bitacora/00_ESTADO.md)",
+           BITACORA / "00_ESTADO.md", 60_000)
+    bloque("LINEAS CERRADAS (bitacora/VETOS.md)", BITACORA / "VETOS.md", 40_000)
+    bloque("HISTORIAL (bitacora/00_HISTORIAL.md)",
+           BITACORA / "00_HISTORIAL.md", 80_000)
+
+    for p in sorted(BITACORA.glob("res_*.md")):
+        piezas.append("\n\n===== INFORME %s =====\n%s" % (p.name, leer(p, 20_000)))
+
+    for p in recientes(BITACORA / "criticas", 6):
+        piezas.append("\n\n===== CRITICA ANTERIOR %s =====\n%s" % (p.name, leer(p, 20_000)))
+
+    for p in recientes(BITACORA / "falsaciones", 4):
+        piezas.append("\n\n===== FALSACION %s =====\n%s" % (p.name, leer(p, 15_000)))
+
+    for p in recientes(BITACORA / "propuestas", 6):
+        piezas.append("\n\n===== PROPUESTA %s =====\n%s" % (p.name, leer(p, 10_000)))
+
+    cuerpo = "".join(piezas)
+    if len(cuerpo) > TOPE_TOTAL:
+        cuerpo = cuerpo[:TOPE_TOTAL] + "\n\n[...cortado: la bitacora no cabia entera...]"
+
+    encargo = leer(RAIZ / "agentes" / "3_critico.md", 60_000)
+
+    return (
+        encargo
+        + "\n\n---\n\n## Tu encargo en esta vuelta\n\n"
+        "Abajo tienes TODO lo que el laboratorio ha acumulado. Leelo entero antes de\n"
+        "escribir una sola linea. No tienes herramientas en esta vuelta: no puedes\n"
+        "lanzar cribas ni abrir ficheros, asi que trabaja solo con lo que esta aqui.\n\n"
+        "Devuelve dos secciones, separadas exactamente por una linea que ponga\n"
+        "@@@ESTADO@@@ y nada mas:\n\n"
+        "1. Antes del separador: la critica completa, tal como pide tu encargo\n"
+        "   (veredicto, lo que cambia, rumbo, encargo al implementador si procede).\n"
+        "2. Despues del separador: el contenido COMPLETO que deberia tener\n"
+        "   bitacora/00_ESTADO.md a dia de hoy, reescrito entero, no un parche.\n\n"
+        "Dos avisos del humano que mandan sobre cualquier otra cosa:\n"
+        "- Los costes y comisiones NO entran en ningun juicio. Da numero de ordenes\n"
+        "  al dia y tamano por orden, que son hechos, y nada mas.\n"
+        "- El plazo de cinco sesiones era una restriccion mia, no suya. Cualquier\n"
+        "  conclusion del tipo 'no hay direccion' solo vale para el plazo en que se\n"
+        "  midio, y hay que decirlo asi.\n\n"
+        "=========== LO ACUMULADO ===========\n" + cuerpo
+    )
+
+
+def llamar(modelo: str, prompt: str, clave: str, reintentos: int = 3) -> str:
+    cuerpo = json.dumps({
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.3, "maxOutputTokens": 32768},
+    }).encode("utf-8")
+
+    ultimo = ""
+    for intento in range(1, reintentos + 1):
+        req = urllib.request.Request(
+            URL % modelo,
+            data=cuerpo,
+            method="POST",
+            headers={
+                "Content-Type": "application/json",
+                # La clave va en cabecera, nunca en la URL: una URL se queda en
+                # logs de proxy y en el historial. Una cabecera no.
+                "x-goog-api-key": clave,
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=900) as r:
+                d = json.loads(r.read().decode("utf-8"))
+            cands = d.get("candidates") or []
+            if not cands:
+                ultimo = "sin candidatos: %s" % json.dumps(d)[:800]
+            else:
+                partes = cands[0].get("content", {}).get("parts", [])
+                txt = "".join(p.get("text", "") for p in partes).strip()
+                if txt:
+                    uso = d.get("usageMetadata", {})
+                    print("  tokens: entrada %s, salida %s" % (
+                        uso.get("promptTokenCount", "?"),
+                        uso.get("candidatesTokenCount", "?")), flush=True)
+                    return txt
+                ultimo = "respuesta vacia (motivo: %s)" % cands[0].get("finishReason")
+        except urllib.error.HTTPError as e:
+            ultimo = "HTTP %s: %s" % (e.code, e.read().decode("utf-8", "replace")[:800])
+            if e.code in (400, 401, 403, 404):
+                break   # mal la clave o mal el nombre del modelo: reintentar no arregla
+        except Exception as exc:
+            ultimo = "%s: %s" % (type(exc).__name__, exc)
+        print("  intento %d fallido: %s" % (intento, ultimo), flush=True)
+        if intento < reintentos:
+            time.sleep(10 * intento)
+    raise SystemExit("La llamada a %s fallo. Ultimo error: %s" % (modelo, ultimo))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--modelo", default="gemini-4-carbon")
+    ap.add_argument("--manda", action="store_true",
+                    help="ademas de escribir su critica, reescribe 00_ESTADO.md. "
+                         "Sin esto solo deja su version al lado, para comparar.")
+    ap.add_argument("--solo-prompt", action="store_true",
+                    help="monta el prompt, dice lo que ocupa y no llama a nadie.")
+    a = ap.parse_args()
+
+    prompt = montar_prompt()
+    print("prompt montado: %d caracteres (~%d mil tokens)"
+          % (len(prompt), len(prompt) // 4000), flush=True)
+    if a.solo_prompt:
+        (BITACORA / "prompt_critico_ejemplo.txt").write_text(prompt, encoding="utf-8")
+        return
+
+    clave = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not clave:
+        raise SystemExit("No hay GEMINI_API_KEY. Esta en /opt/lab/.env; cargalo con "
+                         "'set -a; . /opt/lab/.env; set +a'.")
+
+    print("llamando a %s ..." % a.modelo, flush=True)
+    t0 = time.time()
+    txt = llamar(a.modelo, prompt, clave)
+    print("  tardo %d s" % (time.time() - t0), flush=True)
+
+    if "@@@ESTADO@@@" in txt:
+        critica, estado = txt.split("@@@ESTADO@@@", 1)
+    else:
+        critica, estado = txt, ""
+
+    sello = datetime.now().strftime("%Y%m%d_%H%M")
+    destino = BITACORA / "criticas_gemini"
+    destino.mkdir(parents=True, exist_ok=True)
+
+    f_crit = destino / ("critica_%s_%s.md" % (a.modelo, sello))
+    f_crit.write_text(
+        "<!-- razonado por %s, %s -->\n\n" % (a.modelo, sello) + critica.strip() + "\n",
+        encoding="utf-8")
+    print("escrita %s" % f_crit, flush=True)
+
+    if estado.strip():
+        f_est = destino / ("ESTADO_propuesto_%s_%s.md" % (a.modelo, sello))
+        f_est.write_text(estado.strip() + "\n", encoding="utf-8")
+        print("escrita %s" % f_est, flush=True)
+        if a.manda:
+            (BITACORA / "00_ESTADO.md").write_text(estado.strip() + "\n", encoding="utf-8")
+            print("00_ESTADO.md REESCRITO por %s" % a.modelo, flush=True)
+    else:
+        print("  ojo: no devolvio seccion de estado", flush=True)
+
+
+if __name__ == "__main__":
+    main()
