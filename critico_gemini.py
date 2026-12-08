@@ -60,7 +60,7 @@ def recientes(carpeta: Path, cuantos: int):
     return fs[-cuantos:]
 
 
-def montar_prompt() -> str:
+def montar_prompt(encargo: str = "") -> str:
     piezas = []
 
     def bloque(titulo, ruta, tope=TOPE_FICHERO):
@@ -89,10 +89,14 @@ def montar_prompt() -> str:
     if len(cuerpo) > TOPE_TOTAL:
         cuerpo = cuerpo[:TOPE_TOTAL] + "\n\n[...cortado: la bitacora no cabia entera...]"
 
-    encargo = leer(RAIZ / "agentes" / "3_critico.md", 60_000)
+    doc = leer(RAIZ / "agentes" / "3_critico.md", 60_000)
+    hoy = ""
+    if encargo.strip():
+        hoy = ("\n\nY esto es lo que el bucle te encarga en esta vuelta concreta:"
+               "\n\n" + encargo.strip() + "\n")
 
     return (
-        encargo
+        doc
         + "\n\n---\n\n## Tu encargo en esta vuelta\n\n"
         "Abajo tienes TODO lo que el laboratorio ha acumulado. Leelo entero antes de\n"
         "escribir una sola linea. No tienes herramientas en esta vuelta: no puedes\n"
@@ -109,7 +113,8 @@ def montar_prompt() -> str:
         "- El plazo de cinco sesiones era una restriccion mia, no suya. Cualquier\n"
         "  conclusion del tipo 'no hay direccion' solo vale para el plazo en que se\n"
         "  midio, y hay que decirlo asi.\n\n"
-        "=========== LO ACUMULADO ===========\n" + cuerpo
+        + hoy
+        + "\n=========== LO ACUMULADO ===========\n" + cuerpo
     )
 
 
@@ -176,6 +181,12 @@ def main():
     ap.add_argument("--pensar", default="high", choices=["low", "medium", "high"],
                     help="cuanto razona antes de contestar. Carbon trae medium de "
                          "fabrica; para el critico el razonamiento es el producto.")
+    ap.add_argument("--encargo", default="",
+                    help="el encargo de esta vuelta que le pasa el bucle.")
+    ap.add_argument("--destino", default="criticas_gemini",
+                    help="carpeta dentro de bitacora donde deja su critica. En el
+                         bucle de verdad es 'criticas'; 'criticas_gemini' es para
+                         probar sin ensuciar la bitacora.")
     ap.add_argument("--manda", action="store_true",
                     help="ademas de escribir su critica, reescribe 00_ESTADO.md. "
                          "Sin esto solo deja su version al lado, para comparar.")
@@ -195,7 +206,7 @@ def main():
         print("RESPUESTA:", llamar(a.modelo, "Contesta solo: OK", clave, a.pensar)[:200])
         return
 
-    prompt = montar_prompt()
+    prompt = montar_prompt(a.encargo)
     print("prompt montado: %d caracteres (~%d mil tokens)"
           % (len(prompt), len(prompt) // 4000), flush=True)
     if a.solo_prompt:
@@ -218,7 +229,7 @@ def main():
         critica, estado = txt, ""
 
     sello = datetime.now().strftime("%Y%m%d_%H%M")
-    destino = BITACORA / "criticas_gemini"
+    destino = BITACORA / a.destino
     destino.mkdir(parents=True, exist_ok=True)
 
     f_crit = destino / ("critica_%s_%s.md" % (a.modelo, sello))

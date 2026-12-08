@@ -24,6 +24,7 @@ SECO=0
 [ "${2:-}" = "--seco" ] && SECO=1
 
 PY=/opt/lopez_prado/venv/bin/python
+PY3=/usr/bin/python3            # el critico solo usa la libreria estandar
 BITACORA="$RAIZ/bitacora"
 DIARIO="$BITACORA/bucle.log"
 TOPE_VUELTAS_DIA=20          # tope duro de vueltas en 24 h
@@ -33,10 +34,10 @@ mkdir -p "$BITACORA"/{ideas,criticas,falsaciones,referencias,preguntas,propuesta
 
 # Sin token no hay agentes, y una vuelta sin agentes consume el tope del dia sin
 # medir nada. Mejor no arrancar.
-if [ "${1:-}" != "" ] && [ "${2:-}" != "--seco" ] && [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
-  echo "No hay CLAUDE_CODE_OAUTH_TOKEN. Ponlo en $RAIZ/.env asi:" >&2
-  echo "  echo 'CLAUDE_CODE_OAUTH_TOKEN=<el token>' >> $RAIZ/.env" >&2
-  echo "Se saca con 'claude setup-token' y dura un año." >&2
+if [ "${1:-}" != "" ] && [ "${2:-}" != "--seco" ] && [ -z "${GEMINI_API_KEY:-}" ]; then
+  echo "No hay GEMINI_API_KEY. Ponla en $RAIZ/.env asi:" >&2
+  echo "  echo 'GEMINI_API_KEY=<la clave>' >> $RAIZ/.env" >&2
+  echo "Se saca en Google AI Studio. Sin ella no razona nadie." >&2
   exit 1
 fi
 
@@ -114,18 +115,48 @@ apuntar_huella() {
 }
 
 # --------------------------------------------------------------------------
+# --------------------------------------------------------------------------
+# Los agentes razonan con modelos de Google, no con Claude. Reparto que pidio
+# el humano:
+#
+#   rol 3, el critico   -> gemini-4-carbon   (el caro: su producto ES el juicio)
+#   roles 1, 2 y 4      -> gemini-4-neon     (el de trabajo)
+#
+# Y hay una diferencia de fondo entre los dos casos, no es solo el nombre del
+# modelo. El critico no usa herramientas: lee lo acumulado y escribe. Eso es
+# una llamada a la API, y la hace critico_gemini.py. Los otros tres si las
+# usan -lanzan cribas, leen parquets, escriben ficheros- y eso necesita un CLI
+# de agente de verdad, que aqui es el de Google.
+#
 # agente <minutos_de_tope> <fichero_encargo> <encargo_de_hoy>
+MODELO_CRITICO="${MODELO_CRITICO:-gemini-4-carbon}"
+MODELO_TRABAJO="${MODELO_TRABAJO:-gemini-4-neon}"
+
 agente() {
   local limite="$1"; shift
-  local doc="$RAIZ/agentes/$1"; shift
+  local nombre="$1"; local doc="$RAIZ/agentes/$1"; shift
   local encargo="$*"
   if [ "$SECO" = 1 ]; then
     log "  (seco) habria llamado a $doc con tope de ${limite}m"
     [ -r "$doc" ] || { log "  FALTA el encargo $doc"; return 1; }
     return 0
   fi
+
+  if [ "$nombre" = "3_critico.md" ]; then
+    log "  critico: $MODELO_CRITICO, razonando en high"
+    timeout "${limite}m" \
+      "$PY3" -u "$RAIZ/critico_gemini.py" \
+        --modelo "$MODELO_CRITICO" --pensar high \
+        --destino criticas --manda \
+        --encargo "$encargo" 2>&1 | tee -a "$DIARIO"
+    local rc=${PIPESTATUS[0]}
+    [ "$rc" = 124 ] && log "  el critico se ha pasado de ${limite} minutos y lo he matado"
+    return 0
+  fi
+
+  log "  $nombre: $MODELO_TRABAJO"
   timeout "${limite}m" \
-  claude -p "$(cat "$doc")
+  gemini --model "$MODELO_TRABAJO" --yolo --prompt "$(cat "$doc")
 
 ---
 
@@ -134,11 +165,8 @@ agente() {
 $encargo
 
 Trabajas en $RAIZ. Lo que escribas, escribelo en fichero: lo que solo digas aqui
-se pierde al terminar la vuelta." \
-    --permission-mode acceptEdits \
-    --allowedTools "Bash,Read,Write,Edit,Glob,Grep" \
-    --add-dir "$RAIZ" \
-    --add-dir /opt/lopez_prado/src/machine_learning/data/raw_stocks \
+se pierde al terminar la vuelta. Los datos de minutos estan en
+/opt/lopez_prado/src/machine_learning/data/raw_stocks y son de solo lectura." \
     2>&1 | tee -a "$DIARIO"
   local r=${PIPESTATUS[0]}
   [ "$r" = 124 ] && log "  $doc se ha pasado de ${limite} minutos y lo he matado"
