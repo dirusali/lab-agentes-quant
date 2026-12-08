@@ -277,21 +277,25 @@ esta y escribe tu objecion en bitacora/propuestas/ con el argumento.
 
 No lo midas tu."
   else
-    log "-- 1/4  el creativo elige la siguiente pregunta"
+    log "-- 1/4  el creativo da forma a la pregunta abierta del critico"
     agente 20 1_creativo.md \
       "Lee el estado, el registro y los informes.$SI_HAY_CRITICA
-Tu idea de esta vuelta tiene que caer dentro de ese rumbo. Si crees que el rumbo
-esta equivocado, escribelo en bitacora/propuestas/ con tu argumento -eso es parte
-de tu trabajo- pero no te vayas por tu cuenta a otro sitio sin decirlo.
 
-Haz la autopsia y escribe tu idea en
-bitacora/ideas/, y el muestreo que la mide en criba/muestreos/. Si la
-autopsia te dice que el cuello de botella no esta en el muestreo -la tecnica de
-deteccion, las etiquetas, el modelo, los datos-, escribe ademas una propuesta en
-bitacora/propuestas/. Antes de la idea, mira el recorrido desde fuera: que sabemos
-hoy que no sabiamos hace cinco pruebas, si converge o deambula, y si hay una pared
-que se repite. Una sola linea de trabajo por vuelta. No
-la midas tu."
+El critico no ha dejado encargo concreto esta vuelta, pero su critica si deja
+rumbo y una pregunta abierta. Esa pregunta es tu tema de hoy: no eliges otro.
+Tu trabajo es darle forma medible -la variable, el corte, el mecanismo fisico
+que crees que esta detras- y escribir la idea en bitacora/ideas/ con el muestreo
+que la mide en criba/muestreos/.
+
+Si el cuello de botella no esta en el muestreo sino en la tecnica, las etiquetas,
+el modelo o los datos, escribe ademas una propuesta en bitacora/propuestas/.
+Y si crees que el rumbo del critico esta equivocado, eso tambien va a propuestas
+con tu argumento -es parte de tu trabajo y el tiene que leerte-, pero no te vas
+por tu cuenta a otro tema sin decirlo.
+
+Antes de escribir, mira el recorrido desde fuera: que sabemos hoy que no sabiamos
+hace cinco pruebas, si converge o deambula, y si hay una pared que se repite.
+Una sola linea de trabajo por vuelta. No la midas tu."
   fi
   verificar_vara
   verificar_examen
