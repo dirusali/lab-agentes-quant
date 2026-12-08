@@ -113,10 +113,17 @@ def montar_prompt() -> str:
     )
 
 
-def llamar(modelo: str, prompt: str, clave: str, reintentos: int = 3) -> str:
+def llamar(modelo: str, prompt: str, clave: str, pensar: str = "high", reintentos: int = 3) -> str:
     cuerpo = json.dumps({
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.3, "maxOutputTokens": 32768},
+        "generationConfig": {
+            "temperature": 0.3,
+            "maxOutputTokens": 32768,
+            # Carbon viene en "medium" por defecto. Para el critico el razonamiento
+            # ES el producto: no hay motivo para racanear ahi. Los tokens de
+            # pensamiento se cobran como salida, asi que esto sube la factura.
+            "thinkingConfig": {"thinkingLevel": pensar},
+        },
     }).encode("utf-8")
 
     ultimo = ""
@@ -163,12 +170,27 @@ def llamar(modelo: str, prompt: str, clave: str, reintentos: int = 3) -> str:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--modelo", default="gemini-4-carbon")
+    ap.add_argument("--pensar", default="high", choices=["low", "medium", "high"],
+                    help="cuanto razona antes de contestar. Carbon trae medium de "
+                         "fabrica; para el critico el razonamiento es el producto.")
     ap.add_argument("--manda", action="store_true",
                     help="ademas de escribir su critica, reescribe 00_ESTADO.md. "
                          "Sin esto solo deja su version al lado, para comparar.")
     ap.add_argument("--solo-prompt", action="store_true",
                     help="monta el prompt, dice lo que ocupa y no llama a nadie.")
+    ap.add_argument("--ping", action="store_true",
+                    help="llamada minima para comprobar que la clave y el nombre del "
+                         "modelo valen. Hazlo con --modelo gemini-4-hydrogen, que es "
+                         "el barato: probar fontaneria no merece el precio de Carbon.")
     a = ap.parse_args()
+
+    if a.ping:
+        clave = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not clave:
+            raise SystemExit("No hay GEMINI_API_KEY cargada.")
+        print("ping a %s ..." % a.modelo, flush=True)
+        print("RESPUESTA:", llamar(a.modelo, "Contesta solo: OK", clave, a.pensar)[:200])
+        return
 
     prompt = montar_prompt()
     print("prompt montado: %d caracteres (~%d mil tokens)"
@@ -182,9 +204,9 @@ def main():
         raise SystemExit("No hay GEMINI_API_KEY. Esta en /opt/lab/.env; cargalo con "
                          "'set -a; . /opt/lab/.env; set +a'.")
 
-    print("llamando a %s ..." % a.modelo, flush=True)
+    print("llamando a %s (pensando: %s) ..." % (a.modelo, a.pensar), flush=True)
     t0 = time.time()
-    txt = llamar(a.modelo, prompt, clave)
+    txt = llamar(a.modelo, prompt, clave, a.pensar)
     print("  tardo %d s" % (time.time() - t0), flush=True)
 
     if "@@@ESTADO@@@" in txt:

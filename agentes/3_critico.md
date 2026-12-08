@@ -94,6 +94,15 @@ así que la memoria del laboratorio es tu responsabilidad.
 - **Qué ejes del mercado se han tocado y cuáles no.** Dinero, precio, tiempo,
   aceleración, acumulación, estructura. Es el mapa de lo que queda por explorar, y
   sin él el creativo propone a ciegas.
+
+  **Pero esos seis no son la lista verdadera, y esto importa.** Los puso el humano
+  como ejemplo de cómo se busca señal, no de dónde está. Él no es quant
+  profesional y te lo dice él mismo: si hay un eje que no está en su lista, o un
+  marco entero mejor que el suyo para ordenar esto, tu trabajo es nombrarlo, no
+  rellenar sus seis casillas. Un mapa que solo tiene las casillas que trajo el
+  humano te hace creer que has explorado el mercado cuando has explorado su
+  vocabulario. Cada vez que escribas este apartado, añade una línea: qué eje
+  crees que falta, o por qué los que hay siguen siendo los que mandan.
 - **La pregunta abierta de ahora mismo.** Una sola, la que mandan los números.
 
 Borra lo que ha quedado obsoleto en vez de apilar. Un estado que solo crece deja de
