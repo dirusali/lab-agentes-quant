@@ -118,7 +118,10 @@ def llamar(modelo: str, prompt: str, clave: str, pensar: str = "high", reintento
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {
             "temperature": 0.3,
-            "maxOutputTokens": 32768,
+            # 32768 se quedo corto: los tokens de pensamiento cuentan como salida,
+            # asi que con --pensar high la critica se corto a la mitad y encima el
+            # modelo afirmo haber escrito el estado que nunca llego a escribir.
+            "maxOutputTokens": 65536,
             # Carbon viene en "medium" por defecto. Para el critico el razonamiento
             # ES el producto: no hay motivo para racanear ahi. Los tokens de
             # pensamiento se cobran como salida, asi que esto sube la factura.
@@ -232,7 +235,13 @@ def main():
             (BITACORA / "00_ESTADO.md").write_text(estado.strip() + "\n", encoding="utf-8")
             print("00_ESTADO.md REESCRITO por %s" % a.modelo, flush=True)
     else:
-        print("  ojo: no devolvio seccion de estado", flush=True)
+        # Si falta, casi siempre es que se quedo sin tokens de salida a mitad. Y
+        # entonces lo normal es que la critica ya haya AFIRMADO que reescribio el
+        # estado, que es peor que no escribirlo: es creerte que esta hecho.
+        print("  OJO: no devolvio seccion de estado. Mira el final de la critica:",
+              flush=True)
+        print("  si acaba cortada, subio el tope de salida y vuelve a correrla.",
+              flush=True)
 
 
 if __name__ == "__main__":
