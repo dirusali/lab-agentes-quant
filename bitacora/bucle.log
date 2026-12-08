@@ -1554,3 +1554,17 @@ No he tocado `motor.py`, `correr.py` ni `bucle.sh`, y no he hecho commit (lo hac
 2026-12-08 10:05:47    informe: /opt/lab/bitacora/res_010_el_inventario_se_devuelve_en_la_hora.md
 2026-12-08 10:05:47    limpieza hecha: queda el informe y la idea
 2026-12-08 10:05:47  -- fin de la vuelta 1
+2026-12-08 10:05:47    guardado en git
+2026-12-08 10:05:49    subido a github
+2026-12-08 10:05:49  bucle terminado
+2026-12-08 10:06:37  ===================== VUELTA 1 de 1 (2 hoy) =====
+2026-12-08 10:06:37  -- 1/4  el creativo elige la siguiente pregunta
+2026-12-08 10:06:37    (seco) habria llamado a /opt/lab/agentes/1_creativo.md con tope de 20m
+2026-12-08 10:06:37    el creativo no ha dejado muestreo nuevo; no hay nada que medir esta vuelta
+2026-12-08 10:06:37  -- 2/4  no hay muestreo nuevo ni encargo del critico: el implementador no trabaja
+2026-12-08 10:06:37  -- 3/4  el critico la juzga y pone rumbo
+2026-12-08 10:06:37    (seco) habria llamado a /opt/lab/agentes/3_critico.md con tope de 25m
+2026-12-08 10:06:37  -- 4/4  no ha pasado las tres puertas: el falsador no trabaja
+2026-12-08 10:06:37    informe: /opt/lab/bitacora/res_010_el_inventario_se_devuelve_en_la_hora.md
+2026-12-08 10:06:38    limpieza hecha: queda el informe y la idea
+2026-12-08 10:06:38  -- fin de la vuelta 1
