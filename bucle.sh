@@ -30,7 +30,7 @@ DIARIO="$BITACORA/bucle.log"
 # Tope de vueltas al dia. Una vuelta entera cuesta del orden de 4 a 12 dolares
 # entre los cinco agentes, asi que esto es el grifo del dinero y no un detalle.
 # Se cambia sin tocar codigo: pon TOPE_VUELTAS_DIA=N en /opt/lab/.env
-TOPE_VUELTAS_DIA="${TOPE_VUELTAS_DIA:-5}"
+TOPE_VUELTAS_DIA="${TOPE_VUELTAS_DIA:-20}"
 TOPE_MINUTOS_CRIBA=60        # la criba a 400 acciones tarda ~26 min; a los 60 se mata
 
 mkdir -p "$BITACORA"/{ideas,criticas,falsaciones,referencias,preguntas,propuestas,auditorias}
