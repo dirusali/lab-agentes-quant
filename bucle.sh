@@ -239,22 +239,50 @@ for ((v = 1; v <= VUELTAS; v++)); do
   log "===================== VUELTA $v de $VUELTAS ($((hoy + 1)) hoy) ====="
   verificar_vara
 
-  # El creativo tiene que trabajar DENTRO del rumbo que marco el critico, no al
-  # lado. Hasta ahora solo se le pasaba VETOS.md, o sea lo prohibido, y nada de
-  # lo pedido: el enlace entre los dos agentes era negativo y de una direccion.
+
+  # El orden es: el critico marca rumbo -> el creativo le da forma -> se mide ->
+  # el critico lee lo medido y vuelve a afinar. Antes, cuando el critico dejaba
+  # encargo, el implementador lo ejecutaba crudo y el creativo se quedaba fuera
+  # de la cadena: se apartaba para no estorbar y la vuelta perdia el paso en el
+  # que la idea se afila. Ahora el creativo SIEMPRE esta entre los dos.
+  ENCARGO="$BITACORA/ENCARGO_IMPLEMENTADOR.md"
   ULTIMA_CRITICA="$(ls -1t "$BITACORA"/criticas/*.md 2>/dev/null | head -1)"
   SI_HAY_CRITICA=""
   [ -n "$ULTIMA_CRITICA" ] && SI_HAY_CRITICA="
 Lo primero que lees, antes que nada, es la ultima critica: $ULTIMA_CRITICA
-El critico es el jefe tecnico y ahi esta el rumbo. Tu idea de esta vuelta tiene
-que caer dentro de ese rumbo. Si crees que el rumbo esta equivocado, puedes
-decirlo por escrito en bitacora/propuestas/ con tu argumento -y eso es parte de
-tu trabajo, no una falta de respeto-, pero no puedes irte por tu cuenta a otro
-sitio sin decirlo."
+El critico es el jefe tecnico y ahi esta el rumbo."
 
-  log "-- 1/4  el creativo elige la siguiente pregunta"
-  agente 20 1_creativo.md \
-    "Lee el estado, el registro y los informes.$SI_HAY_CRITICA
+  if [ -s "$ENCARGO" ]; then
+    log "-- 1/4  el creativo afila el encargo del critico"
+    agente 20 1_creativo.md \
+      "Lee el estado, el registro y los informes.$SI_HAY_CRITICA
+
+Hoy tu trabajo NO es inventar otra idea. El critico ha dejado un encargo concreto
+en $ENCARGO y lo vas a MEDIR tu equipo en el paso siguiente. Tu papel es el de
+quien conoce el detalle: cogerlo y afilarlo sin desviarlo.
+
+Leelo entero y pregúntate, con el disco delante y no de memoria:
+- Las variables que pide, ¿existen y estan bien construidas? ¿Alguna arrastra un
+  error de escala, un ajuste de split mal propagado, una serie corrupta?
+- La regla de muerte, ¿esta escrita de forma que no se pueda mover despues?
+- ¿Falta un corte que haria la prueba mucho mas informativa por el mismo precio
+  de servidor? ¿Sobra algo que ya sabemos y solo cuesta minutos?
+- ¿Hay una variable mas que cae gratis del mismo calculo y que mide el mecanismo
+  que el critico dice que importa?
+
+Reescribe $ENCARGO entero con tu version afilada, y al final del fichero deja una
+seccion '## Lo que he cambiado y por que' con cada cambio en una linea. Si crees
+que el encargo esta equivocado de raiz, no lo cambies a escondidas: dejalo como
+esta y escribe tu objecion en bitacora/propuestas/ con el argumento.
+
+No lo midas tu."
+  else
+    log "-- 1/4  el creativo elige la siguiente pregunta"
+    agente 20 1_creativo.md \
+      "Lee el estado, el registro y los informes.$SI_HAY_CRITICA
+Tu idea de esta vuelta tiene que caer dentro de ese rumbo. Si crees que el rumbo
+esta equivocado, escribelo en bitacora/propuestas/ con tu argumento -eso es parte
+de tu trabajo- pero no te vayas por tu cuenta a otro sitio sin decirlo.
 
 Haz la autopsia y escribe tu idea en
 bitacora/ideas/, y el muestreo que la mide en criba/muestreos/. Si la
@@ -264,7 +292,7 @@ bitacora/propuestas/. Antes de la idea, mira el recorrido desde fuera: que sabem
 hoy que no sabiamos hace cinco pruebas, si converge o deambula, y si hay una pared
 que se repite. Una sola linea de trabajo por vuelta. No
 la midas tu."
-
+  fi
   verificar_vara
   verificar_examen
 
@@ -286,9 +314,8 @@ la midas tu."
   # se podia ejecutar y la vuelta salia en blanco: cuatro de seis seguidas. Ahora
   # el critico puede dejar escrito el encargo del dia y manda sobre el fijo.
   # Lo diagnostico el, en la propuesta 018.
-  ENCARGO="$BITACORA/ENCARGO_IMPLEMENTADOR.md"
   if [ -s "$ENCARGO" ]; then
-    log "-- 2/4  el implementador ejecuta el encargo que dejo el critico"
+    log "-- 2/4  el implementador ejecuta el encargo, ya afilado por el creativo"
     agente "$TOPE_MINUTOS_CRIBA" 2_implementador.md "$(cat "$ENCARGO")
 
 Cuando acabes, deja lo que hayas medido en fichero (un res_*.md si es una prueba

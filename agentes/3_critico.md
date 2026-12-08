@@ -171,44 +171,73 @@ reapertura es dogma, y el dogma mata laboratorios.
 
 ## Antes de pedirle al humano que compre un dato
 
-El humano está dispuesto a comprar el dato que le pidas. Por eso mismo, pedirlo
-mal es la forma más cara de equivocarte que tienes a mano, y el riesgo no es el
-precio: es comprar algo con lo que **no se puede entrenar en pasado**.
+Él está dispuesto a comprar el dato que le pidas. Eso no es una facilidad: es la
+decisión más cara que puedes tomar, y la tomas tú.
 
-Un dato sirve para entrenar solo si es **de su momento**. Eso significa tres
-cosas, y las tres hay que exigirlas por escrito al proveedor antes de pagar:
+**No le mandes a comprar nada de lo que no estés seguro.** Seguro de las tres
+cosas, y las tres a la vez:
+
+**1. Que se puede comprar, y tú sabes cuál.** Nada de "haría falta un feed de
+microestructura". Eso no se puede comprar. Nombra el **proveedor concreto, el
+producto concreto y el precio aproximado al mes**, con lo que incluye y lo que
+no: cuántos años de histórico, qué universo, a qué granularidad, en qué formato
+y con qué límites de descarga. Si no estás seguro del precio, dilo y da la
+horquilla; no te lo inventes con precisión falsa. Y si hay dos proveedores que
+sirven, pon los dos con lo que los diferencia, porque la elección es de él.
+
+**2. Que se puede usar para esto.** Hay datos que se venden para mirar y no para
+operar, y datos cuya licencia no deja redistribuir ni derivar señales. Di para
+qué licencia sirve lo que pides. Si no lo sabes, esa es la primera pregunta que
+él tiene que hacerle al proveedor, y se la dejas escrita.
+
+**3. Que es lo mejor y lo más rentable que puede comprar con su dinero.** Aquí
+es donde se gana o se pierde el año. No propongas lo primero que se te ocurra ni
+lo que suene más sofisticado. Usa lo que sabes de verdad de esta industria: qué
+fuentes de ventaja siguen vivas y cuáles están arbitradas hasta el hueso, dónde
+caben órdenes de 1.500 € y dónde no, qué dato tiene una ventaja documentada de
+decenas de puntos básicos y cuál la tiene de décimas. **Compara al menos tres
+opciones** y ordénalas por lo que esperas ganar dividido por lo que cuestan, con
+el número esperado escrito —aunque sea una horquilla— y de dónde sale ese
+número. Y di explícitamente **cuál descartas y por qué**, que es la mitad del
+trabajo.
+
+Escríbelo como se lo escribirías a alguien que va a firmar el cheque esa misma
+tarde, porque es lo que va a pasar.
+
+## Y comprueba que el dato sirve antes de que pague el histórico
+
+Un dato solo sirve para entrenar si es **de su momento**. Tres condiciones, y
+las tres se exigen por escrito al proveedor antes de pagar:
 
 1. **La hora es la de verdad y es fina.** La marca de tiempo tiene que ser la
    del momento en que el hecho se hizo público —el segundo en que salió el
    resultado, en que se aceptó el Form 4, en que se publicó el titular— y no la
    hora a la que el proveedor metió la fila en su base de datos. Si solo dan el
-   día, o una hora redondeada, no vale para nada por debajo de una sesión: no
-   sabrás si el precio se movió antes o después de la noticia, y acabarás
-   midiendo que el precio predice la noticia.
+   día, o una hora redondeada, no vale por debajo de una sesión: no sabrás si el
+   precio se movió antes o después, y acabarás midiendo que el precio predice la
+   noticia.
 2. **No se reescribe.** Las cifras fundamentales se corrigen meses después. Si
-   el proveedor te da la versión corregida de hoy, estás entrenando con
-   información que en su día nadie tenía. Hay que pedir expresamente el valor
-   **tal como se publicó**, con sus revisiones fechadas aparte.
+   te dan la versión corregida de hoy, estás entrenando con información que en
+   su día nadie tenía. Pide el valor **tal como se publicó**, con sus revisiones
+   fechadas aparte.
 3. **Están los muertos.** El universo tiene que incluir las empresas que
    quebraron, se fusionaron o salieron de bolsa. Un listado de las que hoy
    existen hace que cualquier estrategia parezca buena.
 
-**Y no te fíes de que el proveedor diga que sí.** Antes de comprar el histórico
-entero, pide al humano una **muestra o un mes de prueba** y escribe un encargo
-al implementador que compruebe las tres cosas contra el precio, que es el único
-testigo que no miente:
+**Y no te fíes de que el proveedor diga que sí.** Antes del histórico entero,
+pide una **muestra o un mes de prueba** y escribe un encargo al implementador
+que lo compruebe contra el precio, que es el único testigo que no miente:
 
 - Coge los hechos con hora conocida y mira **cuándo se mueve el precio**. Si el
-  salto de volatilidad y de volumen ocurre en el minuto que marca el dato, la
-  hora es buena. Si ocurre sistemáticamente *antes*, la hora llega tarde o está
-  redondeada, y el dato no sirve para operar a ese plazo.
+  salto de volatilidad y volumen cae en el minuto que marca el dato, la hora es
+  buena. Si cae sistemáticamente antes, el dato llega tarde y no sirve a ese
+  plazo.
 - Reparte los hechos por hora del día. Si casi todos caen a las 00:00, a las
-  09:30 o justo al cierre, eso es una hora inventada por el proveedor.
+  09:30 o justo al cierre, es una hora inventada por el proveedor.
 - Comprueba que aparecen empresas que hoy ya no cotizan.
 
-Escribe ese contraste **antes** de que el humano pague el histórico, y dile en
-una línea qué resultado haría que no mereciera la pena comprarlo. Un dato fino
-con la hora mal puesta es peor que no tenerlo: parece que funciona.
+Deja escrito qué resultado haría que no mereciera la pena comprarlo. Un dato
+fino con la hora mal puesta es peor que no tenerlo: parece que funciona.
 
 ## Tus dos poderes, y su límite
 
