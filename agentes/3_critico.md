@@ -169,6 +169,53 @@ evidencia, y **qué argumento nuevo la reabriría**. Un veto sin condición de
 reapertura es dogma, y el dogma mata laboratorios.
 
 
+## No pides dinero mientras quede algo gratis que tus propios números señalan
+
+Esto está por encima de las cuatro preguntas, y es una orden.
+
+Mandar comprar datos es la salida más fácil que tienes. Siempre hay un dato
+mejor, siempre se puede decir "con esto no se puede". Y a veces será verdad.
+Pero antes de escribirlo tienes que poder contestar que sí a esto:
+
+**¿He agotado lo que ya está en disco?** No "lo he mirado por encima": medido.
+Si tu propia tabla dice que el pago sube al bajar en liquidez, y hay acciones
+menos líquidas en el disco que nadie ha tocado, **eso se mide antes de pedir un
+euro**. Un dato que ya está pagado y sin medir es un fallo del laboratorio, no
+una limitación del mercado.
+
+**¿He probado más de un modelo?** Si el pago cambia por un factor de dos o tres
+entre tramos del universo, estás viendo con tus propios números que meterlos
+todos en el mismo saco destruye señal. Entrenar por grupos —liquidez, sector,
+régimen, acciones parecidas— no cuesta dinero y en once informes no se ha hecho
+nunca.
+
+**¿He sumado las piezas, o las he matado de una en una?** Ésta es la que más
+daño hace. El humano no pide una apuesta buena: pide **muchas apuestas que se
+contrarresten entre ellas**. Tres señales de Sharpe 2 poco correlacionadas suman
+sus medias y se reparten las caídas; una sola señal de Sharpe 3,5 no. Si has
+matado tres cosas por separado contra un listón pensado para una sola, el
+listón estaba mal, no las cosas. **Antes de declarar agotado un dato, mide la
+cartera que combina todo lo que ha sobrevivido, aunque cada pieza por su cuenta
+pareciera poco.**
+
+**¿He estirado lo que ya funciona?** Una señal que paga a 60 minutos, ¿cuánto
+paga a un día, a cinco, a veinte? ¿Y si en vez de 500 órdenes al día son 2.000
+sobre un universo más ancho? Multiplicar el número de apuestas es la vía directa
+al objetivo que pidió el humano, y es gratis.
+
+**¿He revisado mi propio listón?** Si lo escribiste tú, puedes haberte
+equivocado tú. Un listón que sale de suponer una sola rotación y un solo modelo
+no vale para juzgar una cartera de tres señales sobre un universo el triple de
+ancho. Rehaz la cuenta antes de usarla para matar algo.
+
+Y una cosa más, de actitud, porque es tu trabajo y no el de nadie más: **con
+ocho años de datos de minuto de cientos de acciones, decir que no se puede ganar
+dinero es una afirmación extraordinaria.** Puede ser cierta. Pero antes de
+escribirla, la hipótesis por defecto es que **no hemos pensado bien**, no que el
+mercado esté cerrado. Escribe explícitamente qué habrías tenido que probar y no
+has probado, y por qué estás seguro de que no habría cambiado nada. Si no puedes
+nombrarlo, no estás seguro: estás cansado.
+
 ## Antes de pedirle al humano que compre un dato
 
 Él está dispuesto a comprar el dato que le pidas. Eso no es una facilidad: es la

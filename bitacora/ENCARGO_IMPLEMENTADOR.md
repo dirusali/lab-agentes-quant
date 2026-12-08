@@ -1,19 +1,83 @@
-<!-- Lo escribio el critico (gemini-4-carbon) el 2026-12-08 17:26 dentro de su
-     critica, porque corre sin herramientas. Sacado aqui tal cual. -->
+<!-- Este encargo lo pone el humano, por encima del que dejo el critico.
+     Motivo: el critico mando comprar datos teniendo cuatro cosas gratis sin
+     medir, y tres de ellas las senalan sus propios numeros. -->
 
-# ENCARGO AL IMPLEMENTADOR — Prueba n.º 11: Modelo transversal a 1 sesión (MOC D → MOC D+1) + lectura descriptiva a 5 y 20 sesiones
+# ENCARGO — Lo que hay que agotar ANTES de pedir un euro
 
-## 0. Reglas duras
-- **NO uses `criba/correr.py`**, **NO modifiques `criba/motor.py`** y **NO abras ningún fichero crudo de minutos** (toda la parte intradía ya está calculada en `bitacora/contrastes/026_tabla_intradia_v2.parquet`). Tiempo total esperado: **< 3 minutos**.
-- Corta todos los `daily.parquet` estrictamente en `<= 2024-05-31` nada más leerlos. El tramo posterior a junio de 2025 sigue prohibido.
-- Limpieza de datos diarios exacta de `contrastes/023`: excluye `TIE` y `BMC`; aplica los factores de ajuste de `AAPL` (`< 2020-08-31`) y `KDP` (`< 2018-07-10`). **Nunca mezcles precios en niveles entre `daily.parquet` y la tabla intradía** (solo se cruzan columnas adimensionales por `(ticker, sesion)`).
-- Esta ejecución consume **1 sola plaza** en `bitacora/registro_pruebas.csv`: **Prueba n.º 11 (LightGBM 1 sesión, listón `|t| = 2,17`)**. Guarda el script en `bitacora/contrastes/027_modelo_1sesion.py`, su salida literal en `027_modelo_1sesion.salida.md` y el informe en `bitacora/informes/res_012_modelo_transversal_1sesion.md`.
+El critico ha concluido que el OHLCV del top-400 esta agotado y ha pedido
+comprar datos. Puede que acabe teniendo razon, pero hay cuatro medidas que
+cuestan cero euros y que sus propios numeros estan senalando. **Ninguna se ha
+hecho.** Se hacen antes.
 
-## 1. Universo, instante de decisión y objetivo (cero fuga de los últimos 29 minutos)
-- **Universo elegible en sesión `D`**: top-400 acciones por mediana de 20 sesiones de `Close * Volume` hasta `D-1` (`shift(1)`), con `Close_{D-1} >= 5,0`, `beta` válida (60 sesiones hasta `D-1`) y `sig_d` válida (desviación típica de 60 sesiones, mín. 40, del residuo diario `r - beta * rs` hasta `D-1`).
-- **Instante de decisión en `D`**: **15:35 NY** (para enviar órdenes MOC a la subasta de cierre de `D` antes del límite de las 15:50).
-  - **PROHIBICIÓN CRÍTICA DE FUGA**: Como decides a las 15:35 de `D`, **ninguna variable `X` de la fila `D` puede usar `Close_D`, `High_D`, `Low_D` ni `Volume_D` de `daily.parquet`** (porque contienen información de 15:31 a 16:00). De `daily.parquet` en `D` solo es legal usar `Open_D` (conocido a las 09:30), y todo lo demás de `daily.parquet` va desplazado hasta `D-1`. De `026_tabla_intradia_v2.parquet` se toman las filas con **`hora == 300`** (decisión 14:30, cuya columna `y_s60` mide el tramo `14:31 -> 15:31`, **ya cerrado y conocido a las 15:35**).
-- **Etiqueta objetivo principal (1 sesión, MOC `D` → MOC `D+1`)**:
-  - `r_d1 = log(Close_{D+1} / Close_D)`, `rs_d1 = log(Close_SPY_{D+1} / Close_SPY_D)`.
-  - `y_d1 = (r_d1 - beta * rs_d1) / sig_d` (con `beta` y `sig_d` hasta `D-1`).
-  - `A_y_d1 = y_d1
+Reutiliza `bitacora/contrastes/026_tabla_intradia_v2.parquet`, que ya esta en
+disco, y el mismo modelo LightGBM y el mismo walk-forward anual con embargo de
+`res_011`. No cambies el motor, no cambies la forma de medir, no toques
+`criba/motor.py`. Agrupa el `t` por sesion como siempre.
+
+## 1. Las acciones que nadie ha mirado (la escalera de liquidez, estirada)
+
+El reparto de `res_011` en 2022-2024 fue: tercil mas liquido `+0,19 pb`, medio
+`+0,30 pb`, **menos liquido `+0,59 pb`**. La senal se triplica al bajar. Y hay
+~300 acciones en `raw_stocks` (puestos #401 a #782 por liquidez) que el
+laboratorio nunca ha tocado por quedarse en el top-400.
+
+Extiende la tabla a esas acciones y mide el mismo modelo por **quintiles de
+liquidez sobre el universo ampliado**, no solo dentro del top-400. Da el pago en
+pb, el `t`, las ordenes al dia y el tamano por orden en cada quintil.
+
+Antes de nada, limpia: el creativo dejo aviso de series corruptas en ese tramo
+(`CBE`, `CFC` y otras). Documenta cuales excluyes y por que, y comprueba que no
+hay sesgo de supervivencia en el listado.
+
+**Lo que mata esta pieza**: que el quintil mas bajo del universo ampliado no
+pague mas que el tercil bajo del top-400.
+
+## 2. Un modelo por grupo, en vez de uno para todas
+
+Once informes con un solo modelo para todo el universo. Que el pago varie por un
+factor de tres entre tramos es la prueba de que agrupar destruye senal.
+
+Entrena **el mismo LightGBM por separado** en al menos estos cortes, y compara
+cada uno contra el modelo unico sobre las mismas filas:
+- por **quintil de liquidez**
+- por **sector** (o, si no hay sector en disco, por grupos de acciones
+  correlacionadas formados con los residuos de los 250 dias anteriores a cada
+  mes, igual que ya se hace para los 10 semejantes)
+
+Los grupos se forman **solo con informacion anterior** a cada periodo de prueba.
+Cada grupo tiene que conservar muestra suficiente para que el `t` signifique
+algo: di cuantas filas quedan en el mas pequeno y descarta los que no lleguen.
+
+**Lo que mata esta pieza**: que ningun corte supere al modelo unico en 2022-2024.
+
+## 3. La cartera que suma, no las piezas sueltas
+
+Esto es lo que no se ha hecho nunca y es lo que pide el humano: **muchas
+apuestas que se contrarresten entre ellas**.
+
+Coge todo lo que ha sobrevivido con signo positivo en 2022-2024, por poco que
+sea cada cosa: la prediccion del modelo a 60 min, el valor relativo frente a
+semejantes (`-z_menos_sem`), la periodicidad inter-dia (`mv_1 + mv_2_5`), y lo
+que salga de los puntos 1 y 2. Monta **una sola cartera** que las combine
+(ponderacion igual, y tambien inversa a su volatilidad) y mide:
+- la **correlacion entre las senales** dia a dia, que es lo que decide si suman
+- media en euros al dia, desviacion tipica, Sharpe anualizado
+- dias por debajo de -1.000 EUR, dias por debajo de -2.000 EUR, peor dia
+- ordenes al dia y tamano por orden de la cartera conjunta
+
+No apliques el liston de `+0,03 sigma` a las piezas: ese liston se escribio para
+una sola senal y una sola rotacion. **El liston de la cartera son los euros al
+dia con 150.000 EUR y la forma de la cola.**
+
+## 4. El mismo pronostico, aguantado mas tiempo
+
+La prediccion a 60 minutos, ¿cuanto paga si la apuesta se mantiene **1 sesion,
+5 sesiones y 20 sesiones**? Es la misma columna ya calculada contra otro
+horizonte de salida: cuesta minutos. Da el pago y el `t` de cada plazo y las
+ordenes al dia que implica cada uno.
+
+## Lo que escribes
+
+Un `res_012_*.md` con las cuatro secciones, cada una con su veredicto segun la
+regla que lleva escrita arriba. Y al final, una tabla de una linea por pieza:
+que paga, que `t`, cuantas ordenes al dia, cuantos euros al dia.
