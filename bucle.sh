@@ -156,7 +156,9 @@ agente() {
 
   log "  $nombre: $MODELO_TRABAJO"
   timeout "${limite}m" \
-  gemini --model "$MODELO_TRABAJO" --yolo --prompt "$(cat "$doc")
+  gemini --model "$MODELO_TRABAJO" --yolo --skip-trust \
+    --include-directories /opt/lopez_prado/src/machine_learning/data/raw_stocks \
+    --prompt "$(cat "$doc")
 
 ---
 
