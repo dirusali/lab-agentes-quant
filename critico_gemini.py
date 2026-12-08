@@ -101,12 +101,10 @@ def montar_prompt(encargo: str = "") -> str:
         "Abajo tienes TODO lo que el laboratorio ha acumulado. Leelo entero antes de\n"
         "escribir una sola linea. No tienes herramientas en esta vuelta: no puedes\n"
         "lanzar cribas ni abrir ficheros, asi que trabaja solo con lo que esta aqui.\n\n"
-        "Devuelve dos secciones, separadas exactamente por una linea que ponga\n"
-        "@@@ESTADO@@@ y nada mas:\n\n"
-        "1. Antes del separador: la critica completa, tal como pide tu encargo\n"
-        "   (veredicto, lo que cambia, rumbo, encargo al implementador si procede).\n"
-        "2. Despues del separador: el contenido COMPLETO que deberia tener\n"
-        "   bitacora/00_ESTADO.md a dia de hoy, reescrito entero, no un parche.\n\n"
+        "Escribe tu critica completa tal como pide tu encargo: veredicto, lo que\n"
+        "esto cambia, rumbo, y el encargo al implementador si el siguiente paso no\n"
+        "es un muestreo. El estado del laboratorio NO lo escribas aqui: te lo voy a\n"
+        "pedir aparte en cuanto termines esto, asi que concentrate en la critica.\n\n"
         "Dos avisos del humano que mandan sobre cualquier otra cosa:\n"
         "- Los costes y comisiones NO entran en ningun juicio. Da numero de ordenes\n"
         "  al dia y tamano por orden, que son hechos, y nada mas.\n"
@@ -228,10 +226,10 @@ def main():
     destino = BITACORA / a.destino
     destino.mkdir(parents=True, exist_ok=True)
 
-    if "@@@ESTADO@@@" in txt:
-        critica, estado = txt.split("@@@ESTADO@@@", 1)
-    else:
-        critica, estado = txt, ""
+    # Antes se le pedia critica y estado en una sola respuesta, separadas por una
+    # marca. No funcionaba: entregaba la critica, se saltaba la marca, y encima
+    # escribia "he reescrito el estado". Dos llamadas siempre, y se acabo.
+    critica, estado = txt, ""
 
     f_crit = destino / ("critica_%s_%s.md" % (a.modelo, sello))
     f_crit.write_text(
