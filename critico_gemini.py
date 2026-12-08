@@ -223,20 +223,50 @@ def main():
     txt = llamar(a.modelo, prompt, clave, a.pensar)
     print("  tardo %d s" % (time.time() - t0), flush=True)
 
-    if "@@@ESTADO@@@" in txt:
-        critica, estado = txt.split("@@@ESTADO@@@", 1)
-    else:
-        critica, estado = txt, ""
 
     sello = datetime.now().strftime("%Y%m%d_%H%M")
     destino = BITACORA / a.destino
     destino.mkdir(parents=True, exist_ok=True)
+
+    if "@@@ESTADO@@@" in txt:
+        critica, estado = txt.split("@@@ESTADO@@@", 1)
+    else:
+        critica, estado = txt, ""
 
     f_crit = destino / ("critica_%s_%s.md" % (a.modelo, sello))
     f_crit.write_text(
         "<!-- razonado por %s, %s -->\n\n" % (a.modelo, sello) + critica.strip() + "\n",
         encoding="utf-8")
     print("escrita %s" % f_crit, flush=True)
+
+    if not estado.strip():
+        # Pedir critica y estado en una sola respuesta no funciona: aunque le
+        # sobren tokens de salida, el modelo entrega la critica y se olvida del
+        # separador. Y como ademas suele escribir "he reescrito el estado", lo
+        # peor es creerselo. Asi que se pide aparte, en una llamada corta que
+        # solo ve el estado viejo y la critica recien escrita: unos 20 mil
+        # tokens en vez de 130 mil, o sea calderilla.
+        print("  no vino el estado en la respuesta; lo pido aparte", flush=True)
+        viejo = leer(BITACORA / "00_ESTADO.md", 60_000)
+        segundo = (
+            "Eres el mismo critico que acaba de escribir la critica de abajo.\n"
+            "Reescribe entero bitacora/00_ESTADO.md para que recoja lo que esa\n"
+            "critica cambia. Devuelve SOLO el contenido del fichero, en markdown,\n"
+            "sin preambulo, sin explicar lo que has hecho y sin vallas de codigo.\n\n"
+            "Tiene que leerse en tres minutos y dejar claro: que esta medido y con\n"
+            "que numero, que esta muerto y por que (familias enteras, no pruebas\n"
+            "sueltas), el recorrido -que sabemos hoy que no sabiamos hace diez\n"
+            "pruebas-, que ejes se han tocado y cuales no (mas el que creas que\n"
+            "falta y nadie ha nombrado), y una sola pregunta abierta.\n"
+            "Borra lo que haya quedado obsoleto en vez de apilar.\n\n"
+            "===== ESTADO DE AHORA =====\n" + viejo +
+            "\n\n===== LA CRITICA QUE ACABAS DE ESCRIBIR =====\n" + critica.strip()
+        )
+        try:
+            estado = llamar(a.modelo, segundo, clave, a.pensar, reintentos=2)
+        except SystemExit as exc:
+            print("  no se pudo pedir el estado: %s" % exc, flush=True)
+            estado = ""
 
     if estado.strip():
         f_est = destino / ("ESTADO_propuesto_%s_%s.md" % (a.modelo, sello))
@@ -246,12 +276,7 @@ def main():
             (BITACORA / "00_ESTADO.md").write_text(estado.strip() + "\n", encoding="utf-8")
             print("00_ESTADO.md REESCRITO por %s" % a.modelo, flush=True)
     else:
-        # Si falta, casi siempre es que se quedo sin tokens de salida a mitad. Y
-        # entonces lo normal es que la critica ya haya AFIRMADO que reescribio el
-        # estado, que es peor que no escribirlo: es creerte que esta hecho.
-        print("  OJO: no devolvio seccion de estado. Mira el final de la critica:",
-              flush=True)
-        print("  si acaba cortada, subio el tope de salida y vuelve a correrla.",
+        print("  OJO: el estado sigue sin escribirse. La bitacora no avanza.",
               flush=True)
 
 
