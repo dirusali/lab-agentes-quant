@@ -19,24 +19,6 @@ cd "$RAIZ"
 # el bucle corre solo. Eso ya nos paso una vez.
 [ -f "$RAIZ/.env" ] && set -a && . "$RAIZ/.env" && set +a
 
-# El laboratorio se actualiza solo antes de cada tanda.
-#
-# Hasta ahora, cada cambio en los encargos o en el bucle exigia que alguien
-# entrara por ssh a hacer el git. Con la conexion cayendose a ratos eso
-# significa que el laboratorio se queda con codigo viejo sin que nadie se
-# entere. Ahora se trae lo que haya en su rama antes de empezar.
-#
-# Es pull --rebase y no reset --hard a proposito: cada vuelta commitea y
-# empuja su propio trabajo, y un reset se lo llevaria por delante si la subida
-# hubiera fallado.
-if [ "${2:-}" != "--seco" ]; then
-  _rama="$(cd "$RAIZ" && git branch --show-current 2>/dev/null)"
-  if [ -n "$_rama" ]; then
-    (cd "$RAIZ" && git pull --rebase -q origin "$_rama" 2>&1 | tail -3) || \
-      echo "  no he podido actualizarme; sigo con lo que tengo"
-  fi
-fi
-
 VUELTAS="${1:-1}"
 SECO=0
 [ "${2:-}" = "--seco" ] && SECO=1

@@ -6,6 +6,20 @@ After=network-online.target
 Type=oneshot
 WorkingDirectory=/opt/lab
 EnvironmentFile=/opt/lab/.env
+
+# El laboratorio se trae su rama ANTES de arrancar, no desde dentro de
+# bucle.sh. Esto no es un detalle de estilo: bash lee el script por trozos
+# mientras lo ejecuta, asi que un git pull dentro del propio bucle le cambia el
+# fichero debajo de los pies y se descoloca. Paso de verdad -una vuelta imprimio
+# "2/5" y tres lineas despues "3/4"- y el implementador salio en 33 segundos sin
+# medir nada.
+#
+# Primero guarda lo que la vuelta anterior dejara suelto, para que el rebase no
+# se niegue. Los || true son a proposito: quedarse con codigo viejo es molesto,
+# pero no arrancar es peor.
+ExecStartPre=/bin/bash -c 'cd /opt/lab && git add -A && git -c user.email=lab@local -c user.name=lab commit -q -m "lo que dejo suelto la vuelta anterior" || true'
+ExecStartPre=/bin/bash -c 'cd /opt/lab && git pull --rebase -q origin "$(git branch --show-current)" || true'
+
 # 6 vueltas por disparo. El tope duro de 20 al dia vive dentro de bucle.sh y
 # manda sobre esto: si ya se han dado 20, el bucle sale solo sin gastar nada.
 ExecStart=/opt/lab/bucle.sh 6
